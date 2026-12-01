@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Tender Copilot — an intelligent tender management and AI-powered bid generation platform for discovering opportunities, analysing requirements and building compliant proposals."
+    />
+    <meta name="theme-color" content="#0B0E14" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Tender Copilot — Tender Management & AI Bid Generation</title>
+    <script>
+      // Resolve the theme before first paint to avoid a flash of the wrong surface.
+      (function () {
+        try {
+          var stored = localStorage.getItem('tc.theme');
+          var mode =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          var root = document.documentElement;
+          if (mode === 'dark') root.classList.add('dark');
+          root.style.colorScheme = mode;
+          if (localStorage.getItem('tc.reduceMotion') === 'true') {
+            root.classList.add('reduce-motion');
+          }
+        } catch (error) {
+          /* localStorage can be unavailable; fall back to light. */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,140 @@
+name: tender-copilot
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  ai-service:
+    build:
+      context: ./ai-service
+    restart: unless-stopped
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-groq}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      CHROMA_PERSIST_DIR: ${CHROMA_PERSIST_DIR:-/app/chroma_db}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-local}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      CHUNK_SIZE: ${CHUNK_SIZE:-1000}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-150}
+      RAG_TOP_K: ${RAG_TOP_K:-6}
+      RAG_HYBRID: ${RAG_HYBRID:-true}
+      RISK_TOP_K: ${RISK_TOP_K:-10}
+      RISK_MAX_EVIDENCE_CHUNKS: ${RISK_MAX_EVIDENCE_CHUNKS:-80}
+      RISK_MAX_RISKS_PER_CATEGORY: ${RISK_MAX_RISKS_PER_CATEGORY:-12}
+      RISK_MIN_SCORE: ${RISK_MIN_SCORE:-0.03}
+      RISK_SHORT_SUBMISSION_DAYS: ${RISK_SHORT_SUBMISSION_DAYS:-21}
+      RISK_USE_LLM: ${RISK_USE_LLM:-true}
+      RISK_LLM_MAX_FINDINGS: ${RISK_LLM_MAX_FINDINGS:-10}
+      RISK_MAX_PAGE_CHARS: ${RISK_MAX_PAGE_CHARS:-3000000}
+      COMPLIANCE_TOP_K: ${COMPLIANCE_TOP_K:-10}
+      COMPLIANCE_MAX_EVIDENCE_CHUNKS: ${COMPLIANCE_MAX_EVIDENCE_CHUNKS:-100}
+      COMPLIANCE_MIN_SCORE: ${COMPLIANCE_MIN_SCORE:-0.03}
+      COMPLIANCE_USE_LLM: ${COMPLIANCE_USE_LLM:-true}
+      COMPLIANCE_LLM_MAX_EXPLANATIONS: ${COMPLIANCE_LLM_MAX_EXPLANATIONS:-15}
+      BID_USE_LLM: ${BID_USE_LLM:-true}
+      BID_LLM_MAX_SECTIONS: ${BID_LLM_MAX_SECTIONS:-8}
+      BID_MAX_COMPANY_PAGE_CHARS: ${BID_MAX_COMPANY_PAGE_CHARS:-400000}
+      BID_MAX_TENDER_PAGE_CHARS: ${BID_MAX_TENDER_PAGE_CHARS:-1500000}
+      BID_EVIDENCE_TOP_K: ${BID_EVIDENCE_TOP_K:-6}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
+      OCR_ENABLED: ${OCR_ENABLED:-false}
+      OCR_LANGUAGE: ${OCR_LANGUAGE:-eng}
+      OCR_MAX_PAGES: ${OCR_MAX_PAGES:-50}
+      PROCESSOR_VERSION: ${PROCESSOR_VERSION:-4.0.0}
+      AI_SERVICE_API_KEY: ${AI_SERVICE_API_KEY:-}
+    expose:
+      - "8000"
+    volumes:
+      - chroma-data:/app/chroma_db
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  server:
+    build:
+      context: ./server
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 5000
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/tender_copilot}
+      AI_SERVICE_URL: http://ai-service:8000
+      UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-25}
+      UPLOAD_MAX_FILES: ${UPLOAD_MAX_FILES:-5}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+      STORAGE_LOCAL_DIR: /app/storage/documents
+      AI_PROCESS_TIMEOUT_MS: ${AI_PROCESS_TIMEOUT_MS:-120000}
+      AI_PROCESS_RETRIES: ${AI_PROCESS_RETRIES:-2}
+      AI_RAG_TIMEOUT_MS: ${AI_RAG_TIMEOUT_MS:-90000}
+      AI_INDEX_TIMEOUT_MS: ${AI_INDEX_TIMEOUT_MS:-300000}
+      RAG_DEFAULT_TOP_K: ${RAG_DEFAULT_TOP_K:-6}
+      CHAT_RATE_LIMIT_PER_MINUTE: ${CHAT_RATE_LIMIT_PER_MINUTE:-20}
+      RISK_TIMEOUT_MS: ${RISK_TIMEOUT_MS:-240000}
+      RISK_RATE_LIMIT_PER_MINUTE: ${RISK_RATE_LIMIT_PER_MINUTE:-12}
+      RISK_MAX_VERSIONS: ${RISK_MAX_VERSIONS:-20}
+      RISK_MAX_PAGE_CHARS: ${RISK_MAX_PAGE_CHARS:-3000000}
+      COMPLIANCE_TIMEOUT_MS: ${COMPLIANCE_TIMEOUT_MS:-300000}
+      COMPLIANCE_RATE_LIMIT_PER_MINUTE: ${COMPLIANCE_RATE_LIMIT_PER_MINUTE:-10}
+      COMPLIANCE_MAX_VERSIONS: ${COMPLIANCE_MAX_VERSIONS:-20}
+      COMPLIANCE_MAX_PAGE_CHARS: ${COMPLIANCE_MAX_PAGE_CHARS:-4000000}
+      BID_TIMEOUT_MS: ${BID_TIMEOUT_MS:-300000}
+      BID_RATE_LIMIT_PER_MINUTE: ${BID_RATE_LIMIT_PER_MINUTE:-8}
+      BID_MAX_VERSIONS: ${BID_MAX_VERSIONS:-20}
+      BID_MAX_COMPANY_PAGE_CHARS: ${BID_MAX_COMPANY_PAGE_CHARS:-400000}
+      BID_MAX_TENDER_PAGE_CHARS: ${BID_MAX_TENDER_PAGE_CHARS:-1500000}
+      BID_RETRIES: ${BID_RETRIES:-1}
+      BID_MAX_COMPANY_PROFILES: ${BID_MAX_COMPANY_PROFILES:-5}
+      AI_SERVICE_API_KEY: ${AI_SERVICE_API_KEY:-}
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:-tender-copilot-local-dev-secret}
+      AUTH_TOKEN_TTL_DAYS: ${AUTH_TOKEN_TTL_DAYS:-7}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+    ports:
+      - "5000:5000"
+    volumes:
+      - document-storage:/app/storage/documents
+    depends_on:
+      mongo:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  mongo-data:
+  document-storage:
+  chroma-data:

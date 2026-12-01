@@ -1,0 +1,33 @@
+import { cn } from '../../utils/cn.js';
+import { initials } from '../../utils/format.js';
+
+const SIZES = {
+  xs: 'h-6 w-6 text-[10px]',
+  sm: 'h-8 w-8 text-[11px]',
+  md: 'h-9 w-9 text-xs',
+  lg: 'h-12 w-12 text-sm',
+  xl: 'h-16 w-16 text-lg',
+};
+
+const TONES = {
+  primary: 'bg-primary text-white',
+  neutral: 'bg-surface-muted text-fg-muted ring-1 ring-inset ring-line',
+  accent: 'bg-accent-soft text-accent ring-1 ring-inset ring-accent/25',
+};
+
+export default function Avatar({ name, size = 'md', tone = 'primary', className = '' }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold',
+        SIZES[size] || SIZES.md,
+        TONES[tone] || TONES.primary,
+        className
+      )}
+      aria-hidden="true"
+      title={name || undefined}
+    >
+      {initials(name)}
+    </span>
+  );
+}

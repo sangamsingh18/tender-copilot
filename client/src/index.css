@@ -1,0 +1,251 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Design tokens — "Signal" identity.
+   Values are RGB channels so Tailwind can apply opacity modifiers.
+   --------------------------------------------------------------------------- */
+@layer base {
+  :root {
+    color-scheme: light;
+
+    --bg: 247 248 250;
+    --bg-subtle: 239 241 245;
+    --surface: 255 255 255;
+    --surface-muted: 244 246 249;
+    --surface-elevated: 255 255 255;
+    --line: 226 229 235;
+    --line-strong: 203 209 219;
+    --fg: 20 25 34;
+    --fg-muted: 90 100 115;
+    --fg-subtle: 110 120 136;
+    --primary: 58 75 224;
+    --primary-hover: 47 63 196;
+    --primary-soft: 238 240 254;
+    --accent: 176 118 42;
+    --accent-soft: 250 243 230;
+    --success: 16 121 90;
+    --success-soft: 232 246 241;
+    --warning: 154 91 8;
+    --warning-soft: 253 245 230;
+    --danger: 179 38 30;
+    --danger-soft: 253 236 235;
+    --info: 11 110 138;
+    --info-soft: 232 245 249;
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    --bg: 11 14 20;
+    --bg-subtle: 15 19 27;
+    --surface: 18 23 34;
+    --surface-muted: 22 27 38;
+    --surface-elevated: 23 29 42;
+    --line: 35 42 56;
+    --line-strong: 51 61 79;
+    --fg: 232 235 241;
+    --fg-muted: 154 164 182;
+    --fg-subtle: 132 142 160;
+    --primary: 110 124 246;
+    --primary-hover: 132 144 248;
+    --primary-soft: 28 35 64;
+    --accent: 224 171 92;
+    --accent-soft: 48 38 22;
+    --success: 61 214 160;
+    --success-soft: 16 43 36;
+    --warning: 240 180 78;
+    --warning-soft: 47 36 16;
+    --danger: 248 113 113;
+    --danger-soft: 52 24 24;
+    --info: 91 200 232;
+    --info-soft: 12 36 44;
+  }
+
+  * {
+    border-color: rgb(var(--line));
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-bg text-body text-fg antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-fg;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    @apply bg-primary-soft text-primary;
+  }
+
+  :focus-visible {
+    outline: none;
+  }
+
+  /* Tabular figures wherever numbers are compared. */
+  .tabular,
+  table,
+  .money {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--line-strong)) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--line-strong));
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Composite classes — stop utility drift across screens.
+   --------------------------------------------------------------------------- */
+@layer components {
+  .surface {
+    @apply rounded-xl border border-line bg-surface;
+  }
+
+  .surface-muted {
+    @apply rounded-lg border border-line bg-surface-muted;
+  }
+
+  .hairline {
+    @apply border-line;
+  }
+
+  .eyebrow {
+    @apply text-eyebrow uppercase tracking-[0.08em] text-accent;
+  }
+
+  .meta {
+    @apply text-caption text-fg-subtle;
+  }
+
+  .field-base {
+    @apply w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-fg shadow-xs transition
+      placeholder:text-fg-subtle hover:border-fg-subtle
+      focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25
+      disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-muted;
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface;
+  }
+
+  .link {
+    @apply font-medium text-primary underline-offset-4 transition hover:text-primary-hover hover:underline;
+  }
+
+  .prose-body {
+    @apply max-w-prose text-body leading-relaxed text-fg-muted;
+  }
+
+  .scroll-x {
+    @apply overflow-x-auto overscroll-x-contain;
+    scrollbar-gutter: stable;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded bg-surface-muted;
+  }
+
+  .skeleton::after {
+    @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-black/[0.04] to-transparent;
+    content: '';
+  }
+
+  .dark .skeleton::after {
+    @apply via-white/[0.05];
+  }
+
+  .line-clamp-2-safe {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, rgb(var(--line) / 0.6) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--line) / 0.6) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .hero-wash {
+    background:
+      radial-gradient(60% 50% at 20% 0%, rgb(var(--primary) / 0.10), transparent 70%),
+      radial-gradient(50% 45% at 85% 8%, rgb(var(--accent) / 0.10), transparent 70%);
+  }
+}
+
+/* Respect the operating-system motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Opt-in reduction for users who set it in Settings. */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
