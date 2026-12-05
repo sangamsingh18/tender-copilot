@@ -15,15 +15,29 @@ const list = (value) =>
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
 
+const originList = (value) =>
+  String(value || '')
+    .split(',')
+    .map((item) => item.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+const normalizeServiceUrl = (value, fallback) => {
+  const raw = String(value || fallback).trim().replace(/\/+$/, '');
+  if (!raw) return fallback;
+  return /^https?:\/\//i.test(raw) ? raw : `http://${raw}`;
+};
+
 const nodeEnv = process.env.NODE_ENV || 'development';
+const clientUrls = originList(process.env.CLIENT_URL || 'http://localhost:5173');
 
 export const env = {
   nodeEnv,
   isProduction: nodeEnv === 'production',
   port: num(process.env.PORT, 5000),
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrl: clientUrls[0] || 'http://localhost:5173',
+  clientUrls,
   mongoUri: process.env.MONGODB_URI || '',
-  aiServiceUrl: process.env.AI_SERVICE_URL || 'http://localhost:8000',
+  aiServiceUrl: normalizeServiceUrl(process.env.AI_SERVICE_URL, 'http://localhost:8000'),
   uploadMaxMb: num(process.env.UPLOAD_MAX_MB, 25),
   maxUploadFiles: num(process.env.UPLOAD_MAX_FILES, 5),
   // Comma separated bootstrap admins. These accounts are promoted on sign-in.

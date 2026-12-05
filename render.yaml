@@ -1,0 +1,95 @@
+# Render Blueprint for AI Tender & Bid Management Copilot
+# Deploys the Node.js API (server/) and Python AI microservice (ai-service/).
+# Deploy the React frontend (client/) separately on Vercel.
+#
+# Notes:
+# - Render does not provide managed MongoDB; provide a MongoDB Atlas URI for MONGODB_URI.
+# - By default this Blueprint uses `type: web` without disks so it imports on any Render plan.
+#   On Render Starter+ plans, uncomment the `disk` blocks below so uploaded documents and
+#   ChromaDB vector indexes persist across deploys and restarts.
+
+services:
+  - type: web
+    name: tender-copilot-ai
+    runtime: docker
+    dockerfilePath: ./ai-service/Dockerfile
+    dockerContext: ./ai-service
+    healthCheckPath: /health
+    # Uncomment on Render Starter+ plan for persistent ChromaDB storage:
+    # disk:
+    #   name: chroma-data
+    #   mountPath: /app/chroma_db
+    #   sizeGB: 5
+    envVars:
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: EMBEDDING_PROVIDER
+        value: local
+      - key: CHROMA_PERSIST_DIR
+        value: /app/chroma_db
+      - key: OCR_ENABLED
+        value: "false"
+      - key: MAX_UPLOAD_MB
+        value: "25"
+      - key: AI_SERVICE_API_KEY
+        sync: false
+
+  - type: web
+    name: tender-copilot-api
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    healthCheckPath: /api/health
+    # Uncomment on Render Starter+ plan for persistent uploaded tender files:
+    # disk:
+    #   name: document-storage
+    #   mountPath: /app/storage/documents
+    #   sizeGB: 5
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_URL
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: tender-copilot-ai
+          property: hostport
+      - key: AI_SERVICE_API_KEY
+        sync: false
+      - key: AUTH_SESSION_SECRET
+        generateValue: true
+      - key: AUTH_TOKEN_TTL_DAYS
+        value: "7"
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: STORAGE_PROVIDER
+        value: local
+      - key: STORAGE_LOCAL_DIR
+        value: /app/storage/documents
+      - key: UPLOAD_MAX_MB
+        value: "25"
+      - key: UPLOAD_MAX_FILES
+        value: "5"
+      - key: AI_PROCESS_TIMEOUT_MS
+        value: "120000"
+      - key: AI_RAG_TIMEOUT_MS
+        value: "90000"
+      - key: AI_INDEX_TIMEOUT_MS
+        value: "300000"
+      - key: RISK_TIMEOUT_MS
+        value: "240000"
+      - key: COMPLIANCE_TIMEOUT_MS
+        value: "300000"
+      - key: BID_TIMEOUT_MS
+        value: "300000"

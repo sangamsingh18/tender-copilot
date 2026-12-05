@@ -1,10 +1,10 @@
 import axios from 'axios';
 import { authHeader, clearSession } from './auth-session.js';
 
-// Relative base URL: requests go through the Vite proxy to Node only.
+// Relative base URL locally (Vite proxy); full backend URL in production via VITE_API_BASE_URL.
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
-  timeout: 20000,
+  timeout: 60000,
 });
 
 api.interceptors.request.use((config) => {
