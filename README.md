@@ -1,7 +1,18 @@
 <div align="center">
 
-# **𝑹𝑰𝑪𝑶𝒁 𝑰𝑵𝑵𝑶𝑽𝑨𝑻𝑰𝑶𝑵 🚀
-— 𝑴𝒚 𝑭𝒊𝒓𝒔𝒕 𝑪𝒐𝒓𝒑𝒐𝒓𝒂𝒕𝒆 𝑰𝒏𝒕𝒆𝒓𝒏𝒔𝒉𝒊𝒑 & 𝑹𝒆𝒂𝒍-𝑾𝒐𝒓𝒍𝒅 𝑺𝒐𝒇𝒕𝒘𝒂𝒓𝒆 𝑫𝒆𝒗𝒆𝒍𝒐𝒑𝒎𝒆𝒏𝒕 𝑱𝒐𝒖𝒓𝒏𝒆𝒚**
+# ✦ 𝑹𝑰𝑪𝑶𝒁 𝑰𝑵𝑵𝑶𝑽𝑨𝑻𝑰𝑶𝑵 — 𝑰𝑵𝑫𝑼𝑺𝑻𝑹𝒀 𝑰𝑵𝑻𝑬𝑹𝑵𝑺𝑯𝑰𝑷 🚀
+
+My First Industry-Level Software Development Project
+
+💻 Full-Stack Development • MERN Stack • AI/ML Integration • RAG & LLMs
+
+⚙️ Real-World Problem Solving • System Design • API Development • Database Architecture
+
+🧠 AI-Assisted Engineering • Testing & Debugging • Production Deployment
+
+🌱 Learning | Building | Innovating | Growing
+
+A journey from academic knowledge to professional software engineering.
 
 # AI Tender & Bid Management Copilot
 
