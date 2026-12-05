@@ -1,6 +1,7 @@
 <div align="center">
 
-# **RICOZ INNOVATION — Company Internship Project (1st Industry-Level Project)**
+# **𝑹𝑰𝑪𝑶𝒁 𝑰𝑵𝑵𝑶𝑽𝑨𝑻𝑰𝑶𝑵 🚀
+— 𝑴𝒚 𝑭𝒊𝒓𝒔𝒕 𝑪𝒐𝒓𝒑𝒐𝒓𝒂𝒕𝒆 𝑰𝒏𝒕𝒆𝒓𝒏𝒔𝒉𝒊𝒑 & 𝑹𝒆𝒂𝒍-𝑾𝒐𝒓𝒍𝒅 𝑺𝒐𝒇𝒕𝒘𝒂𝒓𝒆 𝑫𝒆𝒗𝒆𝒍𝒐𝒑𝒎𝒆𝒏𝒕 𝑱𝒐𝒖𝒓𝒏𝒆𝒚**
 
 # AI Tender & Bid Management Copilot
 
