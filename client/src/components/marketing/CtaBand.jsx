@@ -36,7 +36,7 @@ export default function CtaBand({
               as={Link}
               to={primaryHref}
               size="lg"
-              className="bg-white text-ink-900 hover:bg-white/90 focus-visible:ring-white focus-visible:ring-offset-ink-900"
+              className="bg-white !text-slate-900 hover:bg-white/90 focus-visible:ring-white focus-visible:ring-offset-ink-900"
               iconRight={ArrowRight}
             >
               {primaryLabel || (authenticated ? 'Open workspace' : 'Get started')}
