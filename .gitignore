@@ -7,3 +7,9 @@ storage/documents/
 client/dist/
 __pycache__/
 *.pyc
+
+# report build venv (local tooling)
+.venv/
+
+# local report build venv
+.venv/
