@@ -76,7 +76,7 @@ export const SOLUTIONS = [
   {
     key: 'procurement-teams',
     icon: ClipboardList,
-    name: 'Procurement teams',
+    name: 'Enterprise procurement teams',
     tagline: 'Run structured, auditable tender workflows.',
     summary:
       'Role-based access, recorded review decisions and an activity log give procurement a clear record of who changed what and when.',
@@ -94,7 +94,7 @@ export const SOLUTIONS = [
   {
     key: 'enterprise-bid-managers',
     icon: Briefcase,
-    name: 'Enterprise bid managers',
+    name: 'Bid management professionals',
     tagline: 'Consistent quality across business units and regions.',
     summary:
       'Standardise how every team responds: the same requirement model, the same approval gates, the same export format, with role-based access throughout.',

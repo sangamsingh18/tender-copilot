@@ -129,7 +129,7 @@ export default function Topbar({ onOpenMobile, onOpenSearch }) {
   const breadcrumbs = breadcrumbsFor(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-line bg-bg/85 px-4 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/75 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-surface/80 sm:px-6">
       <button
         type="button"
         aria-label="Open navigation"
@@ -149,7 +149,7 @@ export default function Topbar({ onOpenMobile, onOpenSearch }) {
           type="button"
           onClick={onOpenSearch}
           aria-label="Search workspace"
-          className="hidden items-center gap-2 rounded-lg border border-line bg-surface/60 px-3 py-1.5 text-caption text-fg-subtle transition-colors hover:border-primary/35 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:flex"
+          className="hidden items-center gap-2 rounded-md border border-line bg-bg-subtle px-3 py-1.5 text-caption text-fg-subtle transition-colors hover:border-primary/35 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:flex"
         >
           <Search size={14} strokeWidth={1.6} aria-hidden="true" />
           <span>Search</span>

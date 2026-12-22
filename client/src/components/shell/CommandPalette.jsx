@@ -142,7 +142,7 @@ export default function CommandPalette({ open, onClose }) {
         type="button"
         aria-label="Close search"
         tabIndex={-1}
-        className="absolute inset-0 animate-fade-in bg-ink-950/70 backdrop-blur-sm"
+        className="absolute inset-0 animate-fade-in bg-[#0B1713]/55"
         onClick={onClose}
       />
       <div

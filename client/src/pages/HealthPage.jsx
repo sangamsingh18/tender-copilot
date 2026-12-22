@@ -50,7 +50,7 @@ export default function HealthPage() {
   return (
     <div className="hero-wash relative min-h-screen overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="ambient-glow absolute left-1/2 top-[-22rem] h-[40rem] w-[64rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(190,242,100,0.18),transparent_75%)] blur-2xl" />
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#B49A65]/70 to-transparent" />
         <div className="cinematic-grid absolute inset-0 opacity-60" />
       </div>
 
@@ -71,12 +71,12 @@ export default function HealthPage() {
           <span className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-success' : 'bg-danger'}`} aria-hidden="true" />
           System status
         </p>
-        <h1 className="font-display text-display font-medium tracking-[-0.03em] text-fg">System health</h1>
+        <h1 className="font-display text-display font-semibold text-[#174C3C] dark:text-fg">System health</h1>
         <p className="mt-3 text-sm leading-relaxed text-fg-muted">
           Live diagnostics for the BidQuiver API, database and AI service.
         </p>
 
-        <div className="glass-panel mt-7 rounded-2xl p-6 shadow-panel">
+        <div className="mt-7 rounded-2xl border border-line bg-surface p-6 shadow-md">
           <div className="flex items-center gap-2 border-b border-line pb-4 text-sm font-medium text-fg">
             {ok ? (
               <CheckCircle2 className="text-success" size={20} aria-hidden="true" />

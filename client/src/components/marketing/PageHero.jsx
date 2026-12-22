@@ -1,45 +1,36 @@
 import { cn } from '../../utils/cn.js';
 
 /**
- * Cinematic page header for marketing sub-pages. Reuses the hero glow, orbital
- * arcs, and grid so every public page carries the same graphite & lime identity.
+ * Classic page header for marketing sub-pages. Ivory surfaces, editorial serif
+ * headline and a restrained gold accent rule.
  */
 export default function PageHero({ eyebrow, title, description, children, align = 'left', className = '' }) {
   const centered = align === 'center';
   return (
     <section className={cn('page-hero-wash relative overflow-hidden border-b border-line', className)}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="ambient-glow absolute left-1/2 top-[-26rem] h-[42rem] w-[70rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(190,242,100,0.2),rgba(101,163,13,0.08)_46%,transparent_76%)] blur-2xl" />
-        <div className="cinematic-grid absolute inset-0 opacity-60" />
-        <svg
-          className="absolute left-1/2 top-[-6rem] h-[30rem] w-[80rem] max-w-none -translate-x-1/2 opacity-80"
-          viewBox="0 0 1280 480"
-          fill="none"
-        >
-          <defs>
-            <linearGradient id="page-orbit" x1="0" y1="0" x2="1280" y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#A3E635" stopOpacity="0" />
-              <stop offset="0.5" stopColor="#D9F99D" stopOpacity="0.65" />
-              <stop offset="1" stopColor="#A3E635" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <ellipse cx="640" cy="250" rx="620" ry="190" stroke="url(#page-orbit)" strokeWidth="1" transform="rotate(-7 640 250)" />
-          <ellipse cx="640" cy="262" rx="480" ry="138" stroke="url(#page-orbit)" strokeOpacity="0.45" strokeWidth="1" transform="rotate(-7 640 262)" />
-        </svg>
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-bg to-transparent" />
+        <div className="absolute right-[-10%] top-[-14rem] h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(closest-side,rgba(23,76,60,0.07),transparent_72%)] dark:bg-[radial-gradient(closest-side,rgba(129,180,154,0.1),transparent_72%)]" />
       </div>
 
       <div className="marketing-section relative py-16 sm:py-20 lg:py-24">
         <div className={cn('max-w-3xl', centered && 'mx-auto text-center')}>
           {eyebrow && (
-            <p className="hero-pill mb-5">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-glow-sm" aria-hidden="true" />
+            <p
+              className={cn(
+                'mb-5 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent',
+                centered && 'justify-center'
+              )}
+            >
+              <span className="h-px w-6 bg-[#B49A65]" aria-hidden="true" />
               {eyebrow}
+              {centered && <span className="h-px w-6 bg-[#B49A65]" aria-hidden="true" />}
             </p>
           )}
-          <h1 className="font-display text-display font-medium text-gradient-hero sm:text-[3.25rem]">{title}</h1>
+          <h1 className="font-display text-display font-semibold text-[#174C3C] dark:text-fg">
+            {title}
+          </h1>
           {description && (
-            <p className={cn('mt-5 text-body leading-relaxed text-fg-muted sm:text-[1.0625rem]', centered && 'mx-auto max-w-2xl')}>
+            <p className={cn('mt-5 text-[15px] leading-relaxed text-fg-muted sm:text-[1.0625rem]', centered && 'mx-auto max-w-2xl')}>
               {description}
             </p>
           )}

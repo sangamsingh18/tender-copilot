@@ -15,7 +15,7 @@ export default function ProfilePage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card>
           <CardBody className="flex flex-col items-center py-8 text-center">
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-primary-solid text-xl font-semibold text-ink-950">
+            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-primary-solid text-xl font-semibold text-on-primary">
               {initials(profile?.displayName || profile?.email)}
             </span>
             <p className="mt-4 text-lg font-semibold text-fg">

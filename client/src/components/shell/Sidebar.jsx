@@ -16,11 +16,9 @@ function NavItem({ item, collapsed, onNavigate }) {
       aria-label={collapsed ? item.label : undefined}
       className={({ isActive }) =>
         cn(
-          'group relative flex h-9 items-center gap-2.5 rounded-lg text-label transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+          'sidebar-item group relative',
           collapsed ? 'justify-center px-0' : 'px-2.5',
-          isActive
-            ? 'bg-primary-soft font-medium text-primary'
-            : 'text-fg-muted hover:bg-surface/70 hover:text-fg'
+          isActive && 'sidebar-item-active'
         )
       }
     >
@@ -28,12 +26,17 @@ function NavItem({ item, collapsed, onNavigate }) {
         <>
           <span
             className={cn(
-              'absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-primary transition-opacity',
+              'absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-[#D6C49E] transition-opacity',
               isActive ? 'opacity-100' : 'opacity-0'
             )}
             aria-hidden="true"
           />
-          <Icon size={16} strokeWidth={1.7} className="shrink-0" aria-hidden="true" />
+          <Icon
+            size={16}
+            strokeWidth={1.7}
+            className={cn('shrink-0', isActive ? 'text-[#D6C49E]' : 'text-[rgb(var(--sidebar-muted))]')}
+            aria-hidden="true"
+          />
           {!collapsed && <span className="truncate">{item.label}</span>}
         </>
       )}
@@ -58,24 +61,24 @@ export default function Sidebar({
   const { isAdmin } = useAuth();
 
   return (
-    <div className="flex h-full flex-col bg-bg-subtle">
+    <div className="sidebar-surface flex h-full flex-col">
       <div
         className={cn(
-          'flex h-16 shrink-0 items-center border-b border-line',
+          'flex h-16 shrink-0 items-center border-b border-white/12',
           collapsed ? 'justify-center px-2' : 'justify-between px-4'
         )}
       >
         <Link
           to={isAdmin ? '/admin' : '/dashboard'}
-          className="flex min-w-0 items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex min-w-0 items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B49A65]"
           aria-label="BidQuiver home"
         >
           {collapsed ? (
-            <BrandMark variant="mark" size={28} />
+            <BrandMark variant="mark" tone="dark" size={28} />
           ) : (
             <span className="flex min-w-0 flex-col">
-              <BrandMark variant="wordmark" height={21} />
-              <span className="mt-1 truncate text-[11px] leading-none text-fg-subtle">
+              <BrandMark variant="wordmark" tone="dark" height={22} />
+              <span className="mt-1.5 truncate text-[10px] font-medium uppercase tracking-[0.16em] text-[#D6C49E]">
                 {isAdmin ? 'Administration' : 'Tender workspace'}
               </span>
             </span>
@@ -88,7 +91,7 @@ export default function Sidebar({
             onClick={onToggleCollapse}
             aria-label="Collapse sidebar"
             aria-expanded={!collapsed}
-            className="rounded-md p-1.5 text-fg-subtle transition-colors hover:bg-surface hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-md p-1.5 text-[rgb(var(--sidebar-muted))] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B49A65]"
           >
             <PanelLeftClose size={16} strokeWidth={1.7} aria-hidden="true" />
           </button>
@@ -97,7 +100,7 @@ export default function Sidebar({
 
       <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-3 py-4">
         {!collapsed && (
-          <p className="mb-2 px-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-fg-subtle">
+          <p className="mb-2 px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[rgb(var(--sidebar-muted))]/80">
             Workspace
           </p>
         )}
@@ -112,9 +115,9 @@ export default function Sidebar({
         {isAdmin && (
           <div className="mt-6">
             {collapsed ? (
-              <div className="my-3 h-px bg-line" aria-hidden="true" />
+              <div className="my-3 h-px bg-white/12" aria-hidden="true" />
             ) : (
-              <p className="mb-2 px-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-fg-subtle">
+              <p className="mb-2 px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[rgb(var(--sidebar-muted))]/80">
                 Administration
               </p>
             )}
@@ -129,20 +132,20 @@ export default function Sidebar({
         )}
       </nav>
 
-      <div className="shrink-0 border-t border-line p-3">
+      <div className="shrink-0 border-t border-white/12 p-3">
         {collapsed ? (
           <button
             type="button"
             onClick={onToggleCollapse}
             aria-label="Expand sidebar"
-            className="flex w-full items-center justify-center rounded-lg py-2 text-fg-subtle transition-colors hover:bg-surface hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="flex w-full items-center justify-center rounded-md py-2 text-[rgb(var(--sidebar-muted))] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B49A65]"
           >
             <PanelLeftOpen size={16} strokeWidth={1.7} aria-hidden="true" />
           </button>
         ) : (
-          <div className="flex items-start gap-2 rounded-lg border border-line bg-surface/70 px-3 py-2.5">
-            <ShieldCheck size={15} strokeWidth={1.7} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-            <p className="min-w-0 text-[11px] leading-snug text-fg-muted">
+          <div className="flex items-start gap-2 rounded-lg border border-white/15 bg-white/[0.07] px-3 py-2.5">
+            <ShieldCheck size={15} strokeWidth={1.7} className="mt-0.5 shrink-0 text-[#D6C49E]" aria-hidden="true" />
+            <p className="min-w-0 text-[11px] leading-snug text-[#DCE7E0]">
               Approval gates are enforced. Bids never submit automatically.
             </p>
           </div>

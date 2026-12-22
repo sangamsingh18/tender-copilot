@@ -6,13 +6,13 @@ const THEME_KEY = 'tc.theme';
 const MOTION_KEY = 'tc.reduceMotion';
 
 function readStoredTheme() {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   try {
     const stored = window.localStorage.getItem(THEME_KEY);
-    // Graphite dark is the default experience; an explicit stored choice wins.
-    return stored === 'light' || stored === 'dark' ? stored : 'dark';
+    // Forest Green & Ivory (light) is the default; an explicit stored choice wins.
+    return stored === 'light' || stored === 'dark' ? stored : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 

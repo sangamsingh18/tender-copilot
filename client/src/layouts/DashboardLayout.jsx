@@ -67,7 +67,7 @@ export default function DashboardLayout() {
     <div className="min-h-screen bg-bg">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-primary-solid focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-950"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-primary-solid focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-primary"
       >
         Skip to content
       </a>
@@ -91,20 +91,20 @@ export default function DashboardLayout() {
             <button
               type="button"
               aria-label="Close navigation"
-              className="absolute inset-0 animate-fade-in bg-ink-950/70 backdrop-blur-sm"
+              className="absolute inset-0 animate-fade-in bg-[#0B1713]/55 backdrop-blur-[2px]"
               onClick={() => setMobileOpen(false)}
             />
             <div
               role="dialog"
               aria-modal="true"
               aria-label="Navigation"
-              className="relative flex h-full w-[280px] animate-slide-in-right flex-col border-r border-line bg-bg-subtle shadow-lg"
+              className="sidebar-surface relative flex h-full w-[280px] animate-slide-in-right flex-col border-r border-white/10 shadow-lg"
             >
               <button
                 type="button"
                 aria-label="Close navigation"
                 onClick={() => setMobileOpen(false)}
-                className="absolute right-3 top-4 z-10 rounded-md p-1.5 text-fg-subtle transition hover:bg-bg-subtle hover:text-fg focus-visible:ring-2 focus-visible:ring-primary"
+                className="absolute right-3 top-4 z-10 rounded-md p-1.5 text-[rgb(var(--sidebar-muted))] transition hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[#B49A65]"
               >
                 <X size={17} aria-hidden="true" />
               </button>

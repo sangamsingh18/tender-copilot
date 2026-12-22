@@ -8,9 +8,9 @@ import { useTheme } from '../theme/ThemeProvider.jsx';
 import { cn } from '../utils/cn.js';
 
 const NAV = [
-  { to: '/#product', label: 'Product', hash: true },
   { to: '/features', label: 'Features' },
   { to: '/solutions', label: 'Solutions' },
+  { to: '/how-it-works', label: 'How It Works' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/faq', label: 'FAQ' },
 ];
@@ -19,7 +19,6 @@ const FOOTER_COLUMNS = [
   {
     title: 'Product',
     links: [
-      { to: '/#product', label: 'Product tour' },
       { to: '/features', label: 'Features' },
       { to: '/solutions', label: 'Solutions' },
       { to: '/how-it-works', label: 'How It Works' },
@@ -30,31 +29,31 @@ const FOOTER_COLUMNS = [
   {
     title: 'Platform',
     links: [
-      { to: '/features#tender-analysis', label: 'Document Analysis' },
+      { to: '/features#document-processing', label: 'Document Intelligence' },
       { to: '/features#tender-chat', label: 'AI Assistant' },
-      { to: '/features#compliance', label: 'Compliance Assessment' },
-      { to: '/features#risk', label: 'Risk Analysis' },
-      { to: '/features#bid-generation', label: 'Bid Generation' },
+      { to: '/features#compliance', label: 'Compliance Analysis' },
+      { to: '/features#risk', label: 'Risk Assessment' },
+      { to: '/features#bid-generation', label: 'AI Bid Generation' },
       { to: '/features#financial', label: 'Financial Builder' },
     ],
   },
   {
     title: 'Industries',
     links: [
-      { to: '/solutions#government-contractors', label: 'Government contractors' },
-      { to: '/solutions#infrastructure', label: 'Infrastructure companies' },
-      { to: '/solutions#construction', label: 'Construction businesses' },
-      { to: '/solutions#it-service-providers', label: 'IT service providers' },
-      { to: '/solutions#procurement-teams', label: 'Procurement teams' },
-      { to: '/solutions#enterprise-bid-managers', label: 'Enterprise bid managers' },
+      { to: '/solutions#government-contractors', label: 'Government Contractors' },
+      { to: '/solutions#construction', label: 'Construction Businesses' },
+      { to: '/solutions#infrastructure', label: 'Infrastructure Companies' },
+      { to: '/solutions#it-service-providers', label: 'IT Service Providers' },
+      { to: '/solutions#procurement-teams', label: 'Procurement Teams' },
+      { to: '/solutions#enterprise-bid-managers', label: 'Bid Management Professionals' },
     ],
   },
   {
     title: 'Account',
     links: [
-      { to: '/login', label: 'Login' },
+      { to: '/login', label: 'Sign In' },
       { to: '/register', label: 'Get Started' },
-      { to: '/forgot-password', label: 'Reset Password' },
+      { to: '/forgot-password', label: 'Forgot Password' },
       { to: '/health', label: 'System Status' },
     ],
   },
@@ -74,7 +73,7 @@ function MarketingNav() {
   }, [location.pathname, location.hash, location.key]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -92,89 +91,68 @@ function MarketingNav() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-300',
-        scrolled || open
-          ? 'border-line/80 bg-bg/85 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/70'
-          : 'border-transparent bg-bg/35 backdrop-blur-md'
+        'sticky top-0 z-40 border-b bg-surface/95 backdrop-blur-md transition-shadow duration-200',
+        scrolled || open ? 'border-line shadow-[0_1px_0_rgba(32,56,45,0.02)]' : 'border-line/70'
       )}
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-primary-solid focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-950"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-md focus:bg-primary-solid focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-primary"
       >
         Skip to content
       </a>
 
-      <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center gap-6 px-4 sm:px-6">
         <Link
           to="/"
-          className="flex shrink-0 items-center rounded-full py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex shrink-0 items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="BidQuiver home"
         >
-          <BrandMark variant="wordmark" height={24} />
+          <BrandMark variant="wordmark" height={26} />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
-          {NAV.map((item) =>
-            item.hash ? (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="rounded-full px-3.5 py-2 text-label text-fg-muted transition-colors hover:bg-surface/60 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                {item.label}
-              </Link>
-            ) : (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  cn(
-                    'relative rounded-full px-3.5 py-2 text-label transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-                    isActive ? 'text-fg' : 'text-fg-muted hover:bg-surface/60 hover:text-fg'
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    {item.label}
-                    <span
-                      className={cn(
-                        'absolute inset-x-3.5 -bottom-0.5 h-px rounded-full bg-gradient-to-r from-transparent via-primary to-transparent transition-opacity',
-                        isActive ? 'opacity-100' : 'opacity-0'
-                      )}
-                      aria-hidden="true"
-                    />
-                  </>
-                )}
-              </NavLink>
-            )
-          )}
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                cn(
+                  'relative rounded-md px-3 py-2 text-label transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  isActive
+                    ? 'bg-primary-soft font-semibold text-primary'
+                    : 'text-fg-muted hover:bg-bg-subtle hover:text-primary'
+                )
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="rounded-full p-2 text-fg-muted transition-colors hover:bg-surface/70 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-md p-2 text-fg-muted transition-colors hover:bg-bg-subtle hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {resolved === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
           </button>
 
           {authenticated ? (
-            <Button as={Link} to={workspaceHref} size="sm" className="btn-pill px-4" iconRight={ArrowRight}>
-              Open workspace
+            <Button as={Link} to={workspaceHref} size="sm" className="px-4" iconRight={ArrowRight}>
+              Open Workspace
             </Button>
           ) : (
             <>
               <Link
                 to="/login"
-                className="hidden rounded-full px-3.5 py-2 text-label text-fg-muted transition-colors hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:inline-flex"
+                className="hidden rounded-md px-3 py-2 text-label font-medium text-primary transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:inline-flex"
               >
-                Login
+                Sign In
               </Link>
-              <Button as={Link} to="/register" size="sm" className="btn-pill px-4">
+              <Button as={Link} to="/register" size="sm" className="hidden px-4 sm:inline-flex">
                 Get Started
               </Button>
             </>
@@ -186,33 +164,51 @@ function MarketingNav() {
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="marketing-mobile-nav"
-            className="rounded-full p-2 text-fg-muted transition-colors hover:bg-surface/70 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
+            className="rounded-md p-2 text-fg-muted transition-colors hover:bg-bg-subtle hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
           >
-            {open ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            {open ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
           </button>
         </div>
       </div>
 
       {open && (
-        <div id="marketing-mobile-nav" className="max-h-[calc(100dvh-4.25rem)] overflow-y-auto border-t border-line bg-bg-subtle/95 backdrop-blur-xl lg:hidden">
+        <div
+          id="marketing-mobile-nav"
+          className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-surface lg:hidden"
+        >
           <nav aria-label="Mobile" className="mx-auto max-w-6xl space-y-1 px-4 py-4">
-            {[...NAV, { to: '/how-it-works', label: 'How It Works' }].map((item) => (
-              <Link
+            {NAV.map((item) => (
+              <NavLink
                 key={item.to}
                 to={item.to}
-                className="block rounded-lg px-3.5 py-3 text-sm text-fg-muted transition-colors hover:bg-surface hover:text-fg"
+                className={({ isActive }) =>
+                  cn(
+                    'block rounded-md px-3.5 py-3 text-sm transition-colors',
+                    isActive
+                      ? 'bg-primary-soft font-semibold text-primary'
+                      : 'text-fg-muted hover:bg-bg-subtle hover:text-primary'
+                  )
+                }
               >
                 {item.label}
-              </Link>
+              </NavLink>
             ))}
-            {!authenticated && (
-              <Link
-                to="/login"
-                className="mt-1 block rounded-lg border-t border-line px-3.5 py-3 text-sm text-fg-muted hover:bg-surface hover:text-fg"
-              >
-                Login
-              </Link>
-            )}
+            <div className="mt-3 grid gap-2 border-t border-line pt-4">
+              {authenticated ? (
+                <Button as={Link} to={workspaceHref} fullWidth iconRight={ArrowRight}>
+                  Open Workspace
+                </Button>
+              ) : (
+                <>
+                  <Button as={Link} to="/register" fullWidth>
+                    Get Started
+                  </Button>
+                  <Button as={Link} to="/login" variant="secondary" fullWidth>
+                    Sign In
+                  </Button>
+                </>
+              )}
+            </div>
           </nav>
         </div>
       )}
@@ -222,33 +218,30 @@ function MarketingNav() {
 
 function MarketingFooter() {
   return (
-    <footer className="relative overflow-hidden border-t border-line bg-bg-subtle">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-40 mx-auto h-80 w-[48rem] rounded-full bg-[radial-gradient(closest-side,rgba(190,242,100,0.14),transparent_75%)] blur-2xl"
-      />
+    <footer className="relative overflow-hidden bg-[#123D30] text-[#F6F7F2]">
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#B49A65] via-[#D6C49E] to-[#B49A65]" aria-hidden="true" />
       <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.45fr_repeat(4,1fr)]">
           <div className="max-w-sm">
             <Link
               to="/"
-              className="inline-flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B49A65]"
               aria-label="BidQuiver home"
             >
-              <BrandMark variant="wordmark" height={24} />
+              <BrandMark variant="wordmark" tone="dark" height={26} />
             </Link>
-            <p className="mt-4 text-caption leading-relaxed text-fg-muted">
-              Bid Smarter. Win with Confidence. Evidence-grounded tender intelligence and
-              approval-locked bid management for teams answering formal RFPs.
+            <p className="mt-4 text-caption leading-relaxed text-[#BFD3C8]">
+              Intelligence for every bid. Evidence-grounded tender analysis, compliance checks,
+              risk assessment and approval-controlled bid generation for formal RFPs.
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-3 py-1.5 text-[11px] text-fg-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-glow-sm" aria-hidden="true" />
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] text-[#DCE7E0]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#D6C49E]" aria-hidden="true" />
               Human approval at every gate
-            </div>
+            </p>
           </div>
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.title}>
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-subtle">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D6C49E]">
                 {column.title}
               </h2>
               <ul className="mt-4 space-y-2.5">
@@ -256,7 +249,7 @@ function MarketingFooter() {
                   <li key={link.to}>
                     <Link
                       to={link.to}
-                      className="rounded text-caption text-fg-muted transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="rounded text-caption text-[#BFD3C8] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B49A65]"
                     >
                       {link.label}
                     </Link>
@@ -267,7 +260,7 @@ function MarketingFooter() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-caption text-fg-subtle">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-6 text-caption text-[#9FB9AC]">
           <p>© {new Date().getFullYear()} BidQuiver. All rights reserved.</p>
           <p>AI-powered tender intelligence and bid management platform</p>
         </div>

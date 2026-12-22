@@ -48,13 +48,13 @@ export default function PricingPage() {
               className={cn(
                 'relative flex flex-col rounded-2xl border p-6 sm:p-7',
                 plan.highlight
-                  ? 'border-primary/45 bg-surface shadow-glow'
-                  : 'border-line bg-surface/70 backdrop-blur-sm'
+                  ? 'border-primary/55 bg-surface shadow-glow'
+                  : 'border-line bg-surface'
               )}
             >
               {plan.highlight && (
                 <span className="absolute -top-3 left-6">
-                  <Badge tone="primary">Most complete structure</Badge>
+                  <Badge tone="accent">Recommended</Badge>
                 </span>
               )}
               <h2 className="font-display text-lg font-semibold tracking-[-0.015em] text-fg">{plan.name}</h2>
@@ -95,7 +95,7 @@ export default function PricingPage() {
             Every row corresponds to a capability implemented in BidQuiver. Tier grouping is
             illustrative.
           </p>
-          <ScrollReveal className="mt-7 scroll-x rounded-2xl border border-line bg-surface/70">
+          <ScrollReveal className="mt-7 scroll-x rounded-xl border border-line bg-surface shadow-xs">
             <table className="min-w-full divide-y divide-line text-sm">
               <thead className="bg-surface-muted/80">
                 <tr>
@@ -138,8 +138,8 @@ export default function PricingPage() {
 
       <section className="marketing-section py-14 sm:py-16">
         <div className="grid gap-5 sm:grid-cols-2">
-          <ScrollReveal className="glass-panel rounded-2xl p-7">
-            <h2 className="font-display text-h3 text-fg">Included across every tier</h2>
+          <ScrollReveal className="rounded-xl border border-line bg-surface p-7 shadow-xs">
+            <h2 className="font-heading text-h3 text-fg">Included across every tier</h2>
             <ul className="mt-5 space-y-3 text-caption text-fg-muted">
               {[
                 'Role-based access control on every workspace route',
@@ -155,8 +155,8 @@ export default function PricingPage() {
               ))}
             </ul>
           </ScrollReveal>
-          <ScrollReveal delay={80} className="glass-panel rounded-2xl p-7">
-            <h2 className="font-display text-h3 text-fg">Single source of truth</h2>
+          <ScrollReveal delay={80} className="rounded-xl border border-line bg-surface p-7 shadow-xs">
+            <h2 className="font-heading text-h3 text-fg">Single source of truth</h2>
             <p className="mt-3 text-caption leading-relaxed text-fg-muted">
               Plan definitions live in a dedicated configuration file so deployment owners can supply
               commercial pricing later without changing application code. Until configured,

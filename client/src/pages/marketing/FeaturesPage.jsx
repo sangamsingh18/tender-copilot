@@ -92,7 +92,7 @@ export default function FeaturesPage() {
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-6 rounded-2xl border border-line bg-surface/60 px-4 py-3.5 text-caption leading-relaxed text-fg-muted backdrop-blur-sm">
+                  <p className="mt-6 rounded-xl border border-line bg-bg-subtle/60 px-4 py-3.5 text-caption leading-relaxed text-fg-muted">
                     <span className="font-medium text-fg">Practical impact: </span>
                     {BENEFITS[feature.key]}
                   </p>
@@ -102,12 +102,12 @@ export default function FeaturesPage() {
                   {preview ? (
                     <AppPreview variant={preview} />
                   ) : (
-                    <div className="glass-panel rounded-2xl p-6 sm:p-7">
+                    <div className="rounded-xl border border-line bg-surface p-6 shadow-xs sm:p-7">
                       <p className="text-sm font-semibold text-fg">{feature.summary}</p>
                       <ul className="mt-4 divide-y divide-line">
                         {feature.bullets.map((bullet) => (
                           <li key={bullet} className="flex items-center gap-2.5 py-3 text-caption text-fg-muted">
-                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary shadow-glow-sm" aria-hidden="true" />
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#B49A65]" aria-hidden="true" />
                             <span>{bullet}</span>
                           </li>
                         ))}
@@ -122,7 +122,7 @@ export default function FeaturesPage() {
       </div>
 
       <section className="marketing-section py-12 sm:py-16">
-        <ScrollReveal className="glass-panel flex flex-wrap items-center justify-between gap-5 rounded-2xl p-7 sm:p-9">
+        <ScrollReveal className="flex flex-wrap items-center justify-between gap-5 rounded-xl border border-line bg-surface p-7 shadow-xs sm:p-9">
           <div>
             <SectionHeading
               title="See how these stages connect"

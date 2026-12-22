@@ -65,7 +65,7 @@ export default function HowItWorksPage() {
                   </div>
                   <p className="mt-5 text-body font-medium text-fg">{stage.summary}</p>
                   <p className="mt-2 text-sm leading-relaxed text-fg-muted">{stage.detail}</p>
-                  <p className="mt-5 flex items-start gap-2.5 rounded-2xl border border-line bg-surface/60 px-4 py-3.5 text-caption leading-relaxed text-fg-muted backdrop-blur-sm">
+                  <p className="mt-5 flex items-start gap-2.5 rounded-xl border border-line bg-bg-subtle/60 px-4 py-3.5 text-caption leading-relaxed text-fg-muted">
                     <ShieldCheck size={16} strokeWidth={1.7} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                     <span>
                       <span className="font-medium text-fg">Guardrail: </span>
@@ -103,7 +103,7 @@ export default function HowItWorksPage() {
                 body: 'Reviewer identity, timestamp, and review note are persisted in the bid history.',
               },
             ].map((item) => (
-              <div key={item.title} className="rounded-2xl border border-line bg-bg/70 p-4">
+              <div key={item.title} className="rounded-xl border border-line bg-bg-subtle/60 p-4">
                 <p className="text-sm font-medium text-fg">{item.title}</p>
                 <p className="mt-1.5 text-caption leading-relaxed text-fg-muted">{item.body}</p>
               </div>

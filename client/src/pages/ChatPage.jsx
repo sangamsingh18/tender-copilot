@@ -51,7 +51,7 @@ function CitationCard({ citation, onOpen }) {
       className="group w-full rounded-lg border border-line bg-surface-muted/70 px-3 py-2 text-left transition hover:border-primary/40 hover:bg-primary-soft"
     >
       <div className="flex items-center gap-2 text-xs font-medium text-fg">
-        <span className="rounded bg-primary-solid px-1.5 py-0.5 text-[10px] font-semibold text-ink-950">
+        <span className="rounded bg-primary-solid px-1.5 py-0.5 font-mono text-[10px] font-semibold text-on-primary">
           S{citation.index}
         </span>
         <FileText size={13} className="text-fg-subtle" />
@@ -86,7 +86,7 @@ function MessageBubble({ message, onOpenCitation, onCopy, copied }) {
       <span
         className={`mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
           isUser
-            ? 'border-line bg-surface-elevated text-fg-muted'
+            ? 'border-primary bg-primary-solid text-on-primary'
             : 'border-primary/25 bg-primary-soft text-primary'
         }`}
       >
@@ -97,8 +97,8 @@ function MessageBubble({ message, onOpenCitation, onCopy, copied }) {
         <div
           className={`rounded-xl px-4 py-3 ${
             isUser
-              ? 'rounded-tr-sm border border-line-strong bg-surface-elevated text-fg'
-              : 'rounded-tl-sm border border-line bg-surface shadow-xs'
+              ? 'rounded-br-sm bg-primary-solid text-on-primary'
+              : 'rounded-bl-sm border border-line bg-surface shadow-xs'
           }`}
         >
           {isUser ? (

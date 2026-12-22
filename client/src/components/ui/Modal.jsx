@@ -97,7 +97,7 @@ export default function Modal({
         type="button"
         aria-label="Close dialog"
         tabIndex={-1}
-        className="absolute inset-0 animate-fade-in bg-ink-950/70 backdrop-blur-sm"
+        className="absolute inset-0 animate-fade-in bg-[#0B1713]/55"
         onClick={() => !busy && closeOnBackdrop && onClose?.()}
       />
       <div
@@ -108,7 +108,7 @@ export default function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative w-full animate-slide-up rounded-2xl border border-line-strong bg-surface-elevated p-6 shadow-xl focus:outline-none',
+          'relative w-full animate-slide-up rounded-xl border border-line-strong bg-surface-elevated p-6 shadow-xl focus:outline-none',
           SIZES[size] || SIZES.md
         )}
       >

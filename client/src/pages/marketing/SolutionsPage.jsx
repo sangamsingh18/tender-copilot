@@ -52,7 +52,7 @@ export default function SolutionsPage() {
                   <p className="mt-2 text-body font-medium text-fg-muted">{solution.tagline}</p>
                   <p className="mt-3 text-sm leading-relaxed text-fg-muted">{solution.summary}</p>
 
-                  <div className="mt-7 rounded-2xl border border-line bg-surface/60 p-5 backdrop-blur-sm">
+                  <div className="mt-7 rounded-2xl border border-line bg-bg-subtle/60 p-5">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-subtle">
                       Common friction
                     </p>
@@ -70,7 +70,7 @@ export default function SolutionsPage() {
                 <div className="relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-8">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-lime-300/10 blur-3xl"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#B49A65]/70 via-[#D6C49E]/60 to-transparent"
                   />
                   <div className="relative flex flex-1 flex-col">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
