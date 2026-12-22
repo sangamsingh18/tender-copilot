@@ -1,0 +1,26 @@
+{
+  "name": "BidQuiver",
+  "short_name": "BidQuiver",
+  "description": "AI-powered tender intelligence and bid management platform. From Tender Discovery to Winning Proposals.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#008478",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

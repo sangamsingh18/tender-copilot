@@ -1,3 +1,4 @@
+import { saveBlob } from '../../mobile/download.js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -47,7 +48,7 @@ export const COMPLIANCE_STATUS_META = {
   compliant: { label: 'Compliant', style: 'bg-success-soft text-success ring-emerald-200' },
   partially_compliant: { label: 'Partially compliant', style: 'bg-warning-soft text-warning ring-amber-200' },
   non_compliant: { label: 'Non-compliant', style: 'bg-danger-soft text-danger ring-red-200' },
-  needs_review: { label: 'Needs review', style: 'bg-violet-50 text-violet-700 ring-violet-200' },
+  needs_review: { label: 'Needs review', style: 'bg-info-soft text-info ring-info/25' },
   not_verifiable: { label: 'Not verifiable', style: 'bg-bg-subtle text-fg-muted ring-line' },
 };
 
@@ -258,14 +259,7 @@ export default function ComplianceAssessmentPanel({ tenderId, canManage = true }
         responseType: 'blob',
         timeout: 120000,
       });
-      const url = URL.createObjectURL(response.data);
-      const anchor = window.document.createElement('a');
-      anchor.href = url;
-      anchor.download = `compliance-${format}-v${assessment.analysisVersion}.${format === 'csv' ? 'csv' : 'pdf'}`;
-      window.document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(url);
+      await saveBlob(response.data, `compliance-${format}-v${assessment.analysisVersion}.${format === 'csv' ? 'csv' : 'pdf'}`);
       push({ tone: 'success', title: `${format.toUpperCase()} downloaded` });
     } catch (err) {
       push({ tone: 'error', title: `Could not build the ${format.toUpperCase()}`, description: apiErrorMessage(err) });
@@ -505,7 +499,7 @@ export default function ComplianceAssessmentPanel({ tenderId, canManage = true }
                   <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
                     assessment.eligibility?.eligible
                       ? 'bg-success-soft text-success ring-emerald-200'
-                      : 'bg-violet-50 text-violet-700 ring-violet-200'
+                      : 'bg-info-soft text-info ring-info/25'
                   }`}>
                     {assessment.eligibility?.label || 'Eligibility pending'}
                   </span>
@@ -517,7 +511,7 @@ export default function ComplianceAssessmentPanel({ tenderId, canManage = true }
                   <div><dt className="text-xs text-fg-muted">Partially compliant</dt><dd className="font-semibold text-warning">{totals.partiallyCompliant ?? 0}</dd></div>
                   <div><dt className="text-xs text-fg-muted">Non-compliant</dt><dd className="font-semibold text-danger">{totals.nonCompliant ?? 0}</dd></div>
                   <div><dt className="text-xs text-fg-muted">Not verifiable</dt><dd className="font-semibold text-fg-muted">{totals.notVerifiable ?? 0}</dd></div>
-                  <div><dt className="text-xs text-fg-muted">Needs review</dt><dd className="font-semibold text-violet-700">{totals.needsReview ?? 0}</dd></div>
+                  <div><dt className="text-xs text-fg-muted">Needs review</dt><dd className="font-semibold text-info">{totals.needsReview ?? 0}</dd></div>
                 </dl>
                 <p className="mt-4 text-[11px] leading-relaxed text-fg-muted">
                   {assessment.evaluationMode === 'hybrid'
@@ -537,7 +531,7 @@ export default function ComplianceAssessmentPanel({ tenderId, canManage = true }
                 {(assessment.eligibility?.reasons || []).length ? (
                   <ul className="mt-3 space-y-2">
                     {assessment.eligibility.reasons.slice(0, 5).map((reason) => (
-                      <li key={`${reason.requirementId}-${reason.title}`} className="rounded-lg border border-violet-200 bg-violet-50/50 px-3 py-2">
+                      <li key={`${reason.requirementId}-${reason.title}`} className="rounded-lg border border-info/25 bg-info-soft/70 px-3 py-2">
                         <p className="text-xs font-medium text-fg">{reason.title}</p>
                         <p className="mt-0.5 text-[11px] text-fg-muted">{reason.reason}</p>
                       </li>
@@ -779,8 +773,8 @@ export default function ComplianceAssessmentPanel({ tenderId, canManage = true }
                         </div>
 
                         {(selected.missingEvidence || []).length > 0 && (
-                          <div className="rounded-lg border border-violet-200 bg-violet-50/60 p-3">
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-700">Missing evidence</p>
+                          <div className="rounded-lg border border-info/25 bg-info-soft/70 p-3">
+                            <p className="text-caption font-medium text-info">Missing evidence</p>
                             <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-fg">
                               {selected.missingEvidence.map((item, index) => <li key={index}>{item}</li>)}
                             </ul>

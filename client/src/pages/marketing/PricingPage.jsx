@@ -1,32 +1,41 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Info, Minus } from 'lucide-react';
 import CtaBand from '../../components/marketing/CtaBand.jsx';
-import SectionHeading from '../../components/marketing/SectionHeading.jsx';
+import FaqAccordion from '../../components/marketing/FaqAccordion.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
+import { FAQ_CATEGORIES } from '../../data/faq.js';
 import { CAPABILITY_MATRIX, PLANS, PRICING_NOTICE } from '../../data/pricing.js';
 import { cn } from '../../utils/cn.js';
 
 function Cell({ value }) {
   return value ? (
-    <Check size={15} className="mx-auto text-success" aria-label="Included" />
+    <Check size={16} className="mx-auto text-primary" aria-label="Included" />
   ) : (
-    <Minus size={15} className="mx-auto text-fg-subtle/60" aria-label="Not included" />
+    <Minus size={16} className="mx-auto text-fg-subtle/50" aria-label="Not included" />
   );
 }
 
 export default function PricingPage() {
+  const pricingFaqs = FAQ_CATEGORIES.filter((cat) =>
+    ['getting-started', 'security-and-access'].includes(cat.key)
+  )
+    .flatMap((cat) => cat.items)
+    .slice(0, 4);
+
   return (
     <>
-      <section className="border-b border-line bg-surface">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-          <SectionHeading
-            align="center"
-            eyebrow="Pricing"
-            title="Plans structured around capability, not seats."
-            description="The tiers below show how capabilities are grouped. They are illustrative: no commercial price list is configured in this deployment."
-          />
-          <div className="mx-auto mt-8 flex max-w-3xl items-start gap-2.5 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-caption leading-relaxed text-warning">
+      <section className="hero-wash border-b border-line bg-surface">
+        <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-16">
+          <p className="eyebrow mb-2">Pricing</p>
+          <h1 className="mx-auto max-w-3xl text-display text-fg">
+            Plans structured around capability, not seat counts
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-body leading-relaxed text-fg-muted">
+            The Starter, Professional, and Enterprise tiers below clarify how BidQuiver
+            capabilities are organized. No commercial price list is configured in this deployment.
+          </p>
+          <div className="mx-auto mt-8 flex max-w-3xl items-start gap-2.5 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-left text-caption leading-relaxed text-warning">
             <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
             <p>{PRICING_NOTICE}</p>
           </div>
@@ -34,7 +43,7 @@ export default function PricingPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-5 lg:grid-cols-3">
           {PLANS.map((plan) => (
             <div
               key={plan.key}
@@ -50,14 +59,14 @@ export default function PricingPage() {
               )}
               <h2 className="text-h3 text-fg">{plan.name}</h2>
               <p className="mt-1 text-caption text-fg-muted">{plan.tagline}</p>
-              <div className="mt-5">
-                <p className="text-2xl font-semibold tracking-[-0.02em] text-fg">{plan.price}</p>
-                <p className="mt-1 text-[11px] text-fg-subtle">{plan.priceNote}</p>
+              <div className="mt-5 border-t border-line pt-5">
+                <p className="text-2xl font-semibold tracking-[-0.025em] text-fg">{plan.price}</p>
+                <p className="mt-1 text-caption text-fg-subtle">{plan.priceNote}</p>
               </div>
-              <ul className="mt-5 flex-1 space-y-2.5">
+              <ul className="mt-6 flex-1 space-y-2.5">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex items-start gap-2 text-caption text-fg-muted">
-                    <Check size={14} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
+                    <Check size={14} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                     {feature}
                   </li>
                 ))}
@@ -66,7 +75,7 @@ export default function PricingPage() {
                 as={Link}
                 to={plan.cta.to}
                 variant={plan.highlight ? 'primary' : 'secondary'}
-                className="mt-6"
+                className="mt-7"
                 fullWidth
                 iconRight={ArrowRight}
               >
@@ -81,20 +90,21 @@ export default function PricingPage() {
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <h2 className="text-h2 text-fg">Capability comparison</h2>
           <p className="mt-2 max-w-2xl text-sm text-fg-muted">
-            Every row maps to a capability implemented in this platform. Grouping is indicative.
+            Every row corresponds to a capability implemented in BidQuiver. Tier grouping is
+            illustrative.
           </p>
           <div className="mt-6 scroll-x rounded-xl border border-line">
             <table className="min-w-full divide-y divide-line text-sm">
               <thead className="bg-surface-muted">
                 <tr>
-                  <th scope="col" className="px-4 py-3 text-left text-eyebrow uppercase tracking-[0.06em] text-fg-subtle">
+                  <th scope="col" className="px-5 py-3 text-left text-caption font-medium text-fg-subtle">
                     Capability
                   </th>
                   {PLANS.map((plan) => (
                     <th
                       key={plan.key}
                       scope="col"
-                      className="w-28 px-4 py-3 text-center text-eyebrow uppercase tracking-[0.06em] text-fg-subtle"
+                      className="w-32 px-4 py-3 text-center text-caption font-medium text-fg-subtle"
                     >
                       {plan.name}
                     </th>
@@ -103,17 +113,17 @@ export default function PricingPage() {
               </thead>
               <tbody className="divide-y divide-line bg-surface">
                 {CAPABILITY_MATRIX.map((row) => (
-                  <tr key={row.capability}>
-                    <th scope="row" className="px-4 py-2.5 text-left text-caption font-medium text-fg">
+                  <tr key={row.capability} className="transition-colors hover:bg-bg-subtle/60">
+                    <th scope="row" className="px-5 py-3 text-left text-caption font-medium text-fg">
                       {row.capability}
                     </th>
-                    <td className="px-4 py-2.5">
+                    <td className="px-4 py-3">
                       <Cell value={row.starter} />
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-4 py-3">
                       <Cell value={row.professional} />
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-4 py-3">
                       <Cell value={row.enterprise} />
                     </td>
                   </tr>
@@ -125,41 +135,46 @@ export default function PricingPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-line bg-surface p-5">
-            <h2 className="text-h3 text-fg">What is included in every tier</h2>
-            <ul className="mt-3 space-y-2 text-caption text-fg-muted">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="rounded-xl border border-line bg-surface p-6">
+            <h2 className="text-h3 text-fg">Included across every tier</h2>
+            <ul className="mt-4 space-y-2.5 text-caption text-fg-muted">
               {[
                 'Role-based access control on every workspace route',
-                'Owner-scoped documents, bids and exports',
+                'Owner-scoped documents, bids, and exports',
                 'Activity logging for significant actions',
                 'Citation-backed generation with explicit placeholders',
                 'PDF and JSON export of the saved bid',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <Check size={14} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
+                  <Check size={14} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                   {item}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="rounded-xl border border-line bg-surface p-5">
-            <h2 className="text-h3 text-fg">How pricing would be configured</h2>
-            <p className="mt-2 text-caption leading-relaxed text-fg-muted">
-              Plan definitions live in a single data file so a deployment owner can replace the
-              illustrative structure with a real price list without touching page code. Until that file is
-              updated, the interface reports “on request” rather than inventing figures.
+          <div className="rounded-xl border border-line bg-surface p-6">
+            <h2 className="text-h3 text-fg">Single source of truth</h2>
+            <p className="mt-3 text-caption leading-relaxed text-fg-muted">
+              Plan definitions live in a dedicated configuration file so deployment owners can supply
+              commercial pricing later without changing application code. Until configured,
+              BidQuiver displays “On request” rather than inventing figures or trial terms.
             </p>
-            <Button as={Link} to="/faq" variant="secondary" size="sm" className="mt-4" iconRight={ArrowRight}>
-              Read the FAQ
+            <Button as={Link} to="/faq" variant="secondary" size="sm" className="mt-5" iconRight={ArrowRight}>
+              Read full FAQ
             </Button>
           </div>
         </div>
       </section>
 
+      <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6">
+        <h2 className="text-h2 text-fg">Common questions</h2>
+        <FaqAccordion items={pricingFaqs} className="mt-6" defaultOpen={0} />
+      </section>
+
       <CtaBand
-        title="Start with the workflow, decide on commercials later."
-        description="Create an account and work through a real tender. Plan configuration does not gate the workspace."
+        title="Start with the workflow, configure commercials later."
+        description="Create an account to evaluate BidQuiver with a real tender. Plan tiers do not gate workspace features in this deployment."
       />
     </>
   );

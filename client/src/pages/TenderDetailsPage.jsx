@@ -1,3 +1,4 @@
+import { saveBlob } from '../mobile/download.js';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -156,14 +157,7 @@ export default function TenderDetailsPage() {
         responseType: 'blob',
         timeout: 120000,
       });
-      const url = URL.createObjectURL(response.data);
-      const anchor = window.document.createElement('a');
-      anchor.href = url;
-      anchor.download = document.originalName;
-      window.document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(url);
+      await saveBlob(response.data, document.originalName);
       push({ tone: 'success', title: 'Download started', description: document.originalName });
     } catch (err) {
       push({ tone: 'error', title: 'Download failed', description: apiErrorMessage(err) });

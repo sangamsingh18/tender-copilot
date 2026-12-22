@@ -210,7 +210,7 @@ export default function AdminOverviewPage() {
                   </div>
                   <div className="mt-1 h-2 overflow-hidden rounded-full bg-bg-subtle">
                     <div
-                      className="h-full rounded-full bg-primary-soft0"
+                      className="h-full rounded-full bg-primary-solid"
                       style={{ width: `${((byStatus[status] ?? 0) / maxStatus) * 100}%` }}
                     />
                   </div>
@@ -228,7 +228,7 @@ export default function AdminOverviewPage() {
             action={
               <Link
                 to="/admin/tenders"
-                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary-hover"
               >
                 Monitor all <ArrowRight size={14} />
               </Link>
@@ -337,7 +337,7 @@ export default function AdminOverviewPage() {
             action={
               <Link
                 to="/admin/activity"
-                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary-hover"
               >
                 Audit log <ArrowRight size={14} />
               </Link>
@@ -428,7 +428,7 @@ export default function AdminOverviewPage() {
               <div className="space-y-3 px-5 py-5">
                 {[
                   ['critical', 'Critical', 'bg-danger'],
-                  ['high', 'High', 'bg-orange-500'],
+                  ['high', 'High', 'bg-danger/75'],
                   ['medium', 'Medium', 'bg-warning'],
                   ['moderate', 'Moderate', 'bg-info'],
                   ['low', 'Low', 'bg-success'],
@@ -852,7 +852,7 @@ export default function AdminOverviewPage() {
           <CardHeader
             title="Bid generation"
             subtitle="Grounded responses generated from tenders, compliance and company knowledge"
-            action={<Badge tone="info">Phase 8</Badge>}
+            action={<Badge tone="info">Bid engine</Badge>}
           />
           {loading ? (
             <LoadingState />
@@ -875,8 +875,8 @@ export default function AdminOverviewPage() {
                   },
                 ].map((item) => (
                   <div key={item.label} className="rounded-lg border border-line bg-surface-muted px-3 py-2">
-                    <p className="text-[11px] uppercase tracking-wide text-fg-muted">{item.label}</p>
-                    <p className="mt-0.5 text-lg font-semibold text-fg">{item.value}</p>
+                    <p className="text-[11px] text-fg-muted">{item.label}</p>
+                    <p className="mt-0.5 text-lg font-semibold tabular text-fg">{item.value}</p>
                   </div>
                 ))}
               </div>
@@ -975,7 +975,7 @@ export default function AdminOverviewPage() {
             action={
               <Link
                 to="/admin/users"
-                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary-hover"
               >
                 Manage users <ArrowRight size={14} />
               </Link>
@@ -1018,7 +1018,7 @@ export default function AdminOverviewPage() {
             action={
               <Link
                 to="/admin/activity"
-                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary-hover"
               >
                 All logs <ArrowRight size={14} />
               </Link>

@@ -10,7 +10,7 @@ import { useState } from 'react';
 
 function actionTone(action = '') {
   if (action.includes('logout')) return 'neutral';
-  if (action.includes('role')) return 'teal';
+  if (action.includes('role')) return 'primary';
   if (action.includes('status') || action.includes('disabled')) return 'danger';
   if (action.includes('created')) return 'info';
   return 'neutral';

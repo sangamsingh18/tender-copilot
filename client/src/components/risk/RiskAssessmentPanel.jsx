@@ -1,3 +1,4 @@
+import { saveBlob } from '../../mobile/download.js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -45,7 +46,7 @@ const SEVERITY_STYLES = {
 
 const LEVEL_BAR = {
   critical: 'bg-danger',
-  high: 'bg-orange-500',
+  high: 'bg-danger/75',
   medium: 'bg-warning',
   low: 'bg-success',
   moderate: 'bg-info',
@@ -55,7 +56,7 @@ const REVIEW_STYLES = {
   pending: 'bg-bg-subtle text-fg ring-line',
   confirmed: 'bg-success-soft text-success ring-emerald-200',
   dismissed: 'bg-bg-subtle text-fg-muted ring-line',
-  needs_review: 'bg-violet-50 text-violet-700 ring-violet-200',
+  needs_review: 'bg-info-soft text-info ring-info/25',
 };
 
 export function SeverityBadge({ severity }) {
@@ -189,14 +190,7 @@ export default function RiskAssessmentPanel({ tenderId, canManage = true }) {
         responseType: 'blob',
         timeout: 120000,
       });
-      const url = URL.createObjectURL(response.data);
-      const anchor = window.document.createElement('a');
-      anchor.href = url;
-      anchor.download = `risk-assessment-v${assessment.analysisVersion}.pdf`;
-      window.document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(url);
+      await saveBlob(response.data, `risk-assessment-v${assessment.analysisVersion}.pdf`);
       push({ tone: 'success', title: 'Report downloaded' });
     } catch (err) {
       push({ tone: 'error', title: 'Could not build the PDF', description: apiErrorMessage(err) });
@@ -388,7 +382,7 @@ export default function RiskAssessmentPanel({ tenderId, canManage = true }) {
                   </div>
                   <div>
                     <dt className="text-xs text-fg-muted">Needs review</dt>
-                    <dd className="font-semibold text-violet-700">{assessment.needsReviewRisks}</dd>
+                    <dd className="font-semibold text-info">{assessment.needsReviewRisks}</dd>
                   </div>
                 </dl>
                 <p className="mt-4 text-[11px] leading-relaxed text-fg-muted">

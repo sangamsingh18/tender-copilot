@@ -5,7 +5,7 @@ const BASE =
   'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-55';
 
 const VARIANTS = {
-  primary: 'bg-primary text-white shadow-xs hover:bg-primary-hover',
+  primary: 'bg-primary-solid text-white shadow-xs hover:bg-quiver-700',
   secondary: 'border border-line-strong bg-surface text-fg shadow-xs hover:bg-bg-subtle',
   outline: 'border border-primary/40 bg-transparent text-primary hover:bg-primary-soft',
   ghost: 'bg-transparent text-fg-muted hover:bg-bg-subtle hover:text-fg',

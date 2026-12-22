@@ -121,8 +121,12 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Workspace"
-        title={firstName ? `Good to see you, ${firstName}` : 'Overview'}
-        description="Your tenders, live bids and knowledge base at a glance."
+        title="Overview"
+        description={
+          firstName
+            ? `Active tenders, live bids, and knowledge base for ${firstName}.`
+            : 'Your tenders, live bids and knowledge base at a glance.'
+        }
         action={
           <>
             <Button as={Link} to="/bids" variant="secondary" icon={ClipboardList}>

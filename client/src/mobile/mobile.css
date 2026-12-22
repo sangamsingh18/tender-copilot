@@ -1,0 +1,12 @@
+html.android-app { overscroll-behavior-y: none; }
+.android-app .min-h-screen { min-height: 100dvh; }
+.android-app .h-screen { height: 100dvh; }
+.android-app button, .android-app a, .android-app input, .android-app select {
+  touch-action: manipulation;
+}
+@media (max-width: 640px) {
+  .android-app button { min-height: 44px; }
+  .android-app input, .android-app select, .android-app textarea { font-size: 16px; }
+  .android-app [class*="min-w-[260px]"],
+  .android-app [class*="min-w-[240px]"] { min-width: 0; width: 100%; }
+}

@@ -1,0 +1,19 @@
+{
+  "appId": "com.tendercopilot.app",
+  "appName": "BidQuiver",
+  "webDir": "dist-android",
+  "server": {
+    "hostname": "tender-copilot-woad.vercel.app",
+    "androidScheme": "https",
+    "cleartext": false,
+    "errorPath": "webview-update.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "minWebViewVersion": 107
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native" },
+    "CapacitorHttp": { "enabled": false }
+  }
+}

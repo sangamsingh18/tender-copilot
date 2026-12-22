@@ -149,12 +149,12 @@ export default function Topbar({ onOpenMobile, onOpenSearch }) {
           type="button"
           onClick={onOpenSearch}
           aria-label="Search workspace"
-          className="hidden items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-caption text-fg-subtle transition hover:border-line-strong hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:flex"
+          className="hidden items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-caption text-fg-subtle transition-colors hover:border-line-strong hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:flex"
         >
-          <Search size={14} aria-hidden="true" />
-          <span>Search…</span>
-          <kbd className="ml-2 rounded border border-line bg-surface-muted px-1 py-0.5 text-[10px] font-medium text-fg-subtle">
-            ⌘K
+          <Search size={14} strokeWidth={1.6} aria-hidden="true" />
+          <span>Search</span>
+          <kbd className="ml-3 rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-fg-subtle">
+            Ctrl K
           </kbd>
         </button>
 

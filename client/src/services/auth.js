@@ -3,13 +3,13 @@ import { clearSession, getSessionToken, saveSession } from './auth-session.js';
 
 export async function login({ email, password }) {
   const { data } = await api.post('/auth/login', { email, password });
-  saveSession(data.token);
+  await saveSession(data.token);
   return data.user;
 }
 
 export async function register({ name, email, password }) {
   const { data } = await api.post('/auth/register', { name, email, password });
-  saveSession(data.token);
+  await saveSession(data.token);
   return data.user;
 }
 
@@ -24,6 +24,6 @@ export async function logout() {
   } catch {
     /* the local session is cleared even when the API call fails */
   } finally {
-    clearSession();
+    await clearSession();
   }
 }

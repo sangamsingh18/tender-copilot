@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+Allow: /features
+Allow: /solutions
+Allow: /how-it-works
+Allow: /pricing
+Allow: /faq
+
+Disallow: /dashboard
+Disallow: /tenders
+Disallow: /bids
+Disallow: /documents
+Disallow: /analytics
+Disallow: /company
+Disallow: /profile
+Disallow: /settings
+Disallow: /admin
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /health
+
+Sitemap: https://tender-copilot-woad.vercel.app/sitemap.xml

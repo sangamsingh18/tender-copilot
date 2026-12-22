@@ -1,3 +1,4 @@
+import { saveBlob } from '../mobile/download.js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -133,14 +134,7 @@ export default function DocumentDetailsPage() {
     setBusy(true);
     try {
       const response = await api.get(url, { responseType: 'blob', timeout: 120000 });
-      const objectUrl = URL.createObjectURL(response.data);
-      const anchor = window.document.createElement('a');
-      anchor.href = objectUrl;
-      anchor.download = filename;
-      window.document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(objectUrl);
+      await saveBlob(response.data, filename);
       push({ tone: 'success', title: label, description: filename });
     } catch (err) {
       push({ tone: 'error', title: 'Download failed', description: apiErrorMessage(err) });
