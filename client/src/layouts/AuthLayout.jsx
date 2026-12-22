@@ -23,71 +23,90 @@ const HIGHLIGHTS = [
 export default function AuthLayout({ title, subtitle, children, footer, eyebrow }) {
   return (
     <div className="min-h-screen bg-bg lg:grid lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-ink-800 bg-ink-950 p-10 text-white lg:flex xl:p-14">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
-            maskImage: 'radial-gradient(70% 60% at 25% 20%, black, transparent)',
-          }}
-          aria-hidden="true"
-        />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-quiver-600" aria-hidden="true" />
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-line bg-bg-subtle p-10 lg:flex xl:p-14">
+        {/* Cinematic emerald atmosphere */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="ambient-glow absolute -left-40 -top-52 h-[42rem] w-[42rem] rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.28),rgba(16,185,129,0.08)_48%,transparent_78%)] blur-2xl" />
+          <div className="cinematic-grid absolute inset-0 opacity-60" />
+          <svg
+            className="absolute -left-24 top-1/3 h-[30rem] w-[56rem] text-emerald-300/35"
+            viewBox="0 0 900 480"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id="auth-orbit" x1="0" y1="0" x2="900" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stopColor="#34D399" stopOpacity="0" />
+                <stop offset="0.5" stopColor="#5EEAD4" stopOpacity="0.7" />
+                <stop offset="1" stopColor="#34D399" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="450" cy="250" rx="420" ry="150" stroke="url(#auth-orbit)" strokeWidth="1" transform="rotate(-12 450 250)" />
+            <ellipse cx="450" cy="262" rx="300" ry="98" stroke="url(#auth-orbit)" strokeOpacity="0.45" strokeWidth="1" transform="rotate(-12 450 262)" />
+            <circle cx="712" cy="146" r="22" fill="url(#auth-orbit)" opacity="0.5" />
+            <circle cx="712" cy="146" r="3" fill="#A7F3D0" />
+          </svg>
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg-subtle to-transparent" />
+        </div>
 
         <Link
           to="/"
-          className="relative inline-flex w-fit items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quiver-400"
+          className="relative inline-flex w-fit items-center rounded-full py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="BidQuiver home"
         >
-          <BrandMark variant="wordmark" tone="dark" height={26} />
+          <BrandMark variant="wordmark" height={26} />
         </Link>
 
         <div className="relative max-w-md">
-          <p className="text-label font-medium text-quiver-400">
+          <p className="hero-pill mb-5">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-glow-sm" aria-hidden="true" />
             Tender intelligence platform
           </p>
-          <h2 className="mt-3 text-[2rem] font-semibold leading-[1.15] tracking-[-0.025em] text-white">
-            From Tender Discovery to Winning Proposals.
+          <h2 className="font-display text-[2.1rem] font-semibold leading-[1.12] tracking-[-0.03em] text-gradient-hero">
+            Bid Smarter.
+            <br />
+            Win with Confidence.
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-300">
+          <p className="mt-4 text-sm leading-relaxed text-fg-muted">
             Analyze complex tender documents, verify compliance gaps, assess risks, and build
             evidence-backed proposals in one governed workspace.
           </p>
-          <ul className="mt-8 space-y-5 border-t border-ink-800 pt-8">
+          <ul className="mt-9 space-y-5 border-t border-line pt-8">
             {HIGHLIGHTS.map(({ icon: Icon, title: itemTitle, body }) => (
               <li key={itemTitle} className="flex gap-3">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-800 bg-ink-900 text-quiver-400">
-                  <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-primary">
+                  <Icon size={16} strokeWidth={1.7} aria-hidden="true" />
                 </span>
                 <span>
-                  <span className="block text-sm font-medium text-white">{itemTitle}</span>
-                  <span className="mt-0.5 block text-caption leading-relaxed text-ink-400">{body}</span>
+                  <span className="block text-sm font-medium text-fg">{itemTitle}</span>
+                  <span className="mt-0.5 block text-caption leading-relaxed text-fg-muted">{body}</span>
                 </span>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative text-caption text-ink-500">
+        <p className="relative text-caption text-fg-subtle">
           Formal proposals, recorded review trails and a human decision at every gate.
         </p>
       </aside>
 
-      <main className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-8">
-        <div className="w-full max-w-[26rem]">
+      <main className="relative flex min-h-screen items-center justify-center px-4 py-10 sm:px-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-0 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.14),transparent_75%)] blur-2xl"
+        />
+        <div className="relative w-full max-w-[26rem]">
           <Link
             to="/"
-            className="mb-8 inline-flex items-center rounded-md lg:hidden"
+            className="mb-8 inline-flex items-center rounded-full lg:hidden"
             aria-label="BidQuiver home"
           >
             <BrandMark variant="wordmark" height={24} />
           </Link>
 
-          <div className="rounded-2xl border border-line bg-surface p-6 shadow-xs sm:p-8">
+          <div className="glass-panel rounded-3xl p-6 shadow-panel sm:p-8">
             {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
-            <h1 className="text-h1 text-fg">{title}</h1>
+            <h1 className="font-display text-h1 text-fg">{title}</h1>
             {subtitle && <p className="mt-1.5 text-sm text-fg-muted">{subtitle}</p>}
             <div className="mt-6">{children}</div>
           </div>

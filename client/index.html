@@ -6,12 +6,12 @@
     <title>BidQuiver | AI Tender Management &amp; Bid Generation Software</title>
     <meta
       name="description"
-      content="BidQuiver helps teams analyze tender documents, assess risks, check compliance, and generate evidence-backed bid proposals with AI-powered workflows."
+      content="Bid Smarter. Win with Confidence. BidQuiver analyzes complex tenders, identifies compliance gaps, assesses risks, and generates competitive, evidence-backed proposals in one AI-powered workspace."
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://tender-copilot-woad.vercel.app/" />
-    <meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#03100D" />
+    <meta name="color-scheme" content="dark light" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -23,36 +23,34 @@
     <meta property="og:title" content="BidQuiver | AI Tender Management &amp; Bid Generation Software" />
     <meta
       property="og:description"
-      content="BidQuiver helps teams analyze tender documents, assess risks, check compliance, and generate evidence-backed bid proposals with AI-powered workflows."
+      content="Bid Smarter. Win with Confidence. Analyze complex tenders, identify compliance gaps, assess risks, and generate competitive proposals in one intelligent AI-powered workspace."
     />
     <meta property="og:url" content="https://tender-copilot-woad.vercel.app/" />
     <meta property="og:image" content="https://tender-copilot-woad.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="BidQuiver | AI Tender Management &amp; Bid Generation Software" />
     <meta
       name="twitter:description"
-      content="BidQuiver helps teams analyze tender documents, assess risks, check compliance, and generate evidence-backed bid proposals with AI-powered workflows."
+      content="Bid Smarter. Win with Confidence. Analyze complex tenders, identify compliance gaps, assess risks, and generate competitive proposals in one intelligent AI-powered workspace."
     />
     <meta name="twitter:image" content="https://tender-copilot-woad.vercel.app/og-image.png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <script>
       // Resolve the theme before first paint to avoid a flash of the wrong surface.
+      // Dark emerald is the default experience; an explicit stored choice wins.
       (function () {
         try {
           var stored = localStorage.getItem('tc.theme');
-          var mode =
-            stored === 'light' || stored === 'dark'
-              ? stored
-              : window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
+          var mode = stored === 'light' ? 'light' : 'dark';
           var root = document.documentElement;
           if (mode === 'dark') root.classList.add('dark');
           root.style.colorScheme = mode;
@@ -60,7 +58,8 @@
             root.classList.add('reduce-motion');
           }
         } catch (error) {
-          /* localStorage can be unavailable; fall back to light. */
+          /* localStorage can be unavailable; fall back to dark. */
+          document.documentElement.classList.add('dark');
         }
       })();
     </script>

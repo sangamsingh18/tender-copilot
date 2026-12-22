@@ -30,7 +30,7 @@ export default function StatCard({
   return (
     <div
       className={cn(
-        'group relative rounded-xl border border-line bg-surface p-5 transition-colors hover:border-line-strong',
+        'group relative rounded-xl border border-line bg-surface p-5 transition-colors hover:border-primary/35',
         className
       )}
     >

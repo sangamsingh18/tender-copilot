@@ -9,7 +9,7 @@ export const OG_IMAGE = `${SITE_URL}/og-image.png`;
 export const DEFAULT_META = {
   title: 'BidQuiver | AI Tender Management & Bid Generation Software',
   description:
-    'BidQuiver helps teams analyze tender documents, assess risks, check compliance, and generate evidence-backed bid proposals with AI-powered workflows.',
+    'Bid Smarter. Win with Confidence. BidQuiver analyzes complex tenders, identifies compliance gaps, assesses risks, and generates competitive, evidence-backed proposals in one AI-powered workspace.',
   robots: 'index, follow',
   path: '/',
 };
@@ -19,7 +19,7 @@ export const PUBLIC_ROUTES_SEO = [
     path: '/',
     title: 'BidQuiver | AI Tender Management & Bid Generation Software',
     description:
-      'BidQuiver helps teams analyze tender documents, assess risks, check compliance, and generate evidence-backed bid proposals with AI-powered workflows.',
+      'Bid Smarter. Win with Confidence. BidQuiver analyzes complex tenders, identifies compliance gaps, assesses risks, and generates competitive, evidence-backed proposals in one AI-powered workspace.',
     changefreq: 'weekly',
     priority: '1.0',
   },
@@ -27,7 +27,7 @@ export const PUBLIC_ROUTES_SEO = [
     path: '/features',
     title: 'Features | BidQuiver AI Tender Intelligence Platform',
     description:
-      'Explore BidQuiver capabilities: PDF and DOCX extraction, requirement mapping, RAG tender chat with citations, compliance matrices, risk analysis, and approval-locked bid generation.',
+      'Explore BidQuiver capabilities: PDF and DOCX extraction, requirement mapping, cited RAG tender chat, compliance matrices, risk analysis, and approval-locked bid generation.',
     changefreq: 'weekly',
     priority: '0.9',
   },

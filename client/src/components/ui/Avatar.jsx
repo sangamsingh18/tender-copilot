@@ -10,7 +10,7 @@ const SIZES = {
 };
 
 const TONES = {
-  primary: 'bg-primary text-white',
+  primary: 'bg-primary-solid text-ink-950',
   neutral: 'bg-surface-muted text-fg-muted ring-1 ring-inset ring-line',
   accent: 'bg-accent-soft text-accent ring-1 ring-inset ring-accent/25',
 };

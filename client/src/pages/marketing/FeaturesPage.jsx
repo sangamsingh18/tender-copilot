@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import AppPreview from '../../components/marketing/AppPreview.jsx';
 import CtaBand from '../../components/marketing/CtaBand.jsx';
+import PageHero from '../../components/marketing/PageHero.jsx';
+import ScrollReveal from '../../components/marketing/ScrollReveal.jsx';
 import SectionHeading from '../../components/marketing/SectionHeading.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { FEATURES } from '../../data/features.js';
@@ -32,31 +34,25 @@ const PREVIEWS = {
 export default function FeaturesPage() {
   return (
     <>
-      <section className="hero-wash border-b border-line bg-surface">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-          <div className="max-w-3xl">
-            <p className="eyebrow mb-2">Features</p>
-            <h1 className="text-display text-fg">Twelve capabilities on one tender record</h1>
-            <p className="mt-4 text-body leading-relaxed text-fg-muted">
-              Every capability listed here is implemented in BidQuiver and operates on the same
-              stored tenders, company evidence base, and API-enforced approval rules.
-            </p>
-          </div>
-          <div className="mt-8 flex flex-wrap gap-2">
-            {FEATURES.map((feature) => (
-              <a
-                key={feature.key}
-                href={`#${feature.key}`}
-                className="rounded-lg border border-line bg-bg px-3 py-1.5 text-caption text-fg-muted transition-colors hover:border-line-strong hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                {feature.title}
-              </a>
-            ))}
-          </div>
+      <PageHero
+        eyebrow="Features"
+        title="Twelve capabilities on one tender record"
+        description="Every capability listed here is implemented in BidQuiver and operates on the same stored tenders, company evidence base, and API-enforced approval rules."
+      >
+        <div className="mt-9 flex flex-wrap gap-2">
+          {FEATURES.map((feature) => (
+            <a
+              key={feature.key}
+              href={`#${feature.key}`}
+              className="hero-pill transition-colors hover:border-primary/45 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {feature.title}
+            </a>
+          ))}
         </div>
-      </section>
+      </PageHero>
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="marketing-section">
         {FEATURES.map((feature, index) => {
           const Icon = feature.icon;
           const preview = PREVIEWS[feature.key];
@@ -64,33 +60,37 @@ export default function FeaturesPage() {
             <section
               key={feature.key}
               id={feature.key}
-              className="scroll-mt-24 border-b border-line py-12 last:border-b-0 sm:py-16"
+              className="scroll-mt-24 border-b border-line py-14 last:border-b-0 sm:py-20"
             >
-              <div
+              <ScrollReveal
                 className={`grid gap-8 lg:items-start ${
                   preview ? 'lg:grid-cols-2 lg:gap-12' : 'lg:grid-cols-[0.85fr_1.15fr] lg:gap-12'
                 }`}
               >
                 <div className={preview && index % 2 === 1 ? 'lg:order-2' : ''}>
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex rounded-lg border border-line bg-surface p-2 text-primary">
-                      <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
+                    <span className="inline-flex rounded-xl border border-primary/25 bg-primary-soft p-2.5 text-primary">
+                      <Icon size={19} strokeWidth={1.7} aria-hidden="true" />
                     </span>
                     <span className="font-mono text-caption text-fg-subtle">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                   </div>
-                  <h2 className="mt-4 text-h2 text-fg">{feature.title}</h2>
+                  <h2 className="font-display mt-5 text-h2 tracking-[-0.025em] text-fg sm:text-[2rem] sm:leading-[1.18]">
+                    {feature.title}
+                  </h2>
                   <p className="mt-3 text-body leading-relaxed text-fg-muted">{feature.detail}</p>
-                  <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+                  <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
                     {feature.bullets.map((bullet) => (
                       <li key={bullet} className="flex items-start gap-2 text-caption text-fg-muted">
-                        <Check size={14} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                        <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                          <Check size={10} strokeWidth={2.4} aria-hidden="true" />
+                        </span>
                         {bullet}
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-5 rounded-lg border border-line bg-surface px-4 py-3 text-caption text-fg-muted">
+                  <p className="mt-6 rounded-2xl border border-line bg-surface/60 px-4 py-3.5 text-caption leading-relaxed text-fg-muted backdrop-blur-sm">
                     <span className="font-medium text-fg">Practical impact: </span>
                     {BENEFITS[feature.key]}
                   </p>
@@ -100,12 +100,12 @@ export default function FeaturesPage() {
                   {preview ? (
                     <AppPreview variant={preview} />
                   ) : (
-                    <div className="rounded-xl border border-line bg-surface p-6">
+                    <div className="glass-panel rounded-2xl p-6 sm:p-7">
                       <p className="text-sm font-semibold text-fg">{feature.summary}</p>
                       <ul className="mt-4 divide-y divide-line">
                         {feature.bullets.map((bullet) => (
-                          <li key={bullet} className="flex items-center gap-2.5 py-2.5 text-caption text-fg-muted">
-                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                          <li key={bullet} className="flex items-center gap-2.5 py-3 text-caption text-fg-muted">
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary shadow-glow-sm" aria-hidden="true" />
                             <span>{bullet}</span>
                           </li>
                         ))}
@@ -113,29 +113,29 @@ export default function FeaturesPage() {
                     </div>
                   )}
                 </div>
-              </div>
+              </ScrollReveal>
             </section>
           );
         })}
       </div>
 
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-6">
+      <section className="marketing-section py-12 sm:py-16">
+        <ScrollReveal className="glass-panel flex flex-wrap items-center justify-between gap-5 rounded-3xl p-7 sm:p-9">
           <div>
             <SectionHeading
               title="See how these stages connect"
               description="Walk through the end-to-end tender workflow and review guardrails."
             />
           </div>
-          <div className="flex gap-2">
-            <Button as={Link} to="/how-it-works" iconRight={ArrowRight}>
+          <div className="flex flex-wrap gap-2">
+            <Button as={Link} to="/how-it-works" className="btn-pill px-5" iconRight={ArrowRight}>
               How It Works
             </Button>
-            <Button as={Link} to="/pricing" variant="secondary">
+            <Button as={Link} to="/pricing" variant="secondary" className="btn-pill px-5">
               Pricing
             </Button>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       <CtaBand />

@@ -35,6 +35,17 @@ function buildRouteHead(route) {
           url: SITE_URL,
           image: OG_IMAGE,
           description: route.description,
+          featureList: [
+            'AI-powered tender document analysis',
+            'PDF and DOCX processing with scanned-page detection',
+            'Requirement extraction with page-level provenance',
+            'Evidence-grounded RAG tender chat with citations',
+            'Weighted compliance matrix and eligibility scoring',
+            'Contractual and delivery risk assessment',
+            'Evidence-grounded 16-section bid generation',
+            'Decimal-safe financial proposal builder',
+            'Approval-locked version history and PDF/DOCX/JSON export',
+          ],
         }
       : {
           '@context': 'https://schema.org',

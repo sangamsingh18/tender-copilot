@@ -418,13 +418,13 @@ export default function CompanyKnowledgePage() {
                     type="button"
                     onClick={() => setSelectedId(item.id)}
                     className={`flex w-full items-start gap-2 rounded-lg px-3 py-2 text-left text-sm transition ${
-                      selectedId === item.id ? 'bg-primary text-white' : 'text-fg hover:bg-bg-subtle'
+                      selectedId === item.id ? 'bg-primary-solid text-ink-950' : 'text-fg hover:bg-bg-subtle'
                     }`}
                   >
                     <Building2 size={15} className="mt-0.5 shrink-0" />
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{item.name}</span>
-                      <span className={`block text-[11px] ${selectedId === item.id ? 'text-white/60' : 'text-fg-subtle'}`}>
+                      <span className={`block text-[11px] ${selectedId === item.id ? 'text-ink-950/70' : 'text-fg-subtle'}`}>
                         {item.documentCount || 0} document{item.documentCount === 1 ? '' : 's'} · {item.processedDocuments || 0} processed
                       </span>
                     </span>

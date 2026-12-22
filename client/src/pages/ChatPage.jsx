@@ -51,7 +51,7 @@ function CitationCard({ citation, onOpen }) {
       className="group w-full rounded-lg border border-line bg-surface-muted/70 px-3 py-2 text-left transition hover:border-primary/40 hover:bg-primary-soft"
     >
       <div className="flex items-center gap-2 text-xs font-medium text-fg">
-        <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-white">
+        <span className="rounded bg-primary-solid px-1.5 py-0.5 text-[10px] font-semibold text-ink-950">
           S{citation.index}
         </span>
         <FileText size={13} className="text-fg-subtle" />
@@ -85,7 +85,7 @@ function MessageBubble({ message, onOpenCitation, onCopy, copied }) {
     <div className={`flex gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
       <span
         className={`mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-          isUser ? 'bg-surface-muted text-fg-muted' : 'bg-primary text-white'
+          isUser ? 'bg-surface-muted text-fg-muted' : 'bg-primary-solid text-ink-950'
         }`}
       >
         {isUser ? <UserRound size={15} /> : <Bot size={15} />}
@@ -95,7 +95,7 @@ function MessageBubble({ message, onOpenCitation, onCopy, copied }) {
         <div
           className={`rounded-xl px-4 py-3 ${
             isUser
-              ? 'rounded-tr-sm bg-primary text-white'
+              ? 'rounded-tr-sm bg-primary-solid text-ink-950'
               : 'rounded-tl-sm border border-line bg-surface shadow-xs'
           }`}
         >
@@ -592,7 +592,7 @@ export default function ChatPage() {
                   />
                 )}
                 <div className="flex gap-3">
-                  <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-white">
+                  <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-solid text-ink-950">
                     <Bot size={15} />
                   </span>
                   <div className="min-w-0 max-w-3xl rounded-xl rounded-tl-sm border border-line bg-surface px-4 py-3 shadow-xs">

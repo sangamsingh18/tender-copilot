@@ -6,12 +6,13 @@ const THEME_KEY = 'tc.theme';
 const MOTION_KEY = 'tc.reduceMotion';
 
 function readStoredTheme() {
-  if (typeof window === 'undefined') return 'system';
+  if (typeof window === 'undefined') return 'dark';
   try {
     const stored = window.localStorage.getItem(THEME_KEY);
-    return stored === 'light' || stored === 'dark' ? stored : 'system';
+    // Dark emerald is the default experience; an explicit stored choice wins.
+    return stored === 'light' || stored === 'dark' ? stored : 'dark';
   } catch {
-    return 'system';
+    return 'dark';
   }
 }
 

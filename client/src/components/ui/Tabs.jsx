@@ -65,8 +65,8 @@ export default function Tabs({
               className={cn(
                 'inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-label transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                 active
-                  ? 'bg-surface text-fg shadow-xs'
-                  : 'text-fg-muted hover:text-fg'
+                  ? 'bg-surface text-fg shadow-xs ring-1 ring-primary/30'
+                  : 'text-fg-muted hover:bg-surface/50 hover:text-fg'
               )}
             >
               {Icon && <Icon size={14} aria-hidden="true" />}

@@ -19,7 +19,7 @@ function NavItem({ item, collapsed, onNavigate }) {
           'group relative flex h-9 items-center gap-2.5 rounded-lg text-label transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
           collapsed ? 'justify-center px-0' : 'px-2.5',
           isActive
-            ? 'bg-primary-soft font-medium text-primary'
+            ? 'bg-gradient-to-r from-primary/20 via-primary/10 to-transparent font-medium text-primary'
             : 'text-fg-muted hover:bg-bg-subtle hover:text-fg'
         )
       }

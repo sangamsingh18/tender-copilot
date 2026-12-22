@@ -8,7 +8,11 @@ import { cn } from '../../utils/cn.js';
 
 function Chrome({ children, title = 'BidQuiver Workspace', activeNav = 'Tenders' }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-lg">
+    <div className="relative overflow-hidden rounded-2xl border border-line bg-surface shadow-xl">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent"
+      />
       <div className="flex h-10 items-center gap-2 border-b border-line bg-surface-muted px-4">
         <span className="flex gap-1.5" aria-hidden="true">
           <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
@@ -75,7 +79,7 @@ function DashboardPreview() {
           <p className="text-sm font-semibold text-fg">Overview</p>
           <p className="text-[11px] text-fg-subtle">Sample tender pipeline and review queue</p>
         </div>
-        <span className="rounded-lg bg-primary-solid px-2.5 py-1 text-[11px] font-medium text-white">
+        <span className="rounded-lg bg-primary-solid px-2.5 py-1 text-[11px] font-semibold text-ink-950">
           New tender
         </span>
       </div>
@@ -133,6 +137,23 @@ function DashboardPreview() {
               </div>
             ))}
           </div>
+        </div>
+      </div>
+      <div className="mt-3 rounded-lg border border-line bg-surface p-3">
+        <div className="mb-2 flex items-center justify-between">
+          <p className="text-[11px] font-medium text-fg">Review queue</p>
+          <span className="font-mono text-[10px] text-fg-subtle">2 pending</span>
+        </div>
+        <div className="divide-y divide-line">
+          {[
+            ['Smart Grid Modernization RFP', 'Under review', 'text-primary bg-primary-soft'],
+            ['Regional Fiber Network Tender', 'Needs information', 'text-warning bg-warning-soft'],
+          ].map(([label, state, tone]) => (
+            <div key={label} className="flex items-center justify-between gap-2 py-1.5 text-[11px]">
+              <span className="truncate font-medium text-fg">{label}</span>
+              <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium', tone)}>{state}</span>
+            </div>
+          ))}
         </div>
       </div>
     </Chrome>
