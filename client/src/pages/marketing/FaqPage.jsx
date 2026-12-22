@@ -1,34 +1,36 @@
 import FaqAccordion from '../../components/marketing/FaqAccordion.jsx';
 import CtaBand from '../../components/marketing/CtaBand.jsx';
-import SectionHeading from '../../components/marketing/SectionHeading.jsx';
 import { FAQ_CATEGORIES } from '../../data/faq.js';
 
 export default function FaqPage() {
   return (
     <>
-      <section className="border-b border-line bg-surface">
+      <section className="hero-wash border-b border-line bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-          <SectionHeading
-            eyebrow="FAQ"
-            title="Straight answers about documents, AI and approvals."
-            description="If a capability is not implemented, it is not described as available. These answers reflect the behaviour of this deployment."
-          />
+          <div className="max-w-3xl">
+            <p className="eyebrow mb-2">FAQ</p>
+            <h1 className="text-display text-fg">Straight answers on documents, AI, and approvals</h1>
+            <p className="mt-4 text-body leading-relaxed text-fg-muted">
+              Every answer below reflects how BidQuiver works in this deployment — including what
+              the platform enforces and what remains a human decision.
+            </p>
+          </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="grid gap-10 lg:grid-cols-[220px_1fr]">
           <nav aria-label="FAQ categories" className="lg:sticky lg:top-24 lg:self-start">
-            <p className="text-eyebrow uppercase tracking-[0.08em] text-fg-subtle">Categories</p>
+            <p className="px-2.5 text-caption font-medium text-fg-subtle">Categories</p>
             <ul className="mt-3 space-y-1">
               {FAQ_CATEGORIES.map((category) => (
                 <li key={category.key}>
                   <a
                     href={`#${category.key}`}
-                    className="block rounded-lg px-2.5 py-1.5 text-caption text-fg-muted transition hover:bg-bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="flex items-center justify-between rounded-lg px-2.5 py-2 text-caption text-fg-muted transition-colors hover:bg-bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    {category.title}
-                    <span className="ml-1.5 text-fg-subtle">({category.items.length})</span>
+                    <span>{category.title}</span>
+                    <span className="font-mono text-[11px] text-fg-subtle">{category.items.length}</span>
                   </a>
                 </li>
               ))}
@@ -47,9 +49,9 @@ export default function FaqPage() {
       </div>
 
       <CtaBand
-        title="Still deciding whether it fits your process?"
-        description="The feature pages describe the same behaviour in more detail, including the guardrails."
-        secondaryLabel="See features"
+        title="Still evaluating BidQuiver for your team?"
+        description="Explore every implemented capability and guardrail on the features page."
+        secondaryLabel="Explore Features"
         secondaryTo="/features"
       />
     </>

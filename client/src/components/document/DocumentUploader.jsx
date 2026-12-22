@@ -203,7 +203,7 @@ export default function DocumentUploader({ tenderId, onUploaded, disabled = fals
         <div>
           <div className="h-2 overflow-hidden rounded-full bg-bg-subtle">
             <div
-              className="h-full rounded-full bg-primary-soft0 transition-all"
+              className="h-full rounded-full bg-primary-solid transition-[width] duration-150"
               style={{ width: `${progress}%` }}
             />
           </div>

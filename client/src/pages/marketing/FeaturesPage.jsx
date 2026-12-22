@@ -7,23 +7,24 @@ import Button from '../../components/ui/Button.jsx';
 import { FEATURES } from '../../data/features.js';
 
 const BENEFITS = {
-  'tender-analysis': 'Answer the document, not your memory of it.',
-  'knowledge-base': 'Stop rebuilding the same evidence for every bid.',
-  'document-processing': 'Know which pages are reliable before you rely on them.',
-  requirements: 'Give reviewers a checklist instead of a 200-page PDF.',
-  'bid-generation': 'Start from a complete draft that admits what it does not know.',
-  'proposal-builder': 'Every submission follows the same professional structure.',
-  compliance: 'Decline unwinnable bids early, on evidence.',
-  risk: 'Price the exposure that the tender text actually creates.',
-  financial: 'Submit numbers that reconcile line by line.',
-  review: 'Make approval a recorded decision, not an email.',
-  versions: 'Recover any revision without guessing.',
-  exports: 'Produce the submission package without reformatting.',
+  'tender-analysis': 'Respond to what the document actually specifies, with traceable provenance.',
+  'document-processing': 'Spot scanned or low-quality pages before relying on extracted text.',
+  requirements: 'Give reviewers an organized checklist instead of hundreds of raw PDF pages.',
+  'tender-chat': 'Locate exact obligations across uploaded files in seconds with streamed answers.',
+  citations: 'Verify every cited claim against its source page and excerpt without switching apps.',
+  compliance: 'Identify eligibility gaps early before committing drafting resources.',
+  risk: 'Account for contractual, financial, and delivery exposure during qualification.',
+  'bid-generation': 'Begin with a complete grounded draft that surfaces missing facts honestly.',
+  versions: 'Protect approved text and inspect exactly what changed between revisions.',
+  'knowledge-base': 'Reuse verified company credentials and past projects across every bid.',
+  financial: 'Submit itemized commercial totals computed accurately on the server.',
+  governance: 'Maintain clear access boundaries, scoring controls, and recorded audit trails.',
 };
 
 const PREVIEWS = {
   'tender-analysis': 'analysis',
   compliance: 'compliance',
+  risk: 'risk',
   'bid-generation': 'bid',
   financial: 'finance',
 };
@@ -31,19 +32,22 @@ const PREVIEWS = {
 export default function FeaturesPage() {
   return (
     <>
-      <section className="border-b border-line bg-surface">
+      <section className="hero-wash border-b border-line bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-          <SectionHeading
-            eyebrow="Features"
-            title="Twelve capabilities, one tender record."
-            description="Each capability below is implemented in this platform and operates on the same tender, the same evidence base and the same approval rules. Nothing here is a roadmap item."
-          />
+          <div className="max-w-3xl">
+            <p className="eyebrow mb-2">Features</p>
+            <h1 className="text-display text-fg">Twelve capabilities on one tender record</h1>
+            <p className="mt-4 text-body leading-relaxed text-fg-muted">
+              Every capability listed here is implemented in BidQuiver and operates on the same
+              stored tenders, company evidence base, and API-enforced approval rules.
+            </p>
+          </div>
           <div className="mt-8 flex flex-wrap gap-2">
             {FEATURES.map((feature) => (
               <a
                 key={feature.key}
                 href={`#${feature.key}`}
-                className="rounded-full border border-line bg-bg px-3 py-1 text-caption text-fg-muted transition hover:border-line-strong hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="rounded-lg border border-line bg-bg px-3 py-1.5 text-caption text-fg-muted transition-colors hover:border-line-strong hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {feature.title}
               </a>
@@ -64,15 +68,15 @@ export default function FeaturesPage() {
             >
               <div
                 className={`grid gap-8 lg:items-start ${
-                  preview ? 'lg:grid-cols-2 lg:gap-12' : 'lg:grid-cols-[0.8fr_1.2fr] lg:gap-12'
+                  preview ? 'lg:grid-cols-2 lg:gap-12' : 'lg:grid-cols-[0.85fr_1.15fr] lg:gap-12'
                 }`}
               >
                 <div className={preview && index % 2 === 1 ? 'lg:order-2' : ''}>
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex rounded-lg bg-primary-soft p-2 text-primary">
-                      <Icon size={18} aria-hidden="true" />
+                    <span className="inline-flex rounded-lg border border-line bg-surface p-2 text-primary">
+                      <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
                     </span>
-                    <span className="text-eyebrow uppercase tracking-[0.08em] text-fg-subtle">
+                    <span className="font-mono text-caption text-fg-subtle">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                   </div>
@@ -81,13 +85,13 @@ export default function FeaturesPage() {
                   <ul className="mt-5 grid gap-2 sm:grid-cols-2">
                     {feature.bullets.map((bullet) => (
                       <li key={bullet} className="flex items-start gap-2 text-caption text-fg-muted">
-                        <Check size={14} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
+                        <Check size={14} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                         {bullet}
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-5 rounded-lg border border-line bg-surface-muted px-3.5 py-2.5 text-caption text-fg-muted">
-                    <span className="font-medium text-fg">Why it matters: </span>
+                  <p className="mt-5 rounded-lg border border-line bg-surface px-4 py-3 text-caption text-fg-muted">
+                    <span className="font-medium text-fg">Practical impact: </span>
                     {BENEFITS[feature.key]}
                   </p>
                 </div>
@@ -96,21 +100,16 @@ export default function FeaturesPage() {
                   {preview ? (
                     <AppPreview variant={preview} />
                   ) : (
-                    <div className="rounded-xl border border-line bg-surface p-5">
+                    <div className="rounded-xl border border-line bg-surface p-6">
                       <p className="text-sm font-semibold text-fg">{feature.summary}</p>
-                      <div className="mt-4 space-y-2.5">
-                        {[72, 100, 88, 96, 64].map((width, row) => (
-                          <div key={row} className="flex items-center gap-2">
-                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-line-strong" aria-hidden="true" />
-                            <span
-                              className="h-1.5 rounded-full bg-line"
-                              style={{ width: `${width}%` }}
-                              aria-hidden="true"
-                            />
-                          </div>
+                      <ul className="mt-4 divide-y divide-line">
+                        {feature.bullets.map((bullet) => (
+                          <li key={bullet} className="flex items-center gap-2.5 py-2.5 text-caption text-fg-muted">
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                            <span>{bullet}</span>
+                          </li>
                         ))}
-                      </div>
-                      <p className="mt-4 text-[11px] text-fg-subtle">Sample document structure</p>
+                      </ul>
                     </div>
                   )}
                 </div>
@@ -123,14 +122,14 @@ export default function FeaturesPage() {
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-6">
           <div>
-            <h2 className="text-h3 text-fg">See how these capabilities sequence together</h2>
-            <p className="mt-1 text-caption text-fg-muted">
-              The workflow page walks through all eight stages with their guardrails.
-            </p>
+            <SectionHeading
+              title="See how these stages connect"
+              description="Walk through the end-to-end tender workflow and review guardrails."
+            />
           </div>
           <div className="flex gap-2">
             <Button as={Link} to="/how-it-works" iconRight={ArrowRight}>
-              How it works
+              How It Works
             </Button>
             <Button as={Link} to="/pricing" variant="secondary">
               Pricing

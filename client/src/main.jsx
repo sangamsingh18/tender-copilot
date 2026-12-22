@@ -7,6 +7,12 @@ import { ToastProvider } from './components/ui/Toast.jsx';
 import ThemeProvider from './theme/ThemeProvider.jsx';
 import App from './App.jsx';
 import './index.css';
+import './mobile/mobile.css';
+import { isAndroid } from './mobile/native.js';
+import { initializeSession } from './services/auth-session.js';
+
+if (isAndroid) document.documentElement.classList.add('android-app');
+await initializeSession();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

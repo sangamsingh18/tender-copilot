@@ -2,129 +2,129 @@ import {
   BadgeCheck,
   BookOpenCheck,
   Calculator,
-  ClipboardCheck,
   FileSearch,
-  FileStack,
   FileText,
   GitCompareArrows,
   ListChecks,
+  MessageSquareText,
+  Quote,
   ScanText,
   ShieldAlert,
-  Sparkles,
+  ShieldCheck,
 } from 'lucide-react';
 
 /**
- * Each entry describes capability that exists in this repository.
- * No performance claims, customer counts or benchmarks are implied.
+ * Each entry describes a capability implemented in this repository.
+ * No performance claims, customer counts, or unverified benchmarks are implied.
  */
 export const FEATURES = [
   {
     key: 'tender-analysis',
     icon: FileSearch,
-    title: 'AI tender analysis',
-    summary: 'Read a complete RFP and see what it actually demands before you commit a team.',
+    title: 'AI-powered document intelligence',
+    summary: 'Parse complex RFPs and see what they demand before committing a bid team.',
     detail:
-      'Uploaded tenders are parsed page by page, sectioned by heading, and turned into a structured set of requirements with page-level provenance. You can trace every extracted obligation back to the exact page it came from.',
+      'Uploaded tenders are parsed page by page, sectioned by heading, and indexed into structured text with page-level provenance so reviewers can trace every clause back to its source.',
     bullets: ['Page-level provenance', 'Section detection', 'Searchable extracted text'],
-  },
-  {
-    key: 'knowledge-base',
-    icon: BookOpenCheck,
-    title: 'Company knowledge base',
-    summary: 'Keep the evidence your bids depend on in one governed place.',
-    detail:
-      'Company profile fields, certifications, project experience, personnel and supporting documents live in a single knowledge base. Bid generation draws only from what you have actually recorded.',
-    bullets: ['Structured company profile', 'Evidence documents', 'Searchable citations'],
   },
   {
     key: 'document-processing',
     icon: ScanText,
-    title: 'Intelligent document processing',
-    summary: 'PDF and DOCX files become usable, searchable text with metadata intact.',
+    title: 'PDF and DOCX tender processing',
+    summary: 'Validate, extract, and inspect PDF and DOCX files with quality status intact.',
     detail:
-      'Documents are validated, stored, extracted and indexed. Scanned pages are detected and reported rather than silently skipped, so you know when a source needs attention.',
+      'Documents are validated by file signature, stored securely server-side, and processed per file. Scanned pages are detected and flagged rather than silently treated as empty.',
     bullets: ['PDF and DOCX support', 'Scanned-page detection', 'Processing status per file'],
   },
   {
     key: 'requirements',
     icon: ListChecks,
-    title: 'Requirement extraction',
-    summary: 'Turn prose into a checklist your team can actually work through.',
+    title: 'Tender requirement extraction',
+    summary: 'Turn long tender prose into a structured checklist your team can review.',
     detail:
-      'Requirements are classified by category and linked to their source pages. Each one can be reviewed, corrected and tracked through to a response.',
-    bullets: ['Category classification', 'Source page links', 'Reviewable records'],
+      'Obligations are extracted, categorized, and linked back to source pages so bid managers can inspect, correct, and track each requirement through compliance and drafting.',
+    bullets: ['Category classification', 'Source page links', 'Reviewable requirement records'],
   },
   {
-    key: 'bid-generation',
-    icon: Sparkles,
-    title: 'AI-powered bid generation',
-    summary: 'Draft a complete response grounded in your own evidence — never invented facts.',
+    key: 'tender-chat',
+    icon: MessageSquareText,
+    title: 'AI-powered tender chat',
+    summary: 'Ask focused questions across tender documents and receive streamed responses.',
     detail:
-      'Generation is deterministic by default and can use an optional language-model polish only when grounding checks pass. Missing company facts become explicit placeholders instead of plausible fiction.',
-    bullets: ['Evidence-grounded sections', 'Explicit placeholders', 'Optional LLM polish'],
+      'Hybrid retrieval powered by ChromaDB finds relevant passages inside your indexed tender and streams grounded answers via Server-Sent Events without leaving the workspace.',
+    bullets: ['Streaming SSE responses', 'Document and tender scope', 'Insufficient-evidence detection'],
   },
   {
-    key: 'proposal-builder',
-    icon: FileText,
-    title: '16-section proposal builder',
-    summary: 'A consistent proposal structure for every tender, from summary to declaration.',
+    key: 'citations',
+    icon: Quote,
+    title: 'Evidence-grounded answers and citations',
+    summary: 'Verify every claim against the document, page, and excerpt it came from.',
     detail:
-      'Each bid is organised into the same sixteen professional sections, with completeness, word counts and evidence references tracked per section.',
-    bullets: ['Fixed professional taxonomy', 'Per-section completeness', 'Word and evidence counts'],
+      'Both tender chat responses and generated bid sections attach source references. When company facts are missing, explicit placeholders are inserted instead of invented statements.',
+    bullets: ['Page and excerpt citations', 'Explicit placeholders', 'Untrusted-input isolation'],
   },
   {
     key: 'compliance',
     icon: BadgeCheck,
-    title: 'Compliance mapping',
-    summary: 'Know whether you are eligible before you spend a week writing.',
+    title: 'Compliance analysis',
+    summary: 'Score eligibility against your company records before investing drafting time.',
     detail:
-      'A weighted compliance assessment scores each requirement against your company evidence and reports an overall verdict with the specific gaps that produced it.',
+      'A weighted compliance matrix compares each extracted requirement with your company knowledge base and reports compliant, partial, non-compliant, or not-verifiable results with gap notes.',
     bullets: ['Weighted scoring', 'Eligibility verdict', 'Gap explanations'],
   },
   {
     key: 'risk',
     icon: ShieldAlert,
-    title: 'Risk assessment',
-    summary: 'Surface contractual, financial and delivery risk while there is still time to price it.',
+    title: 'Tender risk assessment',
+    summary: 'Surface contractual, financial, and delivery risks early in qualification.',
     detail:
-      'Risks are identified from the tender text and ranked by severity and likelihood, with mitigation notes and the pages that triggered them.',
-    bullets: ['Severity and likelihood', 'Mitigation notes', 'Source references'],
+      'Clause-level detectors and grounded enrichment highlight risk severity, likelihood, category, and mitigation notes alongside the source text that triggered each finding.',
+    bullets: ['Severity and likelihood', 'Mitigation notes', 'Clause provenance'],
   },
   {
-    key: 'financial',
-    icon: Calculator,
-    title: 'Financial proposal builder',
-    summary: 'Price the bid with arithmetic that survives an audit.',
+    key: 'bid-generation',
+    icon: FileText,
+    title: 'AI-assisted bid generation',
+    summary: 'Generate a consistent 16-section proposal grounded in your evidence base.',
     detail:
-      'Line items, quantities, unit prices, tax and totals are computed server-side using decimal minor units — no floating-point rounding drift in the numbers you submit.',
-    bullets: ['Decimal-safe totals', 'Per-line tax', 'Currency formatting'],
-  },
-  {
-    key: 'review',
-    icon: ClipboardCheck,
-    title: 'Reviewer workflow',
-    summary: 'Draft, review and approve with an explicit, recorded decision at every step.',
-    detail:
-      'Sections and whole bids move through a defined lifecycle. Approval locks editing and creates a preserved version; reopening is a deliberate, logged action.',
-    bullets: ['Section and bid review', 'Approval locking', 'Recorded decisions'],
+      'Deterministic generation produces a structured draft without requiring an external LLM. When a provider key is configured, an optional polish pass runs only when grounding checks pass.',
+    bullets: ['16-section taxonomy', 'Deterministic baseline', 'Optional LLM polish'],
   },
   {
     key: 'versions',
     icon: GitCompareArrows,
-    title: 'Version management',
-    summary: 'Compare two drafts and see exactly what changed, section by section.',
+    title: 'Bid editing and version history',
+    summary: 'Edit sections safely, compare revisions, and lock approved versions.',
     detail:
-      'Every meaningful save writes a snapshot. You can compare revisions, restore a previous version and identify which one was approved.',
-    bullets: ['Revision snapshots', 'Section comparison', 'Approved-version markers'],
+      'Reviewers can edit sections, submit for review, approve with edit locking, compare two revision snapshots side by side, and restore earlier versions with confirmation.',
+    bullets: ['Revision snapshots', 'Section comparison', 'Approval locking'],
   },
   {
-    key: 'exports',
-    icon: FileStack,
-    title: 'PDF, DOCX and JSON export',
-    summary: 'Hand over a submission-ready document without reformatting anything.',
+    key: 'knowledge-base',
+    icon: BookOpenCheck,
+    title: 'Company knowledge management',
+    summary: 'Store company credentials, past projects, and supporting documents together.',
     detail:
-      'Exports are generated server-side from the saved bid, scoped to the owner, and recorded in the audit trail. JSON export keeps the structured data intact.',
-    bullets: ['PDF and DOCX', 'Structured JSON', 'Owner-scoped access'],
+      'Structured profile fields, certifications, project history, and uploaded evidence files power both compliance verification and grounded bid drafting.',
+    bullets: ['Structured company profile', 'Evidence library', 'Reusable across tenders'],
+  },
+  {
+    key: 'financial',
+    icon: Calculator,
+    title: 'Financial bid preparation',
+    summary: 'Build itemized commercial schedules with server-side decimal arithmetic.',
+    detail:
+      'Line quantities, unit prices, tax rates, subtotals, and grand totals are calculated authoritatively on the server in decimal minor units with half-up rounding.',
+    bullets: ['Decimal-safe totals', 'Per-line tax calculation', 'PDF, DOCX, and JSON export'],
+  },
+  {
+    key: 'governance',
+    icon: ShieldCheck,
+    title: 'Role-based administration and audit visibility',
+    summary: 'Enforce workspace access boundaries and track every significant action.',
+    detail:
+      'Administrator tools provide user management, tender monitoring, indexing visibility, configurable risk and compliance weights, and recorded activity logs enforced by the API.',
+    bullets: ['API-enforced RBAC', 'Activity and audit logs', 'Configurable scoring weights'],
   },
 ];
 

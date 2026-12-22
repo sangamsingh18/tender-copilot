@@ -36,10 +36,10 @@ export default function StatCard({
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-caption font-medium uppercase tracking-[0.06em] text-fg-subtle">
+          <p className="text-caption font-medium text-fg-muted">
             {label}
           </p>
-          <p className="mt-2 text-[1.5rem] font-semibold leading-none tracking-[-0.02em] tabular text-fg">
+          <p className="mt-2 text-[1.625rem] font-semibold leading-none tracking-[-0.025em] tabular text-fg">
             {loading ? <span className="skeleton inline-block h-6 w-16 align-middle" /> : value}
           </p>
           {(hint || delta) && (

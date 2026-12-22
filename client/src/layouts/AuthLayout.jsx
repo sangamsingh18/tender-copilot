@@ -23,58 +23,55 @@ const HIGHLIGHTS = [
 export default function AuthLayout({ title, subtitle, children, footer, eyebrow }) {
   return (
     <div className="min-h-screen bg-bg lg:grid lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-ink-950 p-10 text-white lg:flex xl:p-14">
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-ink-800 bg-ink-950 p-10 text-white lg:flex xl:p-14">
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.12]"
-          style={{
-            backgroundImage:
-              'radial-gradient(60% 50% at 15% 0%, rgb(255 255 255 / 0.5), transparent 70%), radial-gradient(45% 40% at 90% 90%, rgb(255 255 255 / 0.35), transparent 70%)',
-          }}
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
           style={{
             backgroundImage:
               'linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)',
-            backgroundSize: '56px 56px',
-            maskImage: 'radial-gradient(70% 60% at 30% 20%, black, transparent)',
+            backgroundSize: '48px 48px',
+            maskImage: 'radial-gradient(70% 60% at 25% 20%, black, transparent)',
           }}
           aria-hidden="true"
         />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-quiver-600" aria-hidden="true" />
 
         <Link
           to="/"
-          className="relative flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          className="relative inline-flex w-fit items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quiver-400"
+          aria-label="BidQuiver home"
         >
-          <BrandMark size={32} tone="inverse" />
-          <span className="text-sm font-semibold tracking-[-0.01em]">Tender Copilot</span>
+          <BrandMark variant="wordmark" tone="dark" height={26} />
         </Link>
 
         <div className="relative max-w-md">
-          <p className="text-eyebrow uppercase tracking-[0.1em] text-white/50">
+          <p className="text-label font-medium text-quiver-400">
             Tender intelligence platform
           </p>
-          <h2 className="mt-3 text-[2rem] font-semibold leading-[1.15] tracking-[-0.02em]">
-            Win more bids with one governed workspace for every tender.
+          <h2 className="mt-3 text-[2rem] font-semibold leading-[1.15] tracking-[-0.025em] text-white">
+            From Tender Discovery to Winning Proposals.
           </h2>
-          <ul className="mt-8 space-y-5">
+          <p className="mt-3 text-sm leading-relaxed text-ink-300">
+            Analyze complex tender documents, verify compliance gaps, assess risks, and build
+            evidence-backed proposals in one governed workspace.
+          </p>
+          <ul className="mt-8 space-y-5 border-t border-ink-800 pt-8">
             {HIGHLIGHTS.map(({ icon: Icon, title: itemTitle, body }) => (
               <li key={itemTitle} className="flex gap-3">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white/80">
-                  <Icon size={15} aria-hidden="true" />
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-800 bg-ink-900 text-quiver-400">
+                  <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
                 </span>
                 <span>
                   <span className="block text-sm font-medium text-white">{itemTitle}</span>
-                  <span className="mt-0.5 block text-caption leading-relaxed text-white/55">{body}</span>
+                  <span className="mt-0.5 block text-caption leading-relaxed text-ink-400">{body}</span>
                 </span>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative text-caption text-white/40">
-          Formal proposals, audit trails and a human decision at every gate.
+        <p className="relative text-caption text-ink-500">
+          Formal proposals, recorded review trails and a human decision at every gate.
         </p>
       </aside>
 
@@ -82,11 +79,10 @@ export default function AuthLayout({ title, subtitle, children, footer, eyebrow 
         <div className="w-full max-w-[26rem]">
           <Link
             to="/"
-            className="mb-8 flex items-center gap-2.5 rounded-lg lg:hidden"
-            aria-label="Tender Copilot home"
+            className="mb-8 inline-flex items-center rounded-md lg:hidden"
+            aria-label="BidQuiver home"
           >
-            <BrandMark size={30} />
-            <span className="text-sm font-semibold tracking-[-0.01em] text-fg">Tender Copilot</span>
+            <BrandMark variant="wordmark" height={24} />
           </Link>
 
           <div className="rounded-2xl border border-line bg-surface p-6 shadow-xs sm:p-8">
@@ -98,7 +94,7 @@ export default function AuthLayout({ title, subtitle, children, footer, eyebrow 
 
           {footer && <div className="mt-6 text-center text-caption text-fg-muted">{footer}</div>}
 
-          <p className="mt-8 text-center text-[11px] leading-relaxed text-fg-subtle">
+          <p className="mt-8 text-center text-caption leading-relaxed text-fg-subtle">
             Access is role-based. Sessions are required for every workspace route.
           </p>
         </div>

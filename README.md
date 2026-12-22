@@ -14,9 +14,9 @@ My First Industry-Level Software Development Project
 
 A journey from academic knowledge to professional software engineering.
 
-# AI Tender & Bid Management Copilot
+# BidQuiver (AI Tender & Bid Management Copilot)
 
-**An enterprise-grade, AI-powered tender intelligence, compliance verification, risk analysis, and evidence-grounded bid generation platform.**
+**From Tender Discovery to Winning Proposals — an AI-powered tender intelligence, compliance verification, risk analysis, and evidence-grounded bid generation platform.**
 
 [![Live App](https://img.shields.io/badge/Live_App-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://tender-copilot-woad.vercel.app)
 [![Backend API](https://img.shields.io/badge/API-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://tender-copilot-api-21uz.onrender.com/api/health)
@@ -290,6 +290,8 @@ All browser requests target `/api/*` on the Node.js server:
 ---
 
 ## Local Development Setup
+
+For the Android project, build commands, signing configuration and device test checklist, see [ANDROID.md](ANDROID.md).
 
 ### Option 1: Docker Compose (Recommended)
 1. Copy `docker.env.example` to `.env` in the project root and set `GROQ_API_KEY` and `AUTH_SESSION_SECRET`.

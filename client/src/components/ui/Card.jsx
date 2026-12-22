@@ -46,7 +46,7 @@ export function CardEyebrow({ children }) {
 export function CardStat({ label, value, hint }) {
   return (
     <div>
-      <p className="text-caption font-medium uppercase tracking-[0.06em] text-fg-subtle">{label}</p>
+      <p className="text-caption font-medium text-fg-muted">{label}</p>
       <p className="mt-1 text-xl font-semibold tabular text-fg">{value}</p>
       {hint && <p className="mt-0.5 text-caption text-fg-muted">{hint}</p>}
     </div>

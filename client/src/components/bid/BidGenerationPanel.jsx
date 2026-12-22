@@ -1,3 +1,4 @@
+import { saveBlob } from '../../mobile/download.js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -70,18 +71,11 @@ const requirementLabel = {
   missing_information: 'Missing evidence',
 };
 
-function downloadBlob(response, fallbackName) {
+async function downloadBlob(response, fallbackName) {
   const disposition = response.headers?.['content-disposition'] || '';
   const match = /filename="?([^";]+)"?/i.exec(disposition);
   const filename = match?.[1] || fallbackName;
-  const url = URL.createObjectURL(response.data);
-  const anchor = window.document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  window.document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
+  await saveBlob(response.data, filename);
 }
 
 export default function BidGenerationPanel({ tenderId, canManage = true }) {
@@ -242,7 +236,7 @@ export default function BidGenerationPanel({ tenderId, canManage = true }) {
         responseType: 'blob',
         timeout: 120000,
       });
-      downloadBlob(response, `bid.${format}`);
+      await downloadBlob(response, `bid.${format}`);
       push({ tone: 'success', title: `${format.toUpperCase()} export downloaded` });
       if (format !== 'json') load({ silent: true });
     } catch (err) {
