@@ -1,44 +1,8 @@
-import { Building, Building2, Briefcase, Landmark, Users } from 'lucide-react';
+import { Briefcase, Building2, ClipboardList, HardHat, Landmark, Server } from 'lucide-react';
 
 export const SOLUTIONS = [
   {
-    key: 'sme',
-    icon: Building,
-    name: 'Small and medium businesses',
-    tagline: 'Compete for larger contracts without a proposal department.',
-    summary:
-      'A small team can answer a professional RFP with a consistent structure, because the platform holds the company evidence and the proposal scaffold.',
-    challenges: [
-      'No dedicated bid writer',
-      'Evidence scattered across shared drives',
-      'Limited time between publication and deadline',
-    ],
-    outcomes: [
-      'Reuse a governed company knowledge base',
-      'Start from a complete 16-section structure',
-      'See eligibility gaps before writing',
-    ],
-  },
-  {
-    key: 'enterprise',
-    icon: Building2,
-    name: 'Enterprise organisations',
-    tagline: 'Consistent quality across business units and regions.',
-    summary:
-      'Standardise how every team responds: the same requirement model, the same approval gates, the same export format, with role-based access throughout.',
-    challenges: [
-      'Inconsistent proposal quality between teams',
-      'Approval decisions lost in email threads',
-      'No reliable audit trail for submissions',
-    ],
-    outcomes: [
-      'One enforced bid lifecycle',
-      'Recorded approvals with locked versions',
-      'Audit logging on sensitive actions',
-    ],
-  },
-  {
-    key: 'government',
+    key: 'government-contractors',
     icon: Landmark,
     name: 'Government contractors',
     tagline: 'Demonstrate compliance with traceable evidence.',
@@ -56,39 +20,93 @@ export const SOLUTIONS = [
     ],
   },
   {
-    key: 'business-development',
-    icon: Briefcase,
-    name: 'Business development teams',
-    tagline: 'Qualify faster and spend effort where it can be won.',
+    key: 'infrastructure',
+    icon: Building2,
+    name: 'Infrastructure companies',
+    tagline: 'Control contractual exposure on long delivery programmes.',
     summary:
-      'Risk and compliance assessment arrive before drafting, so go/no-go conversations are based on the document rather than a skim.',
+      'Large infrastructure bids hide delivery and payment risk in annexes. BidQuiver surfaces those clauses beside the source page before pricing is committed.',
     challenges: [
-      'Too many opportunities, too little triage time',
-      'Late discovery of disqualifying clauses',
-      'Pipeline visibility split across spreadsheets',
+      'Complex annexes and special conditions',
+      'Liquidated damages and payment terms buried in appendices',
+      'Multiple evaluators and version conflicts',
     ],
     outcomes: [
-      'Risk and compliance before commitment',
-      'Pipeline value and deadlines in one view',
-      'Bid status visible across the workspace',
+      'Clause-level risk findings with source pages',
+      'Version history with section comparison',
+      'Approval locking before export',
     ],
   },
   {
-    key: 'proposal-teams',
-    icon: Users,
-    name: 'Tender and proposal teams',
-    tagline: 'Run the response as a controlled project.',
+    key: 'construction',
+    icon: HardHat,
+    name: 'Construction businesses',
+    tagline: 'Turn project history into evidence-backed proposals.',
     summary:
-      'Section-level ownership, review states and version comparison replace the document-version chaos of shared folders.',
+      'Project records, credentials and method statements live in one knowledge base, so every generated section cites recorded evidence instead of generic wording.',
     challenges: [
-      'Conflicting document versions',
-      'Unclear ownership of sections',
-      'Last-minute overrides of approved text',
+      'Evidence scattered across project folders',
+      'Tight deadlines between publication and site visit',
+      'Inconsistent proposal quality between estimators',
     ],
     outcomes: [
-      'Per-section review states',
-      'Version history with comparison',
-      'Approval locking that protects approved text',
+      'Reusable company knowledge base',
+      'Consistent 16-section proposal scaffold',
+      'Decimal-safe pricing schedules',
+    ],
+  },
+  {
+    key: 'it-service-providers',
+    icon: Server,
+    name: 'IT service providers',
+    tagline: 'Answer technical and security requirements with citations.',
+    summary:
+      'Technical compliance matrices compare each obligation with your recorded certifications and capabilities, and flag anything your evidence does not cover.',
+    challenges: [
+      'Long technical requirement schedules',
+      'Security and governance evidence requests',
+      'Repeated questions across similar tenders',
+    ],
+    outcomes: [
+      'Weighted compliance scoring with gap notes',
+      'Evidence library linked to citations',
+      'Streamed AI answers scoped to the tender',
+    ],
+  },
+  {
+    key: 'procurement-teams',
+    icon: ClipboardList,
+    name: 'Procurement teams',
+    tagline: 'Run structured, auditable tender workflows.',
+    summary:
+      'Role-based access, recorded review decisions and an activity log give procurement a clear record of who changed what and when.',
+    challenges: [
+      'Approval decisions lost in email threads',
+      'No reliable audit trail for submissions',
+      'Unclear ownership of sections and reviews',
+    ],
+    outcomes: [
+      'Recorded approvals with locked versions',
+      'Activity logging on sensitive actions',
+      'Administrator monitoring and user management',
+    ],
+  },
+  {
+    key: 'enterprise-bid-managers',
+    icon: Briefcase,
+    name: 'Enterprise bid managers',
+    tagline: 'Consistent quality across business units and regions.',
+    summary:
+      'Standardise how every team responds: the same requirement model, the same approval gates, the same export format, with role-based access throughout.',
+    challenges: [
+      'Inconsistent proposal quality between teams',
+      'Pipeline visibility split across spreadsheets',
+      'Late discovery of disqualifying clauses',
+    ],
+    outcomes: [
+      'One enforced bid lifecycle',
+      'Workspace analytics and KPI overview',
+      'PDF, DOCX and JSON export from approved bids',
     ],
   },
 ];

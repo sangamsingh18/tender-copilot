@@ -84,8 +84,10 @@ function MessageBubble({ message, onOpenCitation, onCopy, copied }) {
   return (
     <div className={`flex gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
       <span
-        className={`mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-          isUser ? 'bg-surface-muted text-fg-muted' : 'bg-primary-solid text-ink-950'
+        className={`mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+          isUser
+            ? 'border-line bg-surface-elevated text-fg-muted'
+            : 'border-primary/25 bg-primary-soft text-primary'
         }`}
       >
         {isUser ? <UserRound size={15} /> : <Bot size={15} />}
@@ -95,7 +97,7 @@ function MessageBubble({ message, onOpenCitation, onCopy, copied }) {
         <div
           className={`rounded-xl px-4 py-3 ${
             isUser
-              ? 'rounded-tr-sm bg-primary-solid text-ink-950'
+              ? 'rounded-tr-sm border border-line-strong bg-surface-elevated text-fg'
               : 'rounded-tl-sm border border-line bg-surface shadow-xs'
           }`}
         >
@@ -412,7 +414,7 @@ export default function ChatPage() {
     return (
       <div className="space-y-4">
         <PageHeader title="AI tender chat" />
-        <div className="rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
+        <div className="rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">
           {scope.error}
         </div>
         <Button as={Link} to="/tenders" variant="secondary" icon={ArrowLeft}>
@@ -557,7 +559,7 @@ export default function ChatPage() {
                       key={suggestion}
                       type="button"
                       onClick={() => send(suggestion)}
-                      className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-fg-muted transition hover:border-primary/40 hover:text-primary"
+                      className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-fg-muted transition hover:border-primary/45 hover:bg-primary-soft/50 hover:text-primary"
                     >
                       {suggestion}
                     </button>
@@ -592,7 +594,7 @@ export default function ChatPage() {
                   />
                 )}
                 <div className="flex gap-3">
-                  <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-solid text-ink-950">
+                  <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary-soft text-primary">
                     <Bot size={15} />
                   </span>
                   <div className="min-w-0 max-w-3xl rounded-xl rounded-tl-sm border border-line bg-surface px-4 py-3 shadow-xs">
@@ -601,9 +603,9 @@ export default function ChatPage() {
                     ) : (
                       <p className="flex items-center gap-2 text-sm text-fg-muted">
                         <span className="flex gap-1">
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-fg-subtle [animation-delay:-0.3s]" />
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-fg-subtle [animation-delay:-0.15s]" />
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-fg-subtle" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary" />
                         </span>
                         {streamStatus || 'Thinking…'}
                       </p>
@@ -646,7 +648,7 @@ export default function ChatPage() {
                 rows={2}
                 maxLength={2000}
                 placeholder="Ask a question about this tender… (Enter to send, Shift+Enter for a new line)"
-                className="min-h-[3rem] flex-1 resize-y rounded-lg border border-line-strong px-3 py-2 text-sm text-fg focus:border-navy-500 focus:outline-none"
+                className="field-base min-h-[3rem] flex-1 resize-y"
                 disabled={sending}
               />
               <Button type="submit" icon={Send} loading={sending} disabled={!draft.trim()}>

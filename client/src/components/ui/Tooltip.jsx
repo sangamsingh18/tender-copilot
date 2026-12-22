@@ -30,7 +30,7 @@ export default function Tooltip({ label, children, position = 'top', className =
           role="tooltip"
           id={id}
           className={cn(
-            'pointer-events-none absolute z-50 w-max max-w-[16rem] animate-fade-in rounded-md bg-ink-900 px-2 py-1 text-[11px] font-medium leading-snug text-white shadow-md',
+            'pointer-events-none absolute z-50 w-max max-w-[16rem] animate-fade-in rounded-md border border-line-strong bg-fg px-2 py-1 text-[11px] font-medium leading-snug text-bg shadow-md',
             POSITIONS[position] || POSITIONS.top
           )}
         >

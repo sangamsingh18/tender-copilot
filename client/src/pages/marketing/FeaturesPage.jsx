@@ -25,10 +25,12 @@ const BENEFITS = {
 
 const PREVIEWS = {
   'tender-analysis': 'analysis',
+  'tender-chat': 'assistant',
   compliance: 'compliance',
   risk: 'risk',
   'bid-generation': 'bid',
   financial: 'finance',
+  'versions': 'analytics',
 };
 
 export default function FeaturesPage() {
@@ -120,7 +122,7 @@ export default function FeaturesPage() {
       </div>
 
       <section className="marketing-section py-12 sm:py-16">
-        <ScrollReveal className="glass-panel flex flex-wrap items-center justify-between gap-5 rounded-3xl p-7 sm:p-9">
+        <ScrollReveal className="glass-panel flex flex-wrap items-center justify-between gap-5 rounded-2xl p-7 sm:p-9">
           <div>
             <SectionHeading
               title="See how these stages connect"

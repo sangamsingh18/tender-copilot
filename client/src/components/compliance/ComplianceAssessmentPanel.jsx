@@ -45,7 +45,7 @@ export const COMPLIANCE_CATEGORY_LABELS = {
 };
 
 export const COMPLIANCE_STATUS_META = {
-  compliant: { label: 'Compliant', style: 'bg-success-soft text-success ring-emerald-200' },
+  compliant: { label: 'Compliant', style: 'bg-success-soft text-success ring-success/25' },
   partially_compliant: { label: 'Partially compliant', style: 'bg-warning-soft text-warning ring-amber-200' },
   non_compliant: { label: 'Non-compliant', style: 'bg-danger-soft text-danger ring-red-200' },
   needs_review: { label: 'Needs review', style: 'bg-info-soft text-info ring-info/25' },
@@ -54,7 +54,7 @@ export const COMPLIANCE_STATUS_META = {
 
 const REVIEW_META = {
   pending: { label: 'Pending', style: 'bg-bg-subtle text-fg-muted ring-line' },
-  approved: { label: 'Approved', style: 'bg-success-soft text-success ring-emerald-200' },
+  approved: { label: 'Approved', style: 'bg-success-soft text-success ring-success/25' },
   rejected: { label: 'Rejected', style: 'bg-danger-soft text-danger ring-red-200' },
   overridden: { label: 'Overridden', style: 'bg-info-soft text-info ring-sky-200' },
   evidence_added: { label: 'Evidence added', style: 'bg-primary-soft text-primary ring-primary/20' },
@@ -498,7 +498,7 @@ export default function ComplianceAssessmentPanel({ tenderId, canManage = true }
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
                     assessment.eligibility?.eligible
-                      ? 'bg-success-soft text-success ring-emerald-200'
+                      ? 'bg-success-soft text-success ring-success/25'
                       : 'bg-info-soft text-info ring-info/25'
                   }`}>
                     {assessment.eligibility?.label || 'Eligibility pending'}

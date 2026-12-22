@@ -46,10 +46,10 @@ export default function PricingPage() {
               key={plan.key}
               delay={index * 70}
               className={cn(
-                'relative flex flex-col rounded-3xl border p-6 sm:p-7',
+                'relative flex flex-col rounded-2xl border p-6 sm:p-7',
                 plan.highlight
                   ? 'border-primary/45 bg-surface shadow-glow'
-                  : 'border-line bg-surface/60 backdrop-blur-sm'
+                  : 'border-line bg-surface/70 backdrop-blur-sm'
               )}
             >
               {plan.highlight && (
@@ -95,7 +95,7 @@ export default function PricingPage() {
             Every row corresponds to a capability implemented in BidQuiver. Tier grouping is
             illustrative.
           </p>
-          <ScrollReveal className="mt-7 scroll-x rounded-2xl border border-line bg-surface/60">
+          <ScrollReveal className="mt-7 scroll-x rounded-2xl border border-line bg-surface/70">
             <table className="min-w-full divide-y divide-line text-sm">
               <thead className="bg-surface-muted/80">
                 <tr>
@@ -138,7 +138,7 @@ export default function PricingPage() {
 
       <section className="marketing-section py-14 sm:py-16">
         <div className="grid gap-5 sm:grid-cols-2">
-          <ScrollReveal className="glass-panel rounded-3xl p-7">
+          <ScrollReveal className="glass-panel rounded-2xl p-7">
             <h2 className="font-display text-h3 text-fg">Included across every tier</h2>
             <ul className="mt-5 space-y-3 text-caption text-fg-muted">
               {[
@@ -155,7 +155,7 @@ export default function PricingPage() {
               ))}
             </ul>
           </ScrollReveal>
-          <ScrollReveal delay={80} className="glass-panel rounded-3xl p-7">
+          <ScrollReveal delay={80} className="glass-panel rounded-2xl p-7">
             <h2 className="font-display text-h3 text-fg">Single source of truth</h2>
             <p className="mt-3 text-caption leading-relaxed text-fg-muted">
               Plan definitions live in a dedicated configuration file so deployment owners can supply

@@ -16,7 +16,9 @@ export function Table({ children, className = '', sticky = false }) {
 
 export function THead({ children, sticky = false }) {
   return (
-    <thead className={cn('bg-surface-muted', sticky && 'sticky top-0 z-10')}>{children}</thead>
+    <thead className={cn('bg-surface-muted/90 backdrop-blur-sm', sticky && 'sticky top-0 z-10')}>
+      {children}
+    </thead>
   );
 }
 
@@ -27,7 +29,7 @@ export function TBody({ children }) {
 export function TR({ children, className = '', interactive = true, ...props }) {
   return (
     <tr
-      className={cn(interactive && 'transition-colors hover:bg-bg-subtle/70', className)}
+      className={cn(interactive && 'transition-colors hover:bg-primary-soft/20', className)}
       {...props}
     >
       {children}
@@ -51,7 +53,7 @@ export function Th({
       scope="col"
       aria-sort={ariaSort}
       className={cn(
-        'whitespace-nowrap px-5 py-3 text-caption font-medium text-fg-subtle',
+        'whitespace-nowrap px-5 py-3 text-caption font-medium tracking-[0.01em] text-fg-subtle',
         alignment,
         className
       )}

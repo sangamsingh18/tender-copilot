@@ -53,7 +53,7 @@ export default function SolutionsPage() {
                   <p className="mt-3 text-sm leading-relaxed text-fg-muted">{solution.summary}</p>
 
                   <div className="mt-7 rounded-2xl border border-line bg-surface/60 p-5 backdrop-blur-sm">
-                    <p className="text-eyebrow font-semibold uppercase tracking-[0.16em] text-fg-subtle">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-subtle">
                       Common friction
                     </p>
                     <ul className="mt-3.5 space-y-2.5">
@@ -67,13 +67,13 @@ export default function SolutionsPage() {
                   </div>
                 </div>
 
-                <div className="relative flex flex-col overflow-hidden rounded-3xl border border-line bg-surface p-6 sm:p-8">
+                <div className="relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-8">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl"
+                    className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-lime-300/10 blur-3xl"
                   />
                   <div className="relative flex flex-1 flex-col">
-                    <p className="text-eyebrow font-semibold uppercase tracking-[0.16em] text-primary">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
                       How BidQuiver helps
                     </p>
                     <ul className="mt-5 flex-1 space-y-4">
@@ -100,7 +100,7 @@ export default function SolutionsPage() {
       </div>
 
       <section className="marketing-section py-12 sm:py-16">
-        <ScrollReveal className="glass-panel rounded-3xl p-7 sm:p-9">
+        <ScrollReveal className="glass-panel rounded-2xl p-7 sm:p-9">
           <h2 className="font-display text-h3 text-fg">One workspace instead of disconnected tools</h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-fg-muted">
             Tender records, requirement extraction, compliance assessments, risk findings, proposal

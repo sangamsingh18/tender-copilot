@@ -17,7 +17,7 @@ export default function FaqPage() {
         <div className="grid gap-10 lg:grid-cols-[220px_1fr]">
           <nav aria-label="FAQ categories" className="lg:sticky lg:top-24 lg:self-start">
             <div className="glass-panel rounded-2xl p-3">
-              <p className="px-2.5 pb-2 text-eyebrow font-semibold uppercase tracking-[0.16em] text-fg-subtle">
+              <p className="px-2.5 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-subtle">
                 Categories
               </p>
               <ul className="space-y-1">

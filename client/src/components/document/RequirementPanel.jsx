@@ -15,7 +15,7 @@ import {
 } from '../../utils/document.js';
 
 const FILTER_CONTROL =
-  'rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-navy-500 focus:outline-none';
+  'rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-sm text-fg focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/25';
 
 /** Rule-based requirement candidates, each with its source page and sentence. */
 export default function RequirementPanel({ documentId }) {

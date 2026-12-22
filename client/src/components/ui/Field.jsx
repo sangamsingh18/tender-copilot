@@ -110,7 +110,7 @@ export function Checkbox({ id, label, className = '', ...props }) {
       <input
         id={id}
         type="checkbox"
-        className="h-4 w-4 rounded border-line-strong text-primary focus:ring-2 focus:ring-primary/30 focus:ring-offset-0"
+        className="h-4 w-4 rounded border-line-strong bg-bg-subtle accent-[#A3E635] focus:ring-2 focus:ring-primary/30 focus:ring-offset-0"
         {...props}
       />
       {label}

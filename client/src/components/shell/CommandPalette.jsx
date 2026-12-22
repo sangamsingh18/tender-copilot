@@ -142,7 +142,7 @@ export default function CommandPalette({ open, onClose }) {
         type="button"
         aria-label="Close search"
         tabIndex={-1}
-        className="absolute inset-0 animate-fade-in bg-ink-950/45 backdrop-blur-[2px]"
+        className="absolute inset-0 animate-fade-in bg-ink-950/70 backdrop-blur-sm"
         onClick={onClose}
       />
       <div
@@ -150,7 +150,7 @@ export default function CommandPalette({ open, onClose }) {
         aria-modal="true"
         aria-label="Search workspace"
         onKeyDown={onKeyDown}
-        className="relative w-full max-w-xl animate-slide-up overflow-hidden rounded-2xl border border-line bg-surface-elevated shadow-xl"
+        className="relative w-full max-w-xl animate-slide-up overflow-hidden rounded-2xl border border-line-strong bg-surface-elevated shadow-xl"
       >
         <div className="flex items-center gap-2.5 border-b border-line px-4">
           <Search size={17} className="shrink-0 text-fg-subtle" aria-hidden="true" />

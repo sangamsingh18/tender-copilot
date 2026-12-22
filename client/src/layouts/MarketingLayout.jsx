@@ -8,9 +8,9 @@ import { useTheme } from '../theme/ThemeProvider.jsx';
 import { cn } from '../utils/cn.js';
 
 const NAV = [
+  { to: '/#product', label: 'Product', hash: true },
   { to: '/features', label: 'Features' },
   { to: '/solutions', label: 'Solutions' },
-  { to: '/how-it-works', label: 'How It Works' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/faq', label: 'FAQ' },
 ];
@@ -19,6 +19,7 @@ const FOOTER_COLUMNS = [
   {
     title: 'Product',
     links: [
+      { to: '/#product', label: 'Product tour' },
       { to: '/features', label: 'Features' },
       { to: '/solutions', label: 'Solutions' },
       { to: '/how-it-works', label: 'How It Works' },
@@ -27,21 +28,25 @@ const FOOTER_COLUMNS = [
     ],
   },
   {
-    title: 'Capabilities',
+    title: 'Platform',
     links: [
-      { to: '/features#tender-analysis', label: 'Document Intelligence' },
-      { to: '/features#compliance', label: 'Compliance Matrix' },
+      { to: '/features#tender-analysis', label: 'Document Analysis' },
+      { to: '/features#tender-chat', label: 'AI Assistant' },
+      { to: '/features#compliance', label: 'Compliance Assessment' },
       { to: '/features#risk', label: 'Risk Analysis' },
       { to: '/features#bid-generation', label: 'Bid Generation' },
       { to: '/features#financial', label: 'Financial Builder' },
     ],
   },
   {
-    title: 'Resources',
+    title: 'Industries',
     links: [
-      { to: '/how-it-works', label: 'Workflow Guide' },
-      { to: '/faq', label: 'Help & Answers' },
-      { to: '/health', label: 'System Status' },
+      { to: '/solutions#government-contractors', label: 'Government contractors' },
+      { to: '/solutions#infrastructure', label: 'Infrastructure companies' },
+      { to: '/solutions#construction', label: 'Construction businesses' },
+      { to: '/solutions#it-service-providers', label: 'IT service providers' },
+      { to: '/solutions#procurement-teams', label: 'Procurement teams' },
+      { to: '/solutions#enterprise-bid-managers', label: 'Enterprise bid managers' },
     ],
   },
   {
@@ -50,6 +55,7 @@ const FOOTER_COLUMNS = [
       { to: '/login', label: 'Login' },
       { to: '/register', label: 'Get Started' },
       { to: '/forgot-password', label: 'Reset Password' },
+      { to: '/health', label: 'System Status' },
     ],
   },
 ];
@@ -65,7 +71,7 @@ function MarketingNav() {
 
   useEffect(() => {
     setOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.hash, location.key]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -87,9 +93,9 @@ function MarketingNav() {
     <header
       className={cn(
         'sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-300',
-        scrolled
-          ? 'border-line/80 bg-bg/80 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/70'
-          : 'border-transparent bg-bg/40 backdrop-blur-md'
+        scrolled || open
+          ? 'border-line/80 bg-bg/85 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/70'
+          : 'border-transparent bg-bg/35 backdrop-blur-md'
       )}
     >
       <a
@@ -99,7 +105,7 @@ function MarketingNav() {
         Skip to content
       </a>
 
-      <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center gap-6 px-4 sm:px-6">
         <Link
           to="/"
           className="flex shrink-0 items-center rounded-full py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -109,36 +115,44 @@ function MarketingNav() {
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
-          {NAV.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                cn(
-                  'relative rounded-full px-3.5 py-2 text-label transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-                  isActive
-                    ? 'text-fg'
-                    : 'text-fg-muted hover:bg-surface/60 hover:text-fg'
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {item.label}
-                  <span
-                    className={cn(
-                      'absolute inset-x-3.5 -bottom-0.5 h-px rounded-full bg-gradient-to-r from-transparent via-primary to-transparent transition-opacity',
-                      isActive ? 'opacity-100' : 'opacity-0'
-                    )}
-                    aria-hidden="true"
-                  />
-                </>
-              )}
-            </NavLink>
-          ))}
+          {NAV.map((item) =>
+            item.hash ? (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="rounded-full px-3.5 py-2 text-label text-fg-muted transition-colors hover:bg-surface/60 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  cn(
+                    'relative rounded-full px-3.5 py-2 text-label transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                    isActive ? 'text-fg' : 'text-fg-muted hover:bg-surface/60 hover:text-fg'
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {item.label}
+                    <span
+                      className={cn(
+                        'absolute inset-x-3.5 -bottom-0.5 h-px rounded-full bg-gradient-to-r from-transparent via-primary to-transparent transition-opacity',
+                        isActive ? 'opacity-100' : 'opacity-0'
+                      )}
+                      aria-hidden="true"
+                    />
+                  </>
+                )}
+              </NavLink>
+            )
+          )}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={toggleTheme}
@@ -180,31 +194,24 @@ function MarketingNav() {
       </div>
 
       {open && (
-        <div id="marketing-mobile-nav" className="border-t border-line bg-bg-subtle/95 backdrop-blur-xl lg:hidden">
+        <div id="marketing-mobile-nav" className="max-h-[calc(100dvh-4.25rem)] overflow-y-auto border-t border-line bg-bg-subtle/95 backdrop-blur-xl lg:hidden">
           <nav aria-label="Mobile" className="mx-auto max-w-6xl space-y-1 px-4 py-4">
-            {NAV.map((item) => (
-              <NavLink
+            {[...NAV, { to: '/how-it-works', label: 'How It Works' }].map((item) => (
+              <Link
                 key={item.to}
                 to={item.to}
-                className={({ isActive }) =>
-                  cn(
-                    'block rounded-xl px-3.5 py-3 text-sm transition-colors',
-                    isActive
-                      ? 'bg-primary-soft font-medium text-primary'
-                      : 'text-fg-muted hover:bg-surface hover:text-fg'
-                  )
-                }
+                className="block rounded-lg px-3.5 py-3 text-sm text-fg-muted transition-colors hover:bg-surface hover:text-fg"
               >
                 {item.label}
-              </NavLink>
+              </Link>
             ))}
             {!authenticated && (
-              <NavLink
+              <Link
                 to="/login"
-                className="mt-1 block rounded-xl border-t border-line px-3.5 py-3 text-sm text-fg-muted hover:bg-surface hover:text-fg"
+                className="mt-1 block rounded-lg border-t border-line px-3.5 py-3 text-sm text-fg-muted hover:bg-surface hover:text-fg"
               >
                 Login
-              </NavLink>
+              </Link>
             )}
           </nav>
         </div>
@@ -218,10 +225,10 @@ function MarketingFooter() {
     <footer className="relative overflow-hidden border-t border-line bg-bg-subtle">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-40 mx-auto h-80 w-[48rem] rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.18),transparent_75%)] blur-2xl"
+        className="pointer-events-none absolute inset-x-0 -top-40 mx-auto h-80 w-[48rem] rounded-full bg-[radial-gradient(closest-side,rgba(190,242,100,0.14),transparent_75%)] blur-2xl"
       />
       <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-        <div className="grid gap-10 md:grid-cols-[1.5fr_repeat(4,1fr)]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.45fr_repeat(4,1fr)]">
           <div className="max-w-sm">
             <Link
               to="/"
@@ -241,7 +248,7 @@ function MarketingFooter() {
           </div>
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.title}>
-              <h2 className="text-eyebrow font-semibold uppercase tracking-[0.16em] text-fg-subtle">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-fg-subtle">
                 {column.title}
               </h2>
               <ul className="mt-4 space-y-2.5">
@@ -270,6 +277,21 @@ function MarketingFooter() {
 }
 
 export default function MarketingLayout() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.hash) {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const timer = window.setTimeout(() => {
+        const target = document.getElementById(id);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    return undefined;
+  }, [location.pathname, location.hash, location.key]);
+
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <MarketingNav />

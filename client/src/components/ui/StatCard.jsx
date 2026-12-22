@@ -8,7 +8,7 @@ const TONES = {
   danger: 'bg-danger-soft text-danger',
   info: 'bg-info-soft text-info',
   neutral: 'bg-surface-muted text-fg-muted',
-  // Legacyaliases
+  // Legacy aliases
   navy: 'bg-primary-soft text-primary',
   teal: 'bg-primary-soft text-primary',
   amber: 'bg-warning-soft text-warning',
@@ -30,20 +30,18 @@ export default function StatCard({
   return (
     <div
       className={cn(
-        'group relative rounded-xl border border-line bg-surface p-5 transition-colors hover:border-primary/35',
+        'group relative rounded-xl border border-line bg-surface p-5 transition-colors duration-200 hover:border-primary/30',
         className
       )}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-caption font-medium text-fg-muted">
-            {label}
-          </p>
-          <p className="mt-2 text-[1.625rem] font-semibold leading-none tracking-[-0.025em] tabular text-fg">
+          <p className="text-caption font-medium text-fg-muted">{label}</p>
+          <p className="mt-2 text-[1.5rem] font-semibold leading-none tracking-[-0.02em] tabular text-fg">
             {loading ? <span className="skeleton inline-block h-6 w-16 align-middle" /> : value}
           </p>
           {(hint || delta) && (
-            <p className="mt-2 flex flex-wrap items-center gap-1.5 text-caption text-fg-muted">
+            <p className="mt-2 flex flex-wrap items-center gap-1.5 text-caption text-fg-subtle">
               {delta && (
                 <span
                   className={cn(
@@ -66,7 +64,7 @@ export default function StatCard({
           {action}
           {Icon && (
             <span className={cn('rounded-lg p-2', TONES[tone] || TONES.primary)}>
-              <Icon size={17} aria-hidden="true" />
+              <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
             </span>
           )}
         </div>

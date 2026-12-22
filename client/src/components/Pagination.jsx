@@ -66,7 +66,7 @@ export default function Pagination({ page, pages, total, onChange, label = 'reco
                   'h-8 min-w-8 rounded-md px-2 text-caption font-medium tabular transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                   value === page
                     ? 'bg-primary-soft text-primary'
-                    : 'text-fg-muted hover:bg-bg-subtle hover:text-fg'
+                    : 'text-fg-muted hover:bg-surface-muted hover:text-fg'
                 )}
               >
                 {value}

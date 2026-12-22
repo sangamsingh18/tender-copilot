@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import BrandMark from '../components/BrandMark.jsx';
 import api from '../services/api.js';
 
 function StatusRow({ label, ok, value }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-line py-2 last:border-0">
-      <dt className="text-fg-muted">{label}</dt>
+    <div className="flex items-center justify-between gap-4 border-b border-line py-3 last:border-0">
+      <dt className="text-sm text-fg-muted">{label}</dt>
       <dd className="flex items-center gap-2 text-right">
         {ok ? (
-          <CheckCircle2 className="text-primary" size={16} />
+          <CheckCircle2 className="text-success" size={16} aria-hidden="true" />
         ) : (
-          <XCircle className="text-danger" size={16} />
+          <XCircle className="text-danger" size={16} aria-hidden="true" />
         )}
-        <span className="capitalize">{value}</span>
+        <span className="font-mono text-caption capitalize text-fg">{value}</span>
       </dd>
     </div>
   );
@@ -30,15 +31,15 @@ export default function HealthPage() {
         setState({
           loading: false,
           data: err.response?.data ?? null,
-          error: err.response ? null : 'Cannot reach the API server on port 5000.',
+          error: err.response ? null : 'Cannot reach the API server.',
         })
       );
   }, []);
 
   if (state.loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-fg-muted">
-        <Loader2 className="mr-2 animate-spin" size={18} /> Checking system health…
+      <div className="hero-wash flex min-h-screen items-center justify-center text-fg-muted">
+        <Loader2 className="mr-2 animate-spin text-primary" size={18} aria-hidden="true" /> Checking system health…
       </div>
     );
   }
@@ -47,35 +48,59 @@ export default function HealthPage() {
   const ok = data?.status === 'ok';
 
   return (
-    <div className="mx-auto min-h-screen max-w-xl px-4 py-12">
-      <Link to="/" className="mb-6 inline-flex items-center gap-2 text-sm text-fg-muted hover:text-fg">
-        <ArrowLeft size={16} /> Back
-      </Link>
-      <h1 className="text-2xl font-semibold text-fg">System health</h1>
-      <div className="mt-6 rounded-xl border border-line bg-surface p-6 shadow-xs">
-        <div className="flex items-center gap-2 border-b border-line pb-4 font-medium">
-          {ok ? (
-            <CheckCircle2 className="text-primary" size={20} />
-          ) : (
-            <XCircle className="text-danger" size={20} />
-          )}
-          {state.error ?? `Status: ${data?.status ?? 'unknown'}`}
+    <div className="hero-wash relative min-h-screen overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="ambient-glow absolute left-1/2 top-[-22rem] h-[40rem] w-[64rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(190,242,100,0.18),transparent_75%)] blur-2xl" />
+        <div className="cinematic-grid absolute inset-0 opacity-60" />
+      </div>
+
+      <div className="relative mx-auto max-w-xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="mb-8 flex items-center justify-between gap-3">
+          <Link to="/" aria-label="BidQuiver home" className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <BrandMark variant="wordmark" height={22} />
+          </Link>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-label text-fg-muted transition-colors hover:text-fg"
+          >
+            <ArrowLeft size={15} aria-hidden="true" /> Back
+          </Link>
         </div>
-        <dl className="mt-2 text-sm">
-          <StatusRow label="Database" ok={data?.database === 'connected'} value={data?.database ?? '—'} />
-          <StatusRow label="AI service" ok={data?.aiService === 'ok'} value={data?.aiService ?? '—'} />
-          <StatusRow
-            label="Authentication"
-            ok={data?.auth?.mode === 'local'}
-            value={data?.auth?.mode === 'local' ? 'local email + password' : (data?.auth?.mode ?? '—')}
-          />
-          <StatusRow label="Environment" ok value={data?.environment ?? '—'} />
-        </dl>
-        {data?.databaseError && (
-          <p className="mt-4 rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning">
-            {data.databaseError}
-          </p>
-        )}
+
+        <p className="hero-pill mb-4">
+          <span className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-success' : 'bg-danger'}`} aria-hidden="true" />
+          System status
+        </p>
+        <h1 className="font-display text-display font-medium tracking-[-0.03em] text-fg">System health</h1>
+        <p className="mt-3 text-sm leading-relaxed text-fg-muted">
+          Live diagnostics for the BidQuiver API, database and AI service.
+        </p>
+
+        <div className="glass-panel mt-7 rounded-2xl p-6 shadow-panel">
+          <div className="flex items-center gap-2 border-b border-line pb-4 text-sm font-medium text-fg">
+            {ok ? (
+              <CheckCircle2 className="text-success" size={20} aria-hidden="true" />
+            ) : (
+              <XCircle className="text-danger" size={20} aria-hidden="true" />
+            )}
+            {state.error ?? `Status: ${data?.status ?? 'unknown'}`}
+          </div>
+          <dl className="mt-1 text-sm">
+            <StatusRow label="Database" ok={data?.database === 'connected'} value={data?.database ?? '—'} />
+            <StatusRow label="AI service" ok={data?.aiService === 'ok'} value={data?.aiService ?? '—'} />
+            <StatusRow
+              label="Authentication"
+              ok={data?.auth?.mode === 'local'}
+              value={data?.auth?.mode === 'local' ? 'local email + password' : (data?.auth?.mode ?? '—')}
+            />
+            <StatusRow label="Environment" ok value={data?.environment ?? '—'} />
+          </dl>
+          {data?.databaseError && (
+            <p className="mt-4 rounded-lg border border-warning/25 bg-warning-soft px-3 py-2 text-xs text-warning">
+              {data.databaseError}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -316,7 +316,7 @@ export default function DocumentDetailsPage() {
               onClick={() => setTab(item.id)}
               className={`-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2 text-sm font-medium transition ${
                 active
-                  ? 'border-navy-900 text-fg'
+                  ? 'border-primary/45 text-fg'
                   : 'border-transparent text-fg-muted hover:text-fg'
               }`}
             >

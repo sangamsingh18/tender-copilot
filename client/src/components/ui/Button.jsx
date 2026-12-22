@@ -2,14 +2,14 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '../../utils/cn.js';
 
 const BASE =
-  'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-55';
+  'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-200 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-50';
 
 const VARIANTS = {
-  primary: 'cta-emerald font-semibold',
+  primary: 'cta-lime font-semibold',
   secondary:
-    'border border-line-strong bg-surface text-fg shadow-xs hover:border-primary/45 hover:bg-surface-muted',
-  outline: 'border border-primary/40 bg-transparent text-primary hover:bg-primary-soft',
-  ghost: 'bg-transparent text-fg-muted hover:bg-bg-subtle hover:text-fg',
+    'border border-line-strong bg-surface text-fg shadow-xs hover:border-primary/45 hover:bg-surface-elevated',
+  outline: 'border border-primary/45 bg-transparent text-primary hover:bg-primary-soft',
+  ghost: 'bg-transparent text-fg-muted hover:bg-surface-muted hover:text-fg',
   subtle: 'bg-primary-soft text-primary hover:bg-primary/15',
   danger: 'bg-danger text-white shadow-xs hover:brightness-95',
   'danger-ghost': 'text-danger hover:bg-danger-soft',

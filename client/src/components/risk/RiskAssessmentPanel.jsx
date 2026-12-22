@@ -41,7 +41,7 @@ const SEVERITY_STYLES = {
   critical: 'bg-danger-soft text-danger ring-red-200',
   high: 'bg-orange-50 text-orange-700 ring-orange-200',
   medium: 'bg-warning-soft text-warning ring-amber-200',
-  low: 'bg-success-soft text-success ring-emerald-200',
+  low: 'bg-success-soft text-success ring-success/25',
 };
 
 const LEVEL_BAR = {
@@ -54,7 +54,7 @@ const LEVEL_BAR = {
 
 const REVIEW_STYLES = {
   pending: 'bg-bg-subtle text-fg ring-line',
-  confirmed: 'bg-success-soft text-success ring-emerald-200',
+  confirmed: 'bg-success-soft text-success ring-success/25',
   dismissed: 'bg-bg-subtle text-fg-muted ring-line',
   needs_review: 'bg-info-soft text-info ring-info/25',
 };

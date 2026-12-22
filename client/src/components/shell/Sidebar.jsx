@@ -16,11 +16,11 @@ function NavItem({ item, collapsed, onNavigate }) {
       aria-label={collapsed ? item.label : undefined}
       className={({ isActive }) =>
         cn(
-          'group relative flex h-9 items-center gap-2.5 rounded-lg text-label transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+          'group relative flex h-9 items-center gap-2.5 rounded-lg text-label transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
           collapsed ? 'justify-center px-0' : 'px-2.5',
           isActive
-            ? 'bg-gradient-to-r from-primary/20 via-primary/10 to-transparent font-medium text-primary'
-            : 'text-fg-muted hover:bg-bg-subtle hover:text-fg'
+            ? 'bg-primary-soft font-medium text-primary'
+            : 'text-fg-muted hover:bg-surface/70 hover:text-fg'
         )
       }
     >
@@ -33,14 +33,20 @@ function NavItem({ item, collapsed, onNavigate }) {
             )}
             aria-hidden="true"
           />
-          <Icon size={16} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />
+          <Icon size={16} strokeWidth={1.7} className="shrink-0" aria-hidden="true" />
           {!collapsed && <span className="truncate">{item.label}</span>}
         </>
       )}
     </NavLink>
   );
 
-  return collapsed ? <Tooltip label={item.label} position="right">{link}</Tooltip> : link;
+  return collapsed ? (
+    <Tooltip label={item.label} position="right">
+      {link}
+    </Tooltip>
+  ) : (
+    link
+  );
 }
 
 export default function Sidebar({
@@ -52,7 +58,7 @@ export default function Sidebar({
   const { isAdmin } = useAuth();
 
   return (
-    <div className="flex h-full flex-col bg-surface">
+    <div className="flex h-full flex-col bg-bg-subtle">
       <div
         className={cn(
           'flex h-16 shrink-0 items-center border-b border-line',
@@ -69,7 +75,7 @@ export default function Sidebar({
           ) : (
             <span className="flex min-w-0 flex-col">
               <BrandMark variant="wordmark" height={21} />
-              <span className="mt-0.5 truncate text-[11px] leading-none text-fg-subtle">
+              <span className="mt-1 truncate text-[11px] leading-none text-fg-subtle">
                 {isAdmin ? 'Administration' : 'Tender workspace'}
               </span>
             </span>
@@ -82,18 +88,20 @@ export default function Sidebar({
             onClick={onToggleCollapse}
             aria-label="Collapse sidebar"
             aria-expanded={!collapsed}
-            className="rounded-md p-1.5 text-fg-subtle transition-colors hover:bg-bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-md p-1.5 text-fg-subtle transition-colors hover:bg-surface hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <PanelLeftClose size={16} strokeWidth={1.6} aria-hidden="true" />
+            <PanelLeftClose size={16} strokeWidth={1.7} aria-hidden="true" />
           </button>
         )}
       </div>
 
       <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-3 py-4">
         {!collapsed && (
-          <p className="mb-2 px-2.5 text-caption font-medium text-fg-subtle">Workspace</p>
+          <p className="mb-2 px-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-fg-subtle">
+            Workspace
+          </p>
         )}
-        <ul className="space-y-1">
+        <ul className="space-y-0.5">
           {WORKSPACE_NAV.map((item) => (
             <li key={item.to}>
               <NavItem item={item} collapsed={collapsed} onNavigate={onNavigate} />
@@ -106,9 +114,11 @@ export default function Sidebar({
             {collapsed ? (
               <div className="my-3 h-px bg-line" aria-hidden="true" />
             ) : (
-              <p className="mb-2 px-2.5 text-caption font-medium text-fg-subtle">Administration</p>
+              <p className="mb-2 px-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-fg-subtle">
+                Administration
+              </p>
             )}
-            <ul className="space-y-1">
+            <ul className="space-y-0.5">
               {ADMIN_NAV.map((item) => (
                 <li key={item.to}>
                   <NavItem item={item} collapsed={collapsed} onNavigate={onNavigate} />
@@ -125,13 +135,13 @@ export default function Sidebar({
             type="button"
             onClick={onToggleCollapse}
             aria-label="Expand sidebar"
-            className="flex w-full items-center justify-center rounded-lg py-2 text-fg-subtle transition-colors hover:bg-bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="flex w-full items-center justify-center rounded-lg py-2 text-fg-subtle transition-colors hover:bg-surface hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <PanelLeftOpen size={16} strokeWidth={1.6} aria-hidden="true" />
+            <PanelLeftOpen size={16} strokeWidth={1.7} aria-hidden="true" />
           </button>
         ) : (
-          <div className="flex items-start gap-2 rounded-lg border border-line bg-surface-muted px-3 py-2.5">
-            <ShieldCheck size={15} strokeWidth={1.6} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+          <div className="flex items-start gap-2 rounded-lg border border-line bg-surface/70 px-3 py-2.5">
+            <ShieldCheck size={15} strokeWidth={1.7} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
             <p className="min-w-0 text-[11px] leading-snug text-fg-muted">
               Approval gates are enforced. Bids never submit automatically.
             </p>

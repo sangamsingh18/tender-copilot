@@ -97,7 +97,7 @@ export default function ExtractedTextViewer({
               const value = Number(event.target.value);
               if (Number.isFinite(value)) go(value);
             }}
-            className="w-20 rounded-lg border border-line-strong px-2 py-1 text-sm text-fg focus:border-navy-500 focus:outline-none"
+            className="w-20 rounded-lg border border-line-strong bg-surface px-2 py-1 text-sm text-fg focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/25"
           />
           {onDownloadFullText && (
             <Button variant="ghost" size="sm" onClick={onDownloadFullText}>

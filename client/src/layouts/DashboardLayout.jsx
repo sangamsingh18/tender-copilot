@@ -91,14 +91,14 @@ export default function DashboardLayout() {
             <button
               type="button"
               aria-label="Close navigation"
-              className="absolute inset-0 animate-fade-in bg-ink-950/45"
+              className="absolute inset-0 animate-fade-in bg-ink-950/70 backdrop-blur-sm"
               onClick={() => setMobileOpen(false)}
             />
             <div
               role="dialog"
               aria-modal="true"
               aria-label="Navigation"
-              className="relative flex h-full w-[280px] animate-slide-in-right flex-col border-r border-line bg-surface shadow-lg"
+              className="relative flex h-full w-[280px] animate-slide-in-right flex-col border-r border-line bg-bg-subtle shadow-lg"
             >
               <button
                 type="button"

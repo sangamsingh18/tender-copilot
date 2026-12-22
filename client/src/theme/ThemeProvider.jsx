@@ -9,7 +9,7 @@ function readStoredTheme() {
   if (typeof window === 'undefined') return 'dark';
   try {
     const stored = window.localStorage.getItem(THEME_KEY);
-    // Dark emerald is the default experience; an explicit stored choice wins.
+    // Graphite dark is the default experience; an explicit stored choice wins.
     return stored === 'light' || stored === 'dark' ? stored : 'dark';
   } catch {
     return 'dark';

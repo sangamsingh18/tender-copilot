@@ -1,6 +1,8 @@
 /**
  * Single source of truth for BidQuiver public route SEO metadata and site URL.
  * Canonical origin matches the verified production Vercel deployment.
+ * Note: www.bidquiver.cv is not yet configured or resolvable, so canonical
+ * URLs stay on the verified production origin until DNS and Vercel are set up.
  */
 export const SITE_URL = 'https://tender-copilot-woad.vercel.app';
 export const SITE_NAME = 'BidQuiver';
@@ -9,7 +11,7 @@ export const OG_IMAGE = `${SITE_URL}/og-image.png`;
 export const DEFAULT_META = {
   title: 'BidQuiver | AI Tender Management & Bid Generation Software',
   description:
-    'Bid Smarter. Win with Confidence. BidQuiver analyzes complex tenders, identifies compliance gaps, assesses risks, and generates competitive, evidence-backed proposals in one AI-powered workspace.',
+    "Analyze tenders, assess risks, check compliance, and generate competitive bid proposals with BidQuiver's AI-powered tender management platform.",
   robots: 'index, follow',
   path: '/',
 };
@@ -19,7 +21,7 @@ export const PUBLIC_ROUTES_SEO = [
     path: '/',
     title: 'BidQuiver | AI Tender Management & Bid Generation Software',
     description:
-      'Bid Smarter. Win with Confidence. BidQuiver analyzes complex tenders, identifies compliance gaps, assesses risks, and generates competitive, evidence-backed proposals in one AI-powered workspace.',
+      "Analyze tenders, assess risks, check compliance, and generate competitive bid proposals with BidQuiver's AI-powered tender management platform.",
     changefreq: 'weekly',
     priority: '1.0',
   },
@@ -33,9 +35,9 @@ export const PUBLIC_ROUTES_SEO = [
   },
   {
     path: '/solutions',
-    title: 'Solutions | BidQuiver for Procurement & Bid Teams',
+    title: 'Solutions | BidQuiver for Government, Infrastructure & Bid Teams',
     description:
-      'See how SMEs, enterprise organizations, government contractors, business development teams, and proposal managers use BidQuiver to run consistent, auditable tenders.',
+      'See how government contractors, infrastructure companies, construction businesses, IT service providers, procurement teams, and enterprise bid managers run tenders with BidQuiver.',
     changefreq: 'monthly',
     priority: '0.8',
   },

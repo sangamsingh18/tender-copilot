@@ -21,7 +21,7 @@ export default function HowItWorksPage() {
       <PageHero
         eyebrow="How It Works"
         title="From published RFP to approval-locked export"
-        description="Eight structured stages with explicit inputs, outputs, and guardrails. BidQuiver keeps a human decision at every approval gate."
+        description="Seven structured stages with explicit inputs, outputs, and guardrails. BidQuiver keeps a human decision at every approval gate."
       >
         <ol className="mt-9 flex flex-wrap items-center gap-2 text-caption">
           {WORKFLOW.map((stage, index) => (
@@ -53,7 +53,7 @@ export default function HowItWorksPage() {
               <ScrollReveal className={`grid gap-8 lg:items-center ${preview ? 'lg:grid-cols-2 lg:gap-14' : ''}`}>
                 <div>
                   <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/25 bg-primary-soft text-primary shadow-glow-sm">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-primary/25 bg-primary-soft text-primary shadow-glow-sm">
                       <Icon size={19} strokeWidth={1.7} aria-hidden="true" />
                     </span>
                     <div>
@@ -86,7 +86,7 @@ export default function HowItWorksPage() {
       </div>
 
       <section className="marketing-section py-12 sm:py-16">
-        <ScrollReveal className="glass-panel rounded-3xl p-7 sm:p-9">
+        <ScrollReveal className="glass-panel rounded-2xl p-7 sm:p-9">
           <h2 className="font-display text-h3 text-fg sm:text-xl">What approval locking enforces</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
             {[
