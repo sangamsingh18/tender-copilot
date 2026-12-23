@@ -103,7 +103,7 @@ function MarketingNav() {
         Skip to content
       </a>
 
-      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-2 px-3 sm:gap-6 sm:px-6">
+      <div className="mx-auto flex h-[4.5rem] marketing-width items-center gap-2 px-3 sm:gap-6 sm:px-6">
         <Link
           to="/"
           className="flex shrink-0 items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -301,7 +301,7 @@ export default function MarketingLayout() {
   }, [location.pathname, location.hash, location.key]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg">
+    <div className={cn('flex min-h-screen flex-col bg-bg', location.pathname === '/' && 'landing-page')}>
       <MarketingNav />
       <main id="main-content" className="flex-1">
         <Outlet />

@@ -403,8 +403,17 @@
     @apply border-primary/50 bg-surface text-primary;
   }
 
+  .marketing-width,
   .marketing-section {
-    @apply relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    @apply max-w-7xl;
+  }
+
+  .marketing-section {
+    @apply relative mx-auto w-full px-4 sm:px-6 lg:px-8;
+  }
+
+  .landing-page :is(.marketing-width, .marketing-section) {
+    max-width: 86rem;
   }
 
   .kbd {
