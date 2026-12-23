@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cn } from '../../utils/cn.js';
-import { initials } from '../../utils/format.js';
+import { initials, resolveAssetUrl } from '../../utils/format.js';
 
 const SIZES = {
   xs: 'h-6 w-6 text-[10px]',
@@ -32,7 +32,7 @@ export default function Avatar({ name, src, size = 'md', tone = 'primary', class
     >
       {showImage ? (
         <img
-          src={src}
+          src={resolveAssetUrl(src)}
           alt=""
           className="h-full w-full object-cover"
           onError={() => setFailed(true)}

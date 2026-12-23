@@ -82,6 +82,26 @@ export function formatFileSize(bytes) {
   return `${(value / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+export function resolveAssetUrl(src) {
+  const value = String(src || '').trim();
+  if (!value) return '';
+  // Absolute URLs (including data: and blob:) are returned unchanged.
+  if (/^(https?:|data:|blob:)/i.test(value)) return value;
+  const base = String(import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+  if (!base) return value;
+  if (value.startsWith('/')) {
+    // Avoid duplicating the /api segment when the base already ends in /api.
+    if (base.endsWith('/api') && value.startsWith('/api/')) {
+      return `${base}${value.slice(4)}`;
+    }
+    if (base.endsWith('/api') && value === '/api') {
+      return base;
+    }
+    return `${base}${value}`;
+  }
+  return value;
+}
+
 export function initials(nameOrEmail = '') {
   const value = String(nameOrEmail).trim();
   if (!value) return '?';

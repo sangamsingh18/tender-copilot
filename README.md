@@ -18,7 +18,7 @@ A journey from academic knowledge to professional software engineering.
 
 **From Tender Discovery to Winning Proposals — an AI-powered tender intelligence, compliance verification, risk analysis, and evidence-grounded bid generation platform.**
 
-[![Live App](https://img.shields.io/badge/Live_App-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://tender-copilot-woad.vercel.app)
+[![Live App](https://img.shields.io/badge/Live_App-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://www.bidquiver.cv/)
 [![Backend API](https://img.shields.io/badge/API-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://tender-copilot-api-21uz.onrender.com/api/health)
 [![AI Service](https://img.shields.io/badge/AI_Service-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://tender-copilot-ai.onrender.com/health)
 [![MongoDB](https://img.shields.io/badge/Database-MongoDB_Atlas-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)](#)
@@ -268,7 +268,7 @@ All browser requests target `/api/*` on the Node.js server:
 | :--- | :--- | :--- |
 | `NODE_ENV` | Runtime environment | `production` |
 | `PORT` | HTTP listening port | `5000` (Render sets dynamically) |
-| `CLIENT_URL` | Allowed CORS origin(s), comma-separated | `https://tender-copilot-woad.vercel.app` |
+| `CLIENT_URL` | Allowed CORS origin(s), comma-separated | `https://www.bidquiver.cv/` |
 | `MONGODB_URI` | MongoDB / Atlas connection string | `mongodb+srv://...` |
 | `AI_SERVICE_URL` | Internal or HTTPS URL of FastAPI service | `https://tender-copilot-ai.onrender.com` |
 | `AI_SERVICE_API_KEY` | Optional shared secret (`x-internal-api-key`) | `""` |

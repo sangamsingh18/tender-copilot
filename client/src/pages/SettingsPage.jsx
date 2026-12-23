@@ -36,7 +36,7 @@ import { saveSession } from '../services/auth-session.js';
 import { useTheme } from '../theme/ThemeProvider.jsx';
 import { apiErrorMessage } from '../utils/api-error.js';
 import { downloadJson } from '../utils/export.js';
-import { formatDateTime, timeAgo } from '../utils/format.js';
+import { formatDateTime, resolveAssetUrl, timeAgo } from '../utils/format.js';
 import { persistThemePreference, setStoredTimezone } from '../utils/preferences.js';
 
 const THEMES = [
@@ -710,7 +710,7 @@ export default function SettingsPage() {
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-solid text-sm font-semibold text-on-primary">
                   {profile?.photoURL ? (
-                    <img src={profile.photoURL} alt="" className="h-full w-full object-cover" />
+                    <img src={resolveAssetUrl(profile.photoURL)} alt="" className="h-full w-full object-cover" />
                   ) : (
                     (profile?.displayName || profile?.email || '?').slice(0, 2).toUpperCase()
                   )}

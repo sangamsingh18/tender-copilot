@@ -98,6 +98,14 @@ export const env = {
     sessionSecret: process.env.AUTH_SESSION_SECRET || 'tender-copilot-local-dev-secret',
     tokenTtlDays: Math.max(1, Number(process.env.AUTH_TOKEN_TTL_DAYS) || 7),
   },
+  billing: {
+    // Razorpay credentials. Leave empty to disable payments in this deployment.
+    razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
+    razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
+    currency: process.env.RAZORPAY_CURRENCY || 'INR',
+    // JSON map of plan key -> { monthly: amountInPaise, yearly: amountInPaise }.
+    planPrices: process.env.BILLING_PLAN_PRICES || '',
+  },
 };
 
 export const uploadMaxBytes = () => env.uploadMaxMb * 1024 * 1024;

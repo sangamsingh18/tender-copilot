@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { requireDatabase } from './middleware/require-db.js';
 import adminRoutes from './routes/admin.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import billingRoutes from './routes/billing.routes.js';
 import {
   bidGenerationRouter,
   bidSectionRouter,
@@ -69,6 +70,7 @@ app.use('/api/chat', chatRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/profile', profileRoutes);
+app.use('/api/billing', billingRoutes);
 app.use('/api/notes', notesRoutes);
 app.use('/api/notifications', notificationsRoutes);
 app.use('/api/search', searchRoutes);

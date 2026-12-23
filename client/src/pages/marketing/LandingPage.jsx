@@ -636,6 +636,7 @@ function SecuritySection() {
 }
 
 function PricingPreviewSection() {
+  const [billingCycle, setBillingCycle] = useState('monthly');
   return (
     <section id="pricing" className="relative scroll-mt-20 border-y border-line bg-bg-subtle/60 py-20 sm:py-28">
       <div className="marketing-section">
@@ -644,8 +645,27 @@ function PricingPreviewSection() {
             align="center"
             eyebrow="Pricing"
             title="Clear capability tiers for bid teams"
-            description="Plans below reflect the platform capability split. No commercial prices are hardcoded in this deployment."
+            description="Plans below reflect the platform capability split. Subscribe monthly or yearly; no commercial prices are hardcoded in this deployment."
           />
+        </ScrollReveal>
+        <ScrollReveal delay={60} className="mt-8 flex justify-center">
+          <div className="inline-flex rounded-full border border-line bg-surface p-1" role="tablist" aria-label="Billing cycle">
+            {['monthly', 'yearly'].map((cycle) => (
+              <button
+                key={cycle}
+                type="button"
+                role="tab"
+                aria-selected={billingCycle === cycle}
+                onClick={() => setBillingCycle(cycle)}
+                className={cn(
+                  'rounded-full px-5 py-2 text-label font-medium transition-colors',
+                  billingCycle === cycle ? 'bg-primary-solid text-on-primary' : 'text-fg-muted hover:text-primary'
+                )}
+              >
+                {cycle === 'monthly' ? 'Monthly' : 'Yearly'}
+              </button>
+            ))}
+          </div>
         </ScrollReveal>
 
         <div className="mt-12 grid gap-5 lg:grid-cols-3">
@@ -702,7 +722,7 @@ function PricingPreviewSection() {
               </ul>
               <Button
                 as={Link}
-                to={plan.cta.to}
+                to={`/pricing?cycle=${billingCycle}`}
                 variant={plan.highlight ? 'primary' : 'secondary'}
                 className="mt-7"
                 fullWidth

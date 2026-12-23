@@ -29,7 +29,7 @@ import { useToast } from '../components/ui/Toast.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import api from '../services/api.js';
 import { apiErrorMessage } from '../utils/api-error.js';
-import { formatDateTime, initials } from '../utils/format.js';
+import { formatDateTime, initials, resolveAssetUrl } from '../utils/format.js';
 
 const EMPTY_FORM = {
   displayName: '',
@@ -383,7 +383,7 @@ export default function ProfilePage() {
           <div className="relative shrink-0">
             <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-primary-solid text-2xl font-semibold text-on-primary shadow-lg sm:h-28 sm:w-28">
               {photoURL ? (
-                <img src={photoURL} alt={`${name} profile photo`} className="h-full w-full object-cover" />
+                <img src={resolveAssetUrl(photoURL)} alt={`${name} profile photo`} className="h-full w-full object-cover" />
               ) : (
                 initials(name || profile?.email)
               )}

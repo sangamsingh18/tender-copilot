@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, Info, Minus } from 'lucide-react';
 import CtaBand from '../../components/marketing/CtaBand.jsx';
 import FaqAccordion from '../../components/marketing/FaqAccordion.jsx';
@@ -9,6 +9,10 @@ import Button from '../../components/ui/Button.jsx';
 import { FAQ_CATEGORIES } from '../../data/faq.js';
 import { CAPABILITY_MATRIX, PLANS, PRICING_NOTICE } from '../../data/pricing.js';
 import { cn } from '../../utils/cn.js';
+import { useEffect, useState } from 'react';
+import { useAuth } from '../../hooks/useAuth.js';
+import api from '../../services/api.js';
+import { useToast } from '../../components/ui/Toast.jsx';
 
 function Cell({ value }) {
   return value ? (
@@ -18,12 +22,83 @@ function Cell({ value }) {
   );
 }
 
+function loadRazorpayScript() {
+  return new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export default function PricingPage() {
+  const { status } = useAuth();
+  const authenticated = status === 'authenticated';
+  const navigate = useNavigate();
+  const { push } = useToast();
+  const [searchParams] = useSearchParams();
+  const [billingCycle, setBillingCycle] = useState(searchParams.get('cycle') === 'yearly' ? 'yearly' : 'monthly');
+  const [busyPlan, setBusyPlan] = useState('');
+  const [configured, setConfigured] = useState(null);
+
+  useEffect(() => {
+    api
+      .get('/billing/config')
+      .then((response) => setConfigured(Boolean(response.data?.configured)))
+      .catch(() => setConfigured(false));
+  }, []);
+
   const pricingFaqs = FAQ_CATEGORIES.filter((cat) =>
     ['getting-started', 'security-and-access'].includes(cat.key)
   )
     .flatMap((cat) => cat.items)
     .slice(0, 4);
+
+  const subscribe = async (plan) => {
+    if (!authenticated) {
+      navigate('/register');
+      return;
+    }
+    if (configured === false) {
+      push({ tone: 'error', title: 'Payments not configured', description: 'This deployment has no payment provider configured.' });
+      return;
+    }
+    setBusyPlan(plan.key);
+    try {
+      const { data } = await api.post('/billing/create-order', { plan: plan.key, billingCycle });
+      const loaded = await loadRazorpayScript();
+      if (!loaded) throw new Error('Could not load the payment checkout.');
+      const razorpay = new window.Razorpay({
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency,
+        name: 'BidQuiver',
+        description: `${plan.name} plan (${billingCycle})`,
+        order_id: data.orderId,
+        handler: async (response) => {
+          try {
+            await api.post('/billing/verify', {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            push({ tone: 'success', title: 'Subscription activated', description: `${plan.name} plan is now active.` });
+          } catch (err) {
+            push({ tone: 'error', title: 'Payment verification failed', description: 'Contact support if you were charged.' });
+          }
+        },
+        modal: { ondismiss: () => setBusyPlan('') },
+        theme: { color: '#38BDF8' },
+      });
+      razorpay.open();
+    } catch (err) {
+      push({ tone: 'error', title: 'Could not start checkout', description: err?.response?.data?.error || err.message });
+    } finally {
+      setBusyPlan('');
+    }
+  };
 
   return (
     <>
@@ -40,6 +115,25 @@ export default function PricingPage() {
       </PageHero>
 
       <section className="marketing-section py-14 sm:py-20">
+        <div className="mb-8 flex justify-center">
+          <div className="inline-flex rounded-full border border-line bg-surface p-1" role="tablist" aria-label="Billing cycle">
+            {['monthly', 'yearly'].map((cycle) => (
+              <button
+                key={cycle}
+                type="button"
+                role="tab"
+                aria-selected={billingCycle === cycle}
+                onClick={() => setBillingCycle(cycle)}
+                className={cn(
+                  'rounded-full px-5 py-2 text-label font-medium transition-colors',
+                  billingCycle === cycle ? 'bg-primary-solid text-on-primary' : 'text-fg-muted hover:text-primary'
+                )}
+              >
+                {cycle === 'monthly' ? 'Monthly' : 'Yearly (save 17%)'}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="grid gap-5 lg:grid-cols-3">
           {PLANS.map((plan, index) => (
             <ScrollReveal
@@ -74,14 +168,15 @@ export default function PricingPage() {
                 ))}
               </ul>
               <Button
-                as={Link}
-                to={plan.cta.to}
+                type="button"
+                onClick={() => subscribe(plan)}
                 variant={plan.highlight ? 'primary' : 'secondary'}
                 className="btn-pill mt-8"
                 fullWidth
-                iconRight={ArrowRight}
+                loading={busyPlan === plan.key}
+                disabled={busyPlan !== '' && busyPlan !== plan.key}
               >
-                {plan.cta.label}
+                {configured === false ? 'Payments not configured' : (authenticated ? `Subscribe ${billingCycle}` : 'Create account to subscribe')}
               </Button>
             </ScrollReveal>
           ))}
