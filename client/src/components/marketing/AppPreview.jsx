@@ -11,7 +11,7 @@ const NAV_ITEMS = ['Overview', 'Tenders', 'Documents', 'AI Chat', 'Compliance', 
 function Chrome({ children, title = 'BidQuiver Workspace', activeNav = 'Tenders' }) {
   return (
     <div className="relative overflow-hidden rounded-xl border border-line-strong bg-surface shadow-lg">
-      <div className="flex h-10 items-center gap-2 border-b border-line bg-[#FAFBF8] px-4 dark:bg-bg-subtle">
+      <div className="flex h-10 items-center gap-2 border-b border-line bg-[#F8FAFC] px-4 dark:bg-bg-subtle">
         <span className="flex gap-1.5" aria-hidden="true">
           <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
           <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
@@ -20,15 +20,15 @@ function Chrome({ children, title = 'BidQuiver Workspace', activeNav = 'Tenders'
         <span className="mx-auto truncate rounded border border-line bg-surface px-3 py-0.5 font-mono text-[10px] text-fg-subtle">
           {title}
         </span>
-        <span className="hidden rounded border border-[#B49A65]/40 bg-[#B49A65]/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-accent sm:inline">
+        <span className="hidden rounded border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-accent sm:inline">
           Example
         </span>
       </div>
       <div className="flex min-h-[300px]">
-        <div className="hidden w-40 shrink-0 bg-[#174C3C] p-3 text-[#F6F7F2] dark:bg-[#0D241D] sm:block">
+        <div className="hidden w-40 shrink-0 bg-[#0F172A] p-3 text-[#F8FAFC] dark:bg-[#0B1220] sm:block">
           <div className="mb-4 flex items-center gap-2 px-1.5">
             <BrandMark variant="mark" tone="dark" size={18} />
-            <span className="font-heading text-[12px] font-bold tracking-[-0.01em] text-[#F6F7F2]">BidQuiver</span>
+            <span className="font-heading text-[12px] font-bold tracking-[-0.01em] text-[#F8FAFC]">BidQuiver</span>
           </div>
           <div className="space-y-0.5">
             {NAV_ITEMS.map((label) => {
@@ -38,14 +38,14 @@ function Chrome({ children, title = 'BidQuiver Workspace', activeNav = 'Tenders'
                   key={label}
                   className={cn(
                     'relative flex items-center gap-2 rounded px-2 py-1.5 text-[11px]',
-                    active ? 'bg-white/[0.14] font-semibold text-white' : 'text-[#BFD3C8]'
+                    active ? 'bg-white/[0.14] font-semibold text-white' : 'text-[#94A3B8]'
                   )}
                 >
                   {active && (
-                    <span className="absolute inset-y-1 left-0 w-[2px] rounded-full bg-[#D6C49E]" aria-hidden="true" />
+                    <span className="absolute inset-y-1 left-0 w-[2px] rounded-full bg-[#7DD3FC]" aria-hidden="true" />
                   )}
                   <span
-                    className={cn('h-1.5 w-1.5 rounded-full', active ? 'bg-[#D6C49E]' : 'bg-white/30')}
+                    className={cn('h-1.5 w-1.5 rounded-full', active ? 'bg-[#7DD3FC]' : 'bg-white/30')}
                     aria-hidden="true"
                   />
                   <span>{label}</span>
@@ -96,12 +96,12 @@ function DashboardPreview() {
           </div>
           <div className="flex h-20 items-end gap-2">
             {[
-              { m: 'Jul', h: 38, tone: 'bg-primary/25' },
-              { m: 'Aug', h: 62, tone: 'bg-primary/40' },
-              { m: 'Sep', h: 48, tone: 'bg-primary/30' },
-              { m: 'Oct', h: 76, tone: 'bg-primary/50' },
-              { m: 'Nov', h: 56, tone: 'bg-primary/40' },
-              { m: 'Dec', h: 88, tone: 'bg-[#B49A65]' },
+              { m: 'Jul', h: 38, tone: 'bg-[#94A3B8]' },
+              { m: 'Aug', h: 62, tone: 'bg-[#38BDF8]' },
+              { m: 'Sep', h: 48, tone: 'bg-[#0284C7]' },
+              { m: 'Oct', h: 76, tone: 'bg-[#8B5CF6]' },
+              { m: 'Nov', h: 56, tone: 'bg-[#14B8A6]' },
+              { m: 'Dec', h: 88, tone: 'bg-[#F59E0B]' },
             ].map((bar) => (
               <div key={bar.m} className="flex flex-1 flex-col items-center gap-1">
                 <span
@@ -121,9 +121,9 @@ function DashboardPreview() {
           </div>
           <div className="space-y-2.5">
             {[
-              ['Compliant', 'bg-primary', 'w-[68%]', '17'],
-              ['Partial', 'bg-[#B49A65]', 'w-[40%]', '6'],
-              ['Non-compliant', 'bg-danger', 'w-[16%]', '3'],
+              ['Compliant', 'bg-[#10B981]', 'w-[68%]', '17'],
+              ['Partial', 'bg-[#F59E0B]', 'w-[40%]', '6'],
+              ['Non-compliant', 'bg-[#EF4444]', 'w-[16%]', '3'],
             ].map(([label, color, width, count]) => (
               <div key={label} className="space-y-1">
                 <div className="flex items-center justify-between text-[11px]">
@@ -195,7 +195,7 @@ function AnalysisPreview() {
                 key={index}
                 className={cn(
                   'rounded px-2 py-1 text-[11px] leading-snug',
-                  index === 1 ? 'border-l-2 border-[#B49A65] bg-primary-soft text-fg' : 'text-fg-muted'
+                  index === 1 ? 'border-l-2 border-[#38BDF8] bg-primary-soft text-fg' : 'text-fg-muted'
                 )}
               >
                 {line}
@@ -215,7 +215,7 @@ function AnalysisPreview() {
             {[
               ['ISO 27001 certificate', 'bg-primary', 'p.14'],
               ['5 years sector experience', 'bg-primary', 'p.18'],
-              ['Performance bond 10%', 'bg-[#B49A65]', 'p.27'],
+              ['Performance bond 10%', 'bg-[#38BDF8]', 'p.27'],
               ['Regional support desk', 'bg-line-strong', 'p.31'],
             ].map(([label, tone, page]) => (
               <li key={label} className="flex items-center gap-2 py-2 text-[11px]">
@@ -294,7 +294,7 @@ function CompliancePreview() {
   const rows = [
     ['Financial capacity', '92%', 'w-[92%]', 'bg-primary', 'text-fg'],
     ['Technical capability', '86%', 'w-[86%]', 'bg-primary', 'text-fg'],
-    ['Certifications', '64%', 'w-[64%]', 'bg-[#B49A65]', 'text-accent'],
+    ['Certifications', '64%', 'w-[64%]', 'bg-[#38BDF8]', 'text-accent'],
     ['Local presence', '28%', 'w-[28%]', 'bg-danger', 'text-danger'],
   ];
   return (
@@ -486,7 +486,7 @@ function FinancePreview() {
           <span>Tax (10%)</span>
           <span className="font-mono tabular text-fg">6,109.00</span>
         </div>
-        <div className="flex justify-between border-t-2 border-[#B49A65] pt-2 font-heading font-semibold text-fg">
+        <div className="flex justify-between border-t-2 border-[#38BDF8] pt-2 font-heading font-semibold text-fg">
           <span>Grand total</span>
           <span className="font-mono tabular">67,199.00</span>
         </div>
@@ -524,7 +524,7 @@ function AnalyticsPreview() {
             ].map(([month, height, active]) => (
               <div key={month} className="flex flex-1 flex-col items-center gap-1">
                 <span
-                  className={cn('w-full rounded-t', active ? 'bg-[#B49A65]' : 'bg-primary/35')}
+                  className={cn('w-full rounded-t', active ? 'bg-[#38BDF8]' : 'bg-primary/35')}
                   style={{ height: `${height}%` }}
                   aria-hidden="true"
                 />
@@ -538,7 +538,7 @@ function AnalyticsPreview() {
           <div className="mt-3 space-y-2.5">
             {[
               ['Approved', 'bg-primary', 'w-2/3', '11'],
-              ['Review', 'bg-[#B49A65]', 'w-1/2', '7'],
+              ['Review', 'bg-[#38BDF8]', 'w-1/2', '7'],
               ['Draft', 'bg-line-strong', 'w-1/3', '6'],
             ].map(([label, color, width, count]) => (
               <div key={label} className="space-y-1">

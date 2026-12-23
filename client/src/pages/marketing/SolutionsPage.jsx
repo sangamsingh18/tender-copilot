@@ -70,7 +70,7 @@ export default function SolutionsPage() {
                 <div className="relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-8">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#B49A65]/70 via-[#D6C49E]/60 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#38BDF8]/70 via-[#7DD3FC]/60 to-transparent"
                   />
                   <div className="relative flex flex-1 flex-col">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">

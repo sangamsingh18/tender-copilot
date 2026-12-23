@@ -5,6 +5,8 @@ import { httpError } from '../utils/http-error.js';
 
 const KEY_LEN = 64;
 const SESSION_PREFIX = 'v1';
+const MAX_SESSIONS = 10;
+const TOUCH_INTERVAL_MS = 5 * 60 * 1000;
 
 function secret() {
   return env.auth.sessionSecret;
@@ -33,12 +35,14 @@ export function verifyPassword(password, stored) {
   return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
 }
 
-export function createSessionToken(user) {
+export function createSessionToken(user, sid) {
   const issuedAt = Math.floor(Date.now() / 1000);
   const payload = {
     sub: user._id.toString(),
     email: user.email,
     name: user.displayName || '',
+    tv: user.tokenVersion || 0,
+    ...(sid ? { sid } : {}),
     iat: issuedAt,
     exp: issuedAt + env.auth.tokenTtlDays * 24 * 60 * 60,
   };
@@ -81,12 +85,33 @@ function publicSession(user, token) {
   return { token, user: user.toPublicJSON() };
 }
 
+/** Adds a session record and returns its id. Old sessions beyond MAX_SESSIONS are dropped. */
+export function appendSession(user, req) {
+  const sid = crypto.randomUUID();
+  const entry = {
+    sid,
+    ip: String(req?.ip || '').slice(0, 80),
+    userAgent: String(req?.get?.('user-agent') || '').slice(0, 300),
+    createdAt: new Date(),
+    lastSeenAt: new Date(),
+  };
+  const existing = Array.isArray(user.sessions) ? user.sessions : [];
+  user.sessions = [...existing.slice(-(MAX_SESSIONS - 1)), entry];
+  return sid;
+}
+
+/** Creates a fresh token for the supplied user and registers its session record. */
+export function issueSession(user, req) {
+  const sid = appendSession(user, req);
+  return createSessionToken(user, sid);
+}
+
 /**
  * Creates a local account. If an account with this email exists without a
  * password (for example one created by an earlier token-based build), the first
  * password set claims that account instead of failing.
  */
-export async function registerLocalUser({ name, email, password }) {
+export async function registerLocalUser({ name, email, password }, req) {
   const normalized = normalizeEmail(email);
   assertCredentials(normalized, password);
   if (!String(name || '').trim()) throw httpError(400, 'Enter your full name');
@@ -111,12 +136,13 @@ export async function registerLocalUser({ name, email, password }) {
   }
   if (env.adminEmails.includes(normalized)) user.role = 'admin';
   user.lastLoginAt = new Date();
+  const token = issueSession(user, req);
   await user.save();
 
-  return publicSession(user, createSessionToken(user));
+  return publicSession(user, token);
 }
 
-export async function loginLocalUser({ email, password }) {
+export async function loginLocalUser({ email, password }, req) {
   const normalized = normalizeEmail(email);
   if (!normalized || !password) throw httpError(400, 'Enter your email and password');
 
@@ -130,15 +156,30 @@ export async function loginLocalUser({ email, password }) {
 
   if (env.adminEmails.includes(normalized) && user.role !== 'admin') user.role = 'admin';
   user.lastLoginAt = new Date();
+  const token = issueSession(user, req);
   await user.save();
 
-  return publicSession(user, createSessionToken(user));
+  return publicSession(user, token);
 }
 
 /** Resolves the account for a verified session token, rejecting stale sessions. */
 export async function resolveSessionUser(payload) {
   const user = await User.findById(payload.sub);
   if (!user) throw httpError(401, 'Invalid or expired session');
+  if ((payload.tv ?? 0) !== (user.tokenVersion ?? 0)) {
+    throw httpError(401, 'Session expired. Sign in again.');
+  }
+  if (payload.sid) {
+    const session = (user.sessions || []).find((entry) => entry.sid === payload.sid);
+    if (!session) throw httpError(401, 'Session expired. Sign in again.');
+    const last = new Date(session.lastSeenAt || session.createdAt || 0).getTime();
+    if (Date.now() - last > TOUCH_INTERVAL_MS) {
+      await User.updateOne(
+        { _id: user._id, 'sessions.sid': payload.sid },
+        { $set: { 'sessions.$.lastSeenAt': new Date() } }
+      ).catch(() => undefined);
+    }
+  }
   if (env.adminEmails.includes(user.email) && user.role !== 'admin') {
     user.role = 'admin';
     await user.save();

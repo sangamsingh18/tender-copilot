@@ -4,19 +4,10 @@
 
 /* ---------------------------------------------------------------------------
    Self-hosted fonts (latin subset, WOFF2, font-display: swap)
-   Playfair Display — editorial hero and marketing headlines
-   Manrope — section and dashboard headings, prominent labels
-   Inter — body, navigation, forms, tables and application UI
+   Manrope — headings, hero sections and major titles
+   Inter — body, navigation, forms, buttons, tables and dashboard components
    IBM Plex Mono — identifiers, references and technical values
    --------------------------------------------------------------------------- */
-@font-face {
-  font-family: 'Playfair Display';
-  src: url('/fonts/playfair-display-latin-var.woff2') format('woff2');
-  font-weight: 400 900;
-  font-style: normal;
-  font-display: swap;
-}
-
 @font-face {
   font-family: 'Manrope';
   src: url('/fonts/manrope-latin-var.woff2') format('woff2');
@@ -58,110 +49,121 @@
 }
 
 /* ---------------------------------------------------------------------------
-   BidQuiver design tokens — Classic Forest Green & Ivory.
-   Ivory surfaces dominate. Forest green carries primary actions, active
-   navigation and branding. Champagne gold is used sparingly for highlights,
-   selected chart series and premium details.
+   BidQuiver design tokens — Titanium & Ice Blue.
+   Titanium surfaces dominate. Ice blue carries primary actions, active
+   navigation, data emphasis and branding. Data colours support analytics
+   without overpowering the primary identity.
    Values are RGB channels so Tailwind can apply opacity modifiers.
    --------------------------------------------------------------------------- */
 @layer base {
   :root {
     color-scheme: light;
 
-    --bg: 246 247 242; /* #F6F7F2 main background */
-    --bg-subtle: 237 240 233; /* #EDF0E9 secondary surface */
-    --surface: 255 255 255; /* #FFFFFF card surface */
-    --surface-muted: 243 245 240;
+    --bg: 244 246 248; /* #F4F6F8 main background */
+    --bg-subtle: 241 245 249; /* #F1F5F9 secondary surface */
+    --surface: 255 255 255; /* #FFFFFF primary surface */
+    --surface-muted: 241 245 249; /* #F1F5F9 */
     --surface-elevated: 255 255 255;
-    --line: 221 227 218; /* #DDE3DA subtle border */
-    --line-strong: 195 205 194;
-    --fg: 32 56 45; /* #20382D primary text */
-    --fg-muted: 82 102 92; /* #52665C secondary text */
-    --fg-subtle: 116 128 120; /* #748078 muted text */
+    --line: 203 213 225; /* #CBD5E1 border */
+    --line-strong: 148 163 184; /* #94A3B8 */
+    --fg: 15 23 42; /* #0F172A primary text */
+    --fg-muted: 100 116 139; /* #64748B secondary text */
+    --fg-subtle: 148 163 184; /* #94A3B8 muted text */
 
-    --primary: 23 76 60; /* #174C3C forest green */
-    --primary-hover: 16 59 46; /* #103B2E */
-    --primary-solid: 23 76 60;
-    --primary-soft: 227 236 229; /* #E3ECE5 active navigation */
-    --on-primary: 246 247 242;
-    --highlight: 125 100 50;
+    --primary: 2 132 199; /* #0284C7 primary ice blue */
+    --primary-hover: 3 105 161; /* #0369A1 deep blue */
+    --primary-solid: 2 132 199;
+    --primary-soft: 224 242 254; /* #E0F2FE soft blue */
+    --on-primary: 255 255 255;
+    --highlight: 3 105 161;
 
-    --gold: 180 154 101; /* #B49A65 champagne gold */
-    --gold-soft: 243 238 226;
-    --accent: 125 100 50; /* accessible gold for text on light surfaces */
-    --accent-soft: 243 238 226;
+    /* Legacy token names kept so existing call sites resolve to ice blue. */
+    --gold: 56 189 248; /* #38BDF8 secondary ice blue */
+    --gold-soft: 224 242 254;
+    --accent: 3 105 161; /* accessible deep blue on light surfaces */
+    --accent-soft: 224 242 254;
 
-    --success: 47 125 87;
-    --success-soft: 228 241 234;
-    --warning: 156 98 25;
-    --warning-soft: 248 239 224;
-    --danger: 178 58 58;
-    --danger-soft: 250 234 234;
-    --info: 46 99 132;
-    --info-soft: 230 240 245;
-    --disabled: 116 128 120;
-    --disabled-soft: 237 240 233;
+    --success: 5 150 105; /* #059669 */
+    --success-soft: 209 250 229;
+    --warning: 217 119 6; /* #D97706 */
+    --warning-soft: 254 243 199;
+    --danger: 220 38 38; /* #DC2626 */
+    --danger-soft: 254 226 226;
+    --info: 37 99 235; /* #2563EB */
+    --info-soft: 219 234 254;
+    --disabled: 148 163 184;
+    --disabled-soft: 241 245 249;
 
-    --chart-1: 23 76 60;
-    --chart-2: 180 154 101;
-    --chart-3: 94 156 132;
-    --chart-4: 178 58 58;
-    --chart-5: 82 102 92;
-    --chart-6: 214 196 158;
+    /* Data visualisation palette */
+    --chart-1: 2 132 199; /* primary data */
+    --chart-2: 56 189 248; /* secondary data */
+    --chart-3: 16 185 129; /* positive */
+    --chart-4: 245 158 11; /* warning / pending */
+    --chart-5: 239 68 68; /* negative */
+    --chart-6: 139 92 246; /* AI insights */
+    --chart-7: 249 115 22; /* deadlines */
+    --chart-8: 20 184 166; /* alternative */
+    --chart-9: 148 163 184; /* neutral */
+    --chart-10: 99 102 241; /* comparison */
 
-    --sidebar-bg: 23 76 60;
-    --sidebar-fg: 246 247 242;
-    --sidebar-muted: 190 211 201;
+    /* Deep navy workspace sidebar */
+    --sidebar-bg: 15 23 42; /* #0F172A */
+    --sidebar-fg: 248 250 252;
+    --sidebar-muted: 148 163 184;
     --sidebar-active: 255 255 255;
   }
 
   .dark {
     color-scheme: dark;
 
-    --bg: 16 29 24; /* #101D18 */
-    --bg-subtle: 21 39 32; /* #152720 */
-    --surface: 28 48 39; /* #1C3027 */
-    --surface-muted: 24 42 34;
-    --surface-elevated: 33 58 48;
-    --line: 48 71 59; /* #30473B */
-    --line-strong: 66 94 79;
-    --fg: 246 247 242; /* #F6F7F2 */
-    --fg-muted: 181 198 188; /* #B5C6BC */
-    --fg-subtle: 143 166 154;
+    --bg: 11 18 32; /* #0B1220 */
+    --bg-subtle: 22 34 51; /* #162233 */
+    --surface: 17 28 46; /* #111C2E */
+    --surface-muted: 22 34 51; /* #162233 */
+    --surface-elevated: 30 41 59; /* #1E293B */
+    --line: 51 65 85; /* #334155 */
+    --line-strong: 71 85 105;
+    --fg: 248 250 252; /* #F8FAFC */
+    --fg-muted: 148 163 184; /* #94A3B8 */
+    --fg-subtle: 116 134 158;
 
-    --primary: 129 180 154; /* #81B49A */
-    --primary-hover: 156 199 177;
-    --primary-solid: 129 180 154;
-    --primary-soft: 30 56 45;
-    --on-primary: 16 29 24;
-    --highlight: 214 196 158;
+    --primary: 56 189 248; /* #38BDF8 */
+    --primary-hover: 125 211 252; /* #7DD3FC */
+    --primary-solid: 56 189 248;
+    --primary-soft: 18 46 69;
+    --on-primary: 11 18 32;
+    --highlight: 125 211 252;
 
-    --gold: 180 154 101;
-    --gold-soft: 46 41 28;
-    --accent: 214 196 158;
-    --accent-soft: 46 41 28;
+    --gold: 125 211 252; /* #7DD3FC */
+    --gold-soft: 18 46 69;
+    --accent: 125 211 252;
+    --accent-soft: 18 46 69;
 
-    --success: 111 191 150;
-    --success-soft: 20 50 38;
-    --warning: 219 178 108;
-    --warning-soft: 52 42 22;
-    --danger: 236 141 141;
-    --danger-soft: 58 28 28;
-    --info: 139 188 214;
-    --info-soft: 20 44 56;
-    --disabled: 110 130 119;
-    --disabled-soft: 26 44 36;
+    --success: 52 211 153;
+    --success-soft: 12 48 40;
+    --warning: 251 191 36;
+    --warning-soft: 56 42 14;
+    --danger: 248 113 113;
+    --danger-soft: 58 24 28;
+    --info: 96 165 250;
+    --info-soft: 22 42 74;
+    --disabled: 100 116 139;
+    --disabled-soft: 22 34 51;
 
-    --chart-1: 129 180 154;
-    --chart-2: 180 154 101;
-    --chart-3: 94 156 132;
-    --chart-4: 236 141 141;
-    --chart-5: 181 198 188;
-    --chart-6: 214 196 158;
+    --chart-1: 56 189 248;
+    --chart-2: 125 211 252;
+    --chart-3: 52 211 153;
+    --chart-4: 251 191 36;
+    --chart-5: 248 113 113;
+    --chart-6: 167 139 250;
+    --chart-7: 251 146 60;
+    --chart-8: 45 212 191;
+    --chart-9: 148 163 184;
+    --chart-10: 129 140 248;
 
-    --sidebar-bg: 13 36 29;
-    --sidebar-fg: 246 247 242;
-    --sidebar-muted: 165 190 178;
+    --sidebar-bg: 9 15 26;
+    --sidebar-fg: 248 250 252;
+    --sidebar-muted: 148 163 184;
     --sidebar-active: 255 255 255;
   }
 
@@ -322,9 +324,29 @@
     overflow: hidden;
   }
 
-  /* Classic enterprise surfaces ------------------------------------------- */
+  .notes-prose h2 { @apply mt-4 mb-1.5 text-lg font-semibold text-fg; }
+  .notes-prose h3 { @apply mt-3 mb-1 text-base font-semibold text-fg; }
+  .notes-prose p { @apply my-1.5 leading-relaxed; }
+  .notes-prose ul, .notes-prose ol { @apply my-2 pl-5; }
+  .notes-prose ul { list-style: disc; }
+  .notes-prose ol { list-style: decimal; }
+  .notes-prose li { @apply my-0.5; }
+  .notes-prose a { @apply text-primary underline-offset-2 hover:underline; }
+  .notes-prose b, .notes-prose strong { @apply font-semibold; }
+  .notes-prose .notes-editor:empty::before {
+    content: attr(data-placeholder);
+    @apply pointer-events-none text-fg-subtle;
+  }
+
+  /* Premium enterprise surfaces ------------------------------------------- */
   .glass-panel {
-    @apply rounded-xl border border-line bg-surface shadow-xs;
+    @apply rounded-xl border border-line/80 bg-surface/85 shadow-xs backdrop-blur-xl;
+  }
+
+  .glass-header {
+    background-color: rgb(var(--surface) / 0.82);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
   }
 
   .feature-card {
@@ -332,8 +354,8 @@
   }
 
   .feature-card:hover {
-    border-color: rgb(var(--primary) / 0.32);
-    box-shadow: 0 16px 36px -26px rgb(16 29 24 / 0.32);
+    border-color: rgb(var(--primary) / 0.35);
+    box-shadow: 0 18px 40px -28px rgb(11 18 32 / 0.35);
     transform: translateY(-2px);
   }
 
@@ -342,25 +364,30 @@
   }
 
   .btn-pill {
-    border-radius: 8px;
+    border-radius: 10px;
   }
 
   .cta-primary {
     background-color: rgb(var(--primary-solid));
     color: rgb(var(--on-primary));
-    box-shadow: 0 1px 2px rgb(16 29 24 / 0.12);
+    box-shadow:
+      0 1px 2px rgb(11 18 32 / 0.14),
+      inset 0 1px 0 rgb(255 255 255 / 0.16);
   }
 
   .cta-primary:hover {
-    background-color: rgb(var(--primary-solid) / 0.92);
+    background-color: rgb(var(--primary-hover));
   }
 
   .cta-primary:active {
     background-color: rgb(var(--primary-hover));
-    color: rgb(246 247 242);
   }
 
-  /* Legacy alias kept for any older markup. */
+  .dark .cta-primary:hover {
+    background-color: rgb(125 211 252);
+  }
+
+  /* Legacy aliases kept for older markup. */
   .cta-lime {
     background-color: rgb(var(--primary-solid));
     color: rgb(var(--on-primary));
@@ -382,26 +409,70 @@
     @apply rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-fg-subtle;
   }
 
-  /* Deep forest-green workspace sidebar ----------------------------------- */
+  /* Deep navy workspace sidebar ------------------------------------------- */
   .sidebar-surface {
     background-color: rgb(var(--sidebar-bg));
     color: rgb(var(--sidebar-fg));
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.04) 0%, transparent 22%);
   }
 
   .sidebar-item {
-    @apply flex h-9 items-center gap-2.5 rounded-md text-label transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B49A65];
+    @apply flex h-9 items-center gap-2.5 rounded-md text-label transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC];
     color: rgb(var(--sidebar-muted));
   }
 
   .sidebar-item:hover {
-    background-color: rgb(var(--sidebar-active) / 0.09);
+    background-color: rgb(var(--sidebar-active) / 0.07);
     color: rgb(var(--sidebar-fg));
   }
 
   .sidebar-item-active {
-    background-color: rgb(var(--sidebar-active) / 0.14);
+    background-color: rgb(var(--sidebar-active) / 0.11);
     color: rgb(var(--sidebar-fg));
     font-weight: 600;
+  }
+
+  /* Rich-text notes editor ------------------------------------------------- */
+  .notes-prose {
+    @apply text-sm leading-relaxed text-fg;
+  }
+
+  .notes-prose h2 {
+    @apply mt-4 text-lg font-semibold text-fg;
+  }
+
+  .notes-prose h3 {
+    @apply mt-3 text-base font-semibold text-fg;
+  }
+
+  .notes-prose p {
+    @apply my-2;
+  }
+
+  .notes-prose ul {
+    @apply my-2 list-disc pl-5;
+  }
+
+  .notes-prose ol {
+    @apply my-2 list-decimal pl-5;
+  }
+
+  .notes-prose a {
+    @apply font-medium text-primary underline underline-offset-2;
+  }
+
+  .notes-prose blockquote {
+    @apply my-2 border-l-2 border-primary/50 pl-3 text-fg-muted;
+  }
+
+  .notes-prose code {
+    @apply rounded bg-surface-muted px-1 py-0.5 font-mono text-[0.85em];
+  }
+
+  .notes-editor:empty::before {
+    content: attr(data-placeholder);
+    color: rgb(var(--fg-subtle));
+    pointer-events: none;
   }
 }
 
@@ -410,10 +481,7 @@
     text-wrap: balance;
   }
 
-  .font-display {
-    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  }
-
+  .font-display,
   .font-heading {
     font-family: 'Manrope', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
@@ -423,11 +491,14 @@
   }
 
   .text-gradient-hero {
-    color: rgb(var(--primary));
+    background-image: linear-gradient(100deg, rgb(var(--fg)) 0%, rgb(var(--fg)) 42%, rgb(var(--primary)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   .dark .text-gradient-hero {
-    color: rgb(var(--fg));
+    background-image: linear-gradient(100deg, rgb(var(--fg)) 0%, rgb(var(--fg)) 38%, rgb(var(--primary)) 100%);
   }
 
   .text-gradient-lime {
@@ -443,8 +514,8 @@
 
   .cinematic-grid {
     background-image:
-      linear-gradient(to right, rgb(var(--primary) / 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--primary) / 0.055) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--primary) / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--primary) / 0.06) 1px, transparent 1px);
     background-size: 72px 72px;
     mask-image: radial-gradient(70% 64% at 50% 20%, black, transparent 80%);
     -webkit-mask-image: radial-gradient(70% 64% at 50% 20%, black, transparent 80%);
@@ -452,13 +523,27 @@
 
   .hero-wash {
     background:
-      radial-gradient(90% 70% at 78% 0%, rgb(var(--primary) / 0.07) 0%, transparent 60%),
+      radial-gradient(80% 62% at 82% -8%, rgb(56 189 248 / 0.14) 0%, transparent 62%),
+      radial-gradient(52% 52% at 8% 8%, rgb(224 242 254 / 0.8) 0%, transparent 70%),
+      linear-gradient(180deg, rgb(var(--bg)) 0%, rgb(var(--bg)) 100%);
+  }
+
+  .dark .hero-wash {
+    background:
+      radial-gradient(80% 62% at 82% -8%, rgb(56 189 248 / 0.16) 0%, transparent 62%),
+      radial-gradient(52% 52% at 8% 8%, rgb(2 132 199 / 0.12) 0%, transparent 70%),
       linear-gradient(180deg, rgb(var(--bg)) 0%, rgb(var(--bg)) 100%);
   }
 
   .page-hero-wash {
     background:
-      radial-gradient(75% 110% at 85% -20%, rgb(var(--primary) / 0.08) 0%, transparent 62%),
+      radial-gradient(75% 110% at 88% -20%, rgb(56 189 248 / 0.16) 0%, transparent 62%),
+      linear-gradient(180deg, rgb(var(--surface)) 0%, rgb(var(--bg)) 100%);
+  }
+
+  .dark .page-hero-wash {
+    background:
+      radial-gradient(75% 110% at 88% -20%, rgb(56 189 248 / 0.14) 0%, transparent 62%),
       linear-gradient(180deg, rgb(var(--surface)) 0%, rgb(var(--bg)) 100%);
   }
 
@@ -507,7 +592,7 @@
     position: absolute;
     inset: -4px;
     border-radius: inherit;
-    border: 1px solid rgb(var(--gold) / 0.5);
+    border: 1px solid rgb(var(--primary) / 0.5);
     animation: pulse-ring 2.4s ease-out infinite;
   }
 }

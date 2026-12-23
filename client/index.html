@@ -10,8 +10,8 @@
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://tender-copilot-woad.vercel.app/" />
-    <meta name="theme-color" content="#F6F7F2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101D18" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -20,7 +20,6 @@
     <link rel="manifest" href="/site.webmanifest" />
 
     <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/playfair-display-latin-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/manrope-latin-var.woff2" as="font" type="font/woff2" crossorigin />
 
     <meta property="og:site_name" content="BidQuiver" />
@@ -45,11 +44,11 @@
 
     <script>
       // Resolve the theme before first paint to avoid a flash of the wrong surface.
-      // Forest Green & Ivory (light) is the default experience; an explicit stored choice wins.
+      // Titanium & Ice Blue (light) is the default experience; an explicit stored choice wins.
       (function () {
         try {
           var stored = localStorage.getItem('tc.theme');
-          var mode = stored === 'dark' ? 'dark' : 'light';
+          var mode = stored === 'dark' ? 'dark' : stored === 'system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : 'light';
           var root = document.documentElement;
           if (mode === 'dark') root.classList.add('dark');
           root.style.colorScheme = mode;

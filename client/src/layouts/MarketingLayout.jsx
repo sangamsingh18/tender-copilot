@@ -5,6 +5,7 @@ import BrandMark from '../components/BrandMark.jsx';
 import Button from '../components/ui/Button.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useTheme } from '../theme/ThemeProvider.jsx';
+import { persistThemePreference } from '../utils/preferences.js';
 import { cn } from '../utils/cn.js';
 
 const NAV = [
@@ -133,7 +134,11 @@ function MarketingNav() {
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
           <button
             type="button"
-            onClick={toggleTheme}
+            onClick={() => {
+              const next = resolved === 'dark' ? 'light' : 'dark';
+              toggleTheme();
+              persistThemePreference(next);
+            }}
             aria-label={resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             className="rounded-md p-2 text-fg-muted transition-colors hover:bg-bg-subtle hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
@@ -218,30 +223,30 @@ function MarketingNav() {
 
 function MarketingFooter() {
   return (
-    <footer className="relative overflow-hidden bg-[#123D30] text-[#F6F7F2]">
-      <div className="h-[3px] w-full bg-gradient-to-r from-[#B49A65] via-[#D6C49E] to-[#B49A65]" aria-hidden="true" />
+    <footer className="relative overflow-hidden bg-[#0B1220] text-[#F8FAFC]">
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#38BDF8] via-[#7DD3FC] to-[#38BDF8]" aria-hidden="true" />
       <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.45fr_repeat(4,1fr)]">
           <div className="max-w-sm">
             <Link
               to="/"
-              className="inline-flex items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B49A65]"
+              className="inline-flex items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
               aria-label="BidQuiver home"
             >
               <BrandMark variant="wordmark" tone="dark" height={26} />
             </Link>
-            <p className="mt-4 text-caption leading-relaxed text-[#BFD3C8]">
+            <p className="mt-4 text-caption leading-relaxed text-[#94A3B8]">
               Intelligence for every bid. Evidence-grounded tender analysis, compliance checks,
               risk assessment and approval-controlled bid generation for formal RFPs.
             </p>
-            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] text-[#DCE7E0]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D6C49E]" aria-hidden="true" />
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] text-[#CBD5E1]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#7DD3FC]" aria-hidden="true" />
               Human approval at every gate
             </p>
           </div>
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.title}>
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D6C49E]">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7DD3FC]">
                 {column.title}
               </h2>
               <ul className="mt-4 space-y-2.5">
@@ -249,7 +254,7 @@ function MarketingFooter() {
                   <li key={link.to}>
                     <Link
                       to={link.to}
-                      className="rounded text-caption text-[#BFD3C8] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B49A65]"
+                      className="rounded text-caption text-[#94A3B8] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                     >
                       {link.label}
                     </Link>
@@ -260,7 +265,7 @@ function MarketingFooter() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-6 text-caption text-[#9FB9AC]">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-6 text-caption text-[#94A3B8]">
           <p>© {new Date().getFullYear()} BidQuiver. All rights reserved.</p>
           <p>AI-powered tender intelligence and bid management platform</p>
         </div>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, FileStack, FolderOpen, Search } from 'lucide-react';
+import { ArrowRight, FileStack, FolderOpen, Search, StickyNote } from 'lucide-react';
 import { ADMIN_NAV, WORKSPACE_NAV } from '../../config/nav.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import api from '../../services/api.js';
@@ -15,7 +15,7 @@ export default function CommandPalette({ open, onClose }) {
   const { isAdmin } = useAuth();
   const inputRef = useRef(null);
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState({ tenders: [], documents: [] });
+  const [results, setResults] = useState({ tenders: [], documents: [], notes: [] });
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(0);
 
@@ -56,6 +56,14 @@ export default function CommandPalette({ open, onClose }) {
         icon: FolderOpen,
         to: `/documents/${document.id}`,
       })),
+      ...results.notes.map((note) => ({
+        kind: 'note',
+        key: `note-${note.id}`,
+        label: note.title || 'Untitled note',
+        hint: note.tags?.length ? note.tags.join(', ') : 'Personal note',
+        icon: StickyNote,
+        to: `/notes?note=${note.id}`,
+      })),
     ],
     [filteredDestinations, results]
   );
@@ -63,7 +71,7 @@ export default function CommandPalette({ open, onClose }) {
   useEffect(() => {
     if (!open) return;
     setQuery('');
-    setResults({ tenders: [], documents: [] });
+    setResults({ tenders: [], documents: [], notes: [] });
     setActive(0);
     const timer = window.setTimeout(() => inputRef.current?.focus(), 30);
     return () => window.clearTimeout(timer);
@@ -73,7 +81,7 @@ export default function CommandPalette({ open, onClose }) {
     if (!open) return undefined;
     const term = query.trim();
     if (term.length < 2) {
-      setResults({ tenders: [], documents: [] });
+      setResults({ tenders: [], documents: [], notes: [] });
       setLoading(false);
       return undefined;
     }
@@ -81,17 +89,19 @@ export default function CommandPalette({ open, onClose }) {
     setLoading(true);
     const timer = window.setTimeout(async () => {
       try {
-        const [tenderResponse, documentResponse] = await Promise.all([
+                  const [tenderResponse, documentResponse, noteResponse] = await Promise.all([
           api.get('/tenders', { params: { search: term, limit: 4 } }),
           api.get('/documents', { params: { search: term, limit: 4 } }),
+          api.get('/notes', { params: { search: term, limit: 4 } }),
         ]);
         if (cancelled) return;
         setResults({
           tenders: tenderResponse.data?.items || [],
           documents: documentResponse.data?.items || [],
+          notes: noteResponse.data?.items || [],
         });
       } catch {
-        if (!cancelled) setResults({ tenders: [], documents: [] });
+        if (!cancelled) setResults({ tenders: [], documents: [], notes: [] });
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -142,7 +152,7 @@ export default function CommandPalette({ open, onClose }) {
         type="button"
         aria-label="Close search"
         tabIndex={-1}
-        className="absolute inset-0 animate-fade-in bg-[#0B1713]/55"
+        className="absolute inset-0 animate-fade-in bg-[#0B1220]/55"
         onClick={onClose}
       />
       <div
@@ -158,7 +168,7 @@ export default function CommandPalette({ open, onClose }) {
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search tenders, documents or pages…"
+            placeholder="Search tenders, documents, notes or pages…"
             aria-label="Search query"
             className="h-12 w-full bg-transparent text-sm text-fg placeholder:text-fg-subtle focus:outline-none"
           />
@@ -211,8 +221,8 @@ export default function CommandPalette({ open, onClose }) {
               {query.trim().length >= 2
                 ? loading
                   ? 'Searching…'
-                  : 'No tenders or documents match that search.'
-                : 'Type at least two characters to search tenders and documents.'}
+                  : 'No tenders, documents or notes match that search.'
+                : 'Type at least two characters to search tenders, documents and notes.'}
             </p>
           )}
         </div>

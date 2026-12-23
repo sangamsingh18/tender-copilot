@@ -27,6 +27,7 @@ const DocumentDetailsPage = lazy(() => import('./pages/DocumentDetailsPage.jsx')
 const DocumentsLibraryPage = lazy(() => import('./pages/DocumentsLibraryPage.jsx'));
 const MyBidsPage = lazy(() => import('./pages/MyBidsPage.jsx'));
 const MyTendersPage = lazy(() => import('./pages/MyTendersPage.jsx'));
+const NotesPage = lazy(() => import('./pages/NotesPage.jsx'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx'));
 const TenderDetailsPage = lazy(() => import('./pages/TenderDetailsPage.jsx'));
@@ -66,6 +67,7 @@ export default function App() {
               <Route path="/tenders/new" element={<UploadTenderPage />} />
               <Route path="/bids" element={<MyBidsPage />} />
               <Route path="/documents" element={<DocumentsLibraryPage />} />
+              <Route path="/notes" element={<NotesPage />} />
               <Route path="/analytics" element={<AnalyticsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/tenders/:id" element={<TenderDetailsPage />} />
