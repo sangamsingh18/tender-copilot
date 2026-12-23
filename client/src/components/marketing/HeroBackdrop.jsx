@@ -42,7 +42,7 @@ export default function HeroBackdrop() {
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
 
       {/* Fine vertical rules */}
-      <div className="absolute inset-y-0 left-1/2 hidden w-full max-w-7xl -translate-x-1/2 lg:block">
+      <div className="absolute inset-y-0 left-1/2 hidden w-full marketing-width -translate-x-1/2 lg:block">
         <span className="absolute inset-y-0 left-0 w-px bg-line/60" />
         <span className="absolute inset-y-0 right-0 w-px bg-line/60" />
       </div>

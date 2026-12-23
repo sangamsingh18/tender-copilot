@@ -223,7 +223,7 @@ function HeroSection({ primaryHref, authenticated }) {
     <section className="hero-wash relative overflow-hidden">
       <HeroBackdrop />
 
-      <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:pb-16 lg:pt-14">
+      <div className="relative mx-auto marketing-width px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:pb-16 lg:pt-14">
         <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.16fr] lg:gap-12">
           <div className="min-w-0">
             <p
