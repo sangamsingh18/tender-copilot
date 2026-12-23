@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AtSign,
   BadgeCheck,
   Briefcase,
   Building2,
@@ -230,7 +229,8 @@ export default function ProfilePage() {
 
   const update = (event) => {
     const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    const next = name === 'username' ? value.trim().replace(/^@/, '').toLowerCase() : value;
+    setForm((current) => ({ ...current, [name]: next }));
     setFieldErrors((current) => ({ ...current, [name]: undefined }));
   };
 
@@ -239,7 +239,7 @@ export default function ProfilePage() {
     if (form.displayName.trim().length < 2) errors.displayName = 'Enter at least 2 characters.';
     const username = form.username.trim().toLowerCase();
     if (username && !/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) {
-      errors.username = 'Use 3–30 lowercase letters, numbers, dots, dashes or underscores.';
+      errors.username = 'Use 3–30 characters. Start with a letter or number and use only a–z, 0–9, dots, dashes or underscores.';
     }
     if (form.phone && form.phone.trim().length > 30) errors.phone = 'Phone number is too long.';
     if (form.bio.length > 1000) errors.bio = 'Biography must be 1000 characters or fewer.';
@@ -268,7 +268,12 @@ export default function ProfilePage() {
       setForm(formFromProfile(data.user));
       push({ tone: 'success', title: 'Profile saved', description: 'Your changes are stored on your account.' });
     } catch (err) {
-      setFormError(apiErrorMessage(err, 'Could not save your profile.'));
+      const message = apiErrorMessage(err, 'Could not save your profile.');
+      if (err.response?.status === 409 && /username/i.test(message)) {
+        setFieldErrors({ username: message });
+      } else {
+        setFormError(message);
+      }
     } finally {
       setSaving(false);
     }
@@ -384,8 +389,8 @@ export default function ProfilePage() {
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7DD3FC] to-transparent" />
           </div>
         </div>
-        <CardBody className="-mt-12 flex flex-col gap-5 pb-6 sm:-mt-14 sm:flex-row sm:items-end">
-          <div className="relative shrink-0">
+        <CardBody className="flex flex-col gap-4 pb-6 sm:flex-row sm:flex-wrap sm:gap-5">
+          <div className="relative -mt-16 shrink-0 self-start sm:-mt-[4.5rem]">
             <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-primary-solid text-2xl font-semibold text-on-primary shadow-lg sm:h-28 sm:w-28">
               {photoURL && !photoLoadFailed ? (
                 <img
@@ -410,25 +415,22 @@ export default function ProfilePage() {
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onPickPhoto} />
           </div>
 
-          <div className="min-w-0 flex-1 pt-2 sm:pt-0">
+          <div className="min-w-0 flex-1 [overflow-wrap:anywhere] sm:basis-64">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-heading text-xl font-bold tracking-[-0.02em] text-fg">{name}</h2>
+              <h2 className="min-w-0 font-heading text-xl font-bold tracking-[-0.02em] text-fg">{name}</h2>
               <RoleBadge role={profile?.role} />
               <UserStatusBadge status={profile?.status} />
             </div>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <AtSign size={13} aria-hidden="true" />
-                {profile?.displayId || profile?.username || 'No display ID'}
-              </span>
+              {profile?.username && <span className="font-medium text-primary">@{profile.username}</span>}
               {profile?.designation && (
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex min-w-0 items-center gap-1.5 [&>svg]:shrink-0">
                   <Briefcase size={13} aria-hidden="true" />
                   {profile.designation}
                 </span>
               )}
               {profile?.organization && (
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex min-w-0 items-center gap-1.5 [&>svg]:shrink-0">
                   <Building2 size={13} aria-hidden="true" />
                   {profile.organization}
                 </span>
@@ -437,7 +439,7 @@ export default function ProfilePage() {
             {profile?.bio && <p className="mt-2 max-w-2xl text-caption leading-relaxed text-fg-muted">{profile.bio}</p>}
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 self-start sm:ml-auto">
             <Button variant="secondary" size="sm" onClick={() => fileRef.current?.click()} disabled={photoBusy} icon={Camera}>
               {photoURL ? 'Change photo' : 'Upload photo'}
             </Button>
@@ -482,10 +484,10 @@ export default function ProfilePage() {
                 <Field
                   label="Username"
                   htmlFor="username"
-                  hint="Public display ID. Lowercase letters, numbers, dots, dashes or underscores."
+                  hint="Use 3–30 characters. Start with a letter or number."
                   error={fieldErrors.username}
                 >
-                  <Input id="username" name="username" value={form.username} onChange={update} maxLength={30} autoComplete="username" placeholder="e.g. priya.sharma" />
+                  <Input id="username" name="username" value={form.username} onChange={update} autoCapitalize="none" spellCheck={false} autoComplete="username" placeholder="e.g. priya.sharma" />
                 </Field>
                 <Field label="Email address" htmlFor="profile-email" hint="Contact your administrator or use account security to change it.">
                   <div className="flex gap-2">

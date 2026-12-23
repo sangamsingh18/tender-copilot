@@ -103,7 +103,7 @@ function MarketingNav() {
         Skip to content
       </a>
 
-      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-2 px-3 sm:gap-6 sm:px-6">
         <Link
           to="/"
           className="flex shrink-0 items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -132,17 +132,28 @@ function MarketingNav() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
-          <label className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg text-fg-muted hover:bg-bg-subtle focus-within:ring-2 focus-within:ring-primary" title={'Appearance · ' + theme}>
-            {theme === 'system' ? <Monitor size={17}/> : theme === 'dark' ? <Moon size={17}/> : <Sun size={17}/>}
-            <select aria-label="Appearance" value={theme} onChange={event => {
-              setTheme(event.target.value);
-              persistThemePreference(event.target.value);
-            }} className="absolute inset-0 h-full w-full cursor-pointer bg-surface text-fg opacity-0">
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-              <option value="system">System</option>
-            </select>
-          </label>
+          <div role="group" aria-label="Appearance" className="flex shrink-0 rounded-xl border border-line bg-surface-muted p-0.5">
+            {[['light', Sun], ['dark', Moon], ['system', Monitor]].map(([mode, Icon]) => (
+              <button
+                key={mode}
+                type="button"
+                title={'Use ' + mode + ' theme'}
+                aria-label={mode + ' theme'}
+                aria-pressed={theme === mode}
+                onClick={() => {
+                  if (theme === mode) return;
+                  setTheme(mode);
+                  persistThemePreference(mode);
+                }}
+                className={cn(
+                  'grid h-9 w-8 place-items-center rounded-[9px] transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-[360px]:w-9',
+                  theme === mode ? 'bg-primary-solid text-on-primary shadow-sm' : 'text-fg-muted hover:bg-primary-soft hover:text-primary'
+                )}
+              >
+                <Icon size={17} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
 
           {authenticated ? (
             <Button as={Link} to={workspaceHref} size="sm" className="hidden px-4 sm:inline-flex" iconRight={ArrowRight}>
