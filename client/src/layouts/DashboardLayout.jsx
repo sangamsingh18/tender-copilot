@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { X } from 'lucide-react';
 import CommandPalette from '../components/shell/CommandPalette.jsx';
@@ -6,33 +6,81 @@ import Sidebar from '../components/shell/Sidebar.jsx';
 import Topbar from '../components/shell/Topbar.jsx';
 import { cn } from '../utils/cn.js';
 
-const COLLAPSE_KEY = 'tc.sidebar';
+const WIDTH_KEY = 'tc.sidebarWidth';
+const MIN_WIDTH = 72;
+const MAX_WIDTH = 360;
+const DEFAULT_WIDTH = 268;
 
-function readCollapsed() {
+function readWidth() {
   try {
-    return window.localStorage.getItem(COLLAPSE_KEY) === 'collapsed';
+    const raw = window.localStorage.getItem(WIDTH_KEY);
+    const n = raw ? Number(raw) : NaN;
+    if (Number.isFinite(n) && n >= MIN_WIDTH && n <= MAX_WIDTH) return n;
   } catch {
-    return false;
+    /* ignore */
   }
+  return DEFAULT_WIDTH;
 }
 
 export default function DashboardLayout() {
-  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [width, setWidth] = useState(readWidth);
+  const [dragging, setDragging] = useState(false);
+  const dragStartX = useRef(0);
+  const dragStartWidth = useRef(0);
+
+  const collapsed = width <= 96;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const location = useLocation();
 
   const toggleCollapsed = useCallback(() => {
-    setCollapsed((current) => {
-      const next = !current;
+    setWidth((current) => {
+      const next = current <= 96 ? DEFAULT_WIDTH : COLLAPSED_WIDTH;
       try {
-        window.localStorage.setItem(COLLAPSE_KEY, next ? 'collapsed' : 'expanded');
+        window.localStorage.setItem(WIDTH_KEY, String(next));
       } catch {
         /* storage unavailable */
       }
       return next;
     });
   }, []);
+
+  const startResize = useCallback((event) => {
+    event.preventDefault();
+    dragStartX.current = event.clientX;
+    dragStartWidth.current = width;
+    setDragging(true);
+  }, [width]);
+
+  useEffect(() => {
+    if (!dragging) return undefined;
+    const onMove = (event) => {
+      const delta = event.clientX - dragStartX.current;
+      const next = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, dragStartWidth.current + delta));
+      setWidth(next);
+    };
+    const onUp = () => {
+      setDragging(false);
+      setWidth((current) => {
+        try {
+          window.localStorage.setItem(WIDTH_KEY, String(current));
+        } catch {
+          /* storage unavailable */
+        }
+        return current;
+      });
+    };
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    return () => {
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+  }, [dragging]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -75,15 +123,24 @@ export default function DashboardLayout() {
       <div className="flex min-h-screen">
         <aside
           className={cn(
-            'sticky top-0 hidden h-screen shrink-0 border-r border-line transition-[width] duration-200 ease-entrance lg:block',
-            collapsed ? 'w-[76px]' : 'w-[268px]'
+            'group/sidebar sticky top-0 hidden h-screen shrink-0 border-r border-line lg:block',
+            dragging ? '' : 'transition-[width] duration-200 ease-entrance'
           )}
+          style={{ width: `${width}px` }}
         >
-          <Sidebar
-            collapsed={collapsed}
-            onToggleCollapse={toggleCollapsed}
-            showCollapse
-          />
+          <div className="relative h-full">
+            <Sidebar
+              collapsed={collapsed}
+              onToggleCollapse={toggleCollapsed}
+              showCollapse
+            />
+            <button
+              type="button"
+              aria-label="Resize sidebar"
+              onMouseDown={startResize}
+              className="absolute right-0 top-0 z-20 h-full w-1.5 cursor-col-resize bg-transparent transition-colors hover:bg-[#38BDF8]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+            />
+          </div>
         </aside>
 
         {mobileOpen && (
