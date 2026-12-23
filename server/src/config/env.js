@@ -32,7 +32,17 @@ if (nodeEnv === 'production' && (!process.env.AUTH_SESSION_SECRET?.trim() ||
     process.env.AUTH_SESSION_SECRET === 'tender-copilot-local-dev-secret')) {
   throw new Error('Set a private AUTH_SESSION_SECRET before starting production.');
 }
-const clientUrls = originList(process.env.CLIENT_URL || 'http://localhost:5173');
+export function allowedOrigins(raw, production) {
+  const origins = new Set(originList(raw || (production ? '' : 'http://localhost:5173')));
+  // The hosted frontend is also served on its stable Vercel production alias.
+  // Keep custom installations and preview deployments isolated.
+  if (production && origins.has('https://www.bidquiver.cv')) {
+    origins.add('https://tender-copilot-woad.vercel.app');
+  }
+  return [...origins];
+}
+
+const clientUrls = allowedOrigins(process.env.CLIENT_URL, nodeEnv === 'production');
 
 export const env = {
   nodeEnv,

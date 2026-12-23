@@ -10,7 +10,7 @@ import { Payment } from '../src/models/payment.model.js';
 import { User } from '../src/models/user.model.js';
 import { Subscription } from '../src/models/subscription.model.js';
 import { dbState } from '../src/config/db.js';
-import { env } from '../src/config/env.js';
+import { allowedOrigins, env } from '../src/config/env.js';
 import app from '../src/app.js';
 
 const mac = (value, key) => crypto.createHmac('sha256', key).update(value).digest('hex');
@@ -67,6 +67,21 @@ test('isolated API, avatar persistence, RBAC and Razorpay SDK with local transpo
     });
   };
   const account = { name: 'Test User', email: 'test@example.test', password: crypto.randomUUID() };
+  const primary = 'https://www.bidquiver.cv';
+  const alias = 'https://tender-copilot-woad.vercel.app';
+  assert.deepEqual(allowedOrigins(primary, false), [primary]);
+  assert.deepEqual(allowedOrigins('https://other.example', true), ['https://other.example']);
+  env.clientUrls = allowedOrigins(primary + '/', true);
+  for (const origin of [primary, alias, alias + '.example', 'https://preview.vercel.app']) {
+    const reply = await call('/auth/login', null, undefined, 'OPTIONS', {
+      Origin: origin,
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'authorization,content-type',
+    });
+    const allowed = [primary, alias].includes(origin);
+    if (allowed) assert.equal(reply.status, 204);
+    assert.equal(reply.headers.get('access-control-allow-origin'), allowed ? origin : null);
+  }
   env.authDevMode = false;
   env.adminEmails = ['reserved@example.test'];
   assert.equal((await call('/auth/register', null, { ...account, email: env.adminEmails[0] })).status, 409);
