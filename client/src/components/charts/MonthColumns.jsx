@@ -3,7 +3,7 @@ import { CHART_COLORS } from './chartColors.js';
 
 /**
  * rows: [{ month, label, count, approved }]
- * Stacked bars: created (ice blue) and approved (green).
+ * Grouped bars: created (ice blue) and approved (green).
  */
 export default function MonthColumns({ rows = [], height = 160 }) {
   if (!rows.length) {
@@ -14,7 +14,7 @@ export default function MonthColumns({ rows = [], height = 160 }) {
       title="Bids created and approved per month"
       labels={rows.map((row) => row.label)}
       height={height}
-      stacked
+      stacked={false}
       series={[
         {
           key: 'created',

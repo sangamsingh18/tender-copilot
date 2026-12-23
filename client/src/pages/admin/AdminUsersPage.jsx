@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { Search, Users } from 'lucide-react';
+import { downloadJson } from '../../utils/export.js';
+import Modal from '../../components/ui/Modal.jsx';
+import Avatar from '../../components/ui/Avatar.jsx';
 import Pagination from '../../components/Pagination.jsx';
 import { RoleBadge, UserStatusBadge } from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -19,6 +22,7 @@ export default function AdminUsersPage() {
   const [query, setQuery] = useState({ search: '', role: '', status: '' });
   const [page, setPage] = useState(1);
   const [actionError, setActionError] = useState(null);
+  const [detail, setDetail] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
   const params = new URLSearchParams({ page: String(page), limit: '10' });
@@ -35,6 +39,7 @@ export default function AdminUsersPage() {
   };
 
   const updateUser = async (user, path, body) => {
+    if (!window.confirm('Change ' + user.email + ' to ' + body[path] + '? This signs them out.')) return;
     setActionError(null);
     setBusyId(user.id);
     try {
@@ -50,12 +55,15 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        action={<Button variant="secondary" disabled={loading || !data?.items?.length} onClick={() =>
+          downloadJson('accounts-page-' + page + '.json', data.items.map(({email,displayName,role,status,createdAt,lastLoginAt}) =>
+            ({email,displayName,role,status,createdAt,lastLoginAt}))).catch(() => setActionError('Export failed. Please retry.'))}>Export page · JSON</Button>}
         title="User management"
         description="Review registered accounts, change roles and control access."
       />
 
       <Card>
-        <form onSubmit={applyFilters} className="grid gap-3 border-b border-line p-5 sm:grid-cols-4 sm:items-end">
+        <form onSubmit={applyFilters} className="grid gap-3 border-b border-line p-5 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_2fr] sm:items-end">
           <Field label="Search" htmlFor="search" className="sm:col-span-2">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" />
@@ -130,10 +138,12 @@ export default function AdminUsersPage() {
                     <TR key={user.id}>
                       <Td>
                         <span className="block font-medium text-fg">
-                          {user.displayName}
+                          <Avatar name={user.displayName} src={user.photoURL} size="xs" className="mr-2 align-middle"/>
+                          <button type="button" onClick={() => setDetail(user)} className="text-accent hover:underline">{user.displayName}</button>
                           {isSelf && <span className="ml-2 text-xs text-fg-subtle">(you)</span>}
                         </span>
                         <span className="block text-xs text-fg-muted">{user.email}</span>
+                        {user.subscription && <span className="text-xs capitalize text-fg-muted">{user.subscription.plan} · {user.subscription.status}</span>}
                       </Td>
                       <Td>
                         <div className="flex items-center gap-2">
@@ -185,6 +195,17 @@ export default function AdminUsersPage() {
           />
         )}
       </Card>
+      {detail && <Modal open title="Account details" onClose={() => setDetail(null)}>
+        <div className="space-y-3 break-words text-sm">
+          <Avatar name={detail.displayName} src={detail.photoURL} size="xl" />
+          <h3 className="font-semibold">{detail.displayName}</h3>
+          <p>{detail.email}</p>
+          <p className="capitalize">{detail.role} · {detail.status}</p>
+          <p>Joined {formatDate(detail.createdAt)}</p>
+          <p>Last sign-in · {detail.lastLoginAt ? new Date(detail.lastLoginAt).toLocaleString() : 'Never'}</p>
+          <p>{detail.subscription ? [detail.subscription.plan,detail.subscription.status,detail.subscription.billingCycle].join(' · ') : 'No subscription'}</p>
+        </div>
+      </Modal>}
     </div>
   );
 }

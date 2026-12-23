@@ -48,7 +48,7 @@ router.patch(
     const item = await Notification.findOneAndUpdate(
       { _id: req.params.id, user: req.user._id },
       { $set: { readAt: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!item) throw httpError(404, 'Notification not found');
     res.json({ notification: item.toPublicJSON() });

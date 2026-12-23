@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  CreditCard,
   Building2,
   ClipboardList,
   FileStack,
@@ -29,6 +30,7 @@ export const ADMIN_NAV = [
   { to: '/admin', label: 'Admin overview', icon: ShieldCheck, end: true },
   { to: '/admin/users', label: 'User management', icon: Users },
   { to: '/admin/tenders', label: 'Tender monitoring', icon: FileStack },
+  { to: '/admin/billing', label: 'Payments & plans', icon: CreditCard },
   { to: '/admin/activity', label: 'Activity logs', icon: ScrollText },
 ];
 
@@ -44,6 +46,7 @@ export const BREADCRUMBS = [
   { match: '/analytics', items: [{ label: 'Workspace' }, { label: 'Analytics' }] },
   { match: '/settings', items: [{ label: 'Workspace' }, { label: 'Settings' }] },
   { match: '/profile', items: [{ label: 'Workspace' }, { label: 'Profile' }] },
+  { match: '/admin/billing', items: [{ label: 'Administration' }, { label: 'Payments & plans' }] },
   { match: '/admin/users', items: [{ label: 'Administration' }, { label: 'Users' }] },
   { match: '/admin/tenders', items: [{ label: 'Administration' }, { label: 'Tender monitoring' }] },
   { match: '/admin/activity', items: [{ label: 'Administration' }, { label: 'Activity logs' }] },

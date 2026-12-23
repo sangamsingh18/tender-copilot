@@ -232,7 +232,7 @@ router.post(
       action: 'note.created',
       entityType: 'note',
       entityId: note._id,
-      description: `Note "${note.title}" created`,
+      description: 'Personal note created',
       req,
     });
     res.status(201).json({ note: note.toPublicJSON() });

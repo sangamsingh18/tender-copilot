@@ -28,12 +28,14 @@ export function publishProfile(user) {
 
 export default function AuthProvider({ children }) {
   const dispatch = useDispatch();
-  const { setTheme } = useTheme();
+  const { setTheme, setReduceMotion } = useTheme();
 
   useEffect(() => {
     let cancelled = false;
+    let sequence = 0;
 
     const sync = async () => {
+      const request = ++sequence;
       if (!getSessionToken()) {
         if (!cancelled) dispatch(authSignedOut());
         return;
@@ -41,7 +43,7 @@ export default function AuthProvider({ children }) {
       dispatch(authLoading());
       try {
         const { data } = await api.get('/auth/me');
-        if (!cancelled) {
+        if (!cancelled && request === sequence) {
           dispatch(authSignedIn(data.user));
           const prefs = data.user?.preferences;
           if (prefs?.theme) {
@@ -52,9 +54,11 @@ export default function AuthProvider({ children }) {
               /* storage unavailable */
             }
           }
+          if (typeof prefs?.reduceMotion === 'boolean') setReduceMotion(prefs.reduceMotion);
           if (prefs?.timezone) setStoredTimezone(prefs.timezone);
         }
       } catch (err) {
+        if (request !== sequence || cancelled) return;
         if (err?.response?.status === 401) {
           clearSession();
           if (!cancelled) dispatch(authSignedOut());
@@ -80,7 +84,7 @@ export default function AuthProvider({ children }) {
       window.removeEventListener(AUTH_EVENT, sync);
       window.removeEventListener(PROFILE_EVENT, onProfile);
     };
-  }, [dispatch, setTheme]);
+  }, [dispatch, setTheme, setReduceMotion]);
 
   return children;
 }

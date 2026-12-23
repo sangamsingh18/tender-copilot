@@ -1,8 +1,9 @@
 import { saveBlob } from '../mobile/download.js';
 
 function escapeCell(value) {
-  const text = String(value ?? '');
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  const raw = String(value ?? '');
+  const text = typeof value === 'string' && /^\s*[=+@-]/.test(raw) ? "'" + raw : raw;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 /** Downloads a CSV file using the existing web/Android save adapter. */

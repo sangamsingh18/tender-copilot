@@ -1,3 +1,5 @@
+import { useApi } from "../hooks/useApi.js";
+import { money } from "../data/pricing.js";
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -42,7 +44,7 @@ import { persistThemePreference, setStoredTimezone } from '../utils/preferences.
 
 const THEMES = [
   { value: 'light', label: 'Light', icon: Sun, hint: 'Titanium surfaces, navy text' },
-  { value: 'dark', label: 'Dark', icon: Moon, hint: 'Refined navy surfaces' },
+  { value: 'dark', label: 'Dark', icon: Moon, hint: 'Black and charcoal surfaces' },
   { value: 'system', label: 'System', icon: Monitor, hint: 'Follows your device' },
 ];
 
@@ -117,6 +119,8 @@ export default function SettingsPage() {
   const { push } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('section');
+  const subscription = useApi('/billing/subscription', {enabled: requested === 'billing'});
+  const history = useApi('/billing/payments', {enabled: requested === 'billing'});
   const section = SECTIONS.some((item) => item.key === requested) ? requested : 'appearance';
 
   const [prefs, setPrefs] = useState(() => profile?.preferences || {});
@@ -651,18 +655,24 @@ export default function SettingsPage() {
 
           {section === 'billing' && (
             <Card>
-              <CardHeader title="Subscription and billing" subtitle="Plan configuration for this deployment." />
+              <CardHeader title="Subscription and billing" subtitle="Review your current term and payment history." />
               <CardBody className="space-y-4 text-sm">
                 <div className="rounded-xl border border-line bg-surface-muted/60 p-4">
                   <p className="text-label font-semibold text-fg">Current workspace plan</p>
                   <p className="mt-1 text-caption leading-relaxed text-fg-muted">
-                    No commercial plan or payment provider is configured for this workspace. All implemented workspace
-                    features are available under the current account role. Pricing page shows the capability tiers only.
+                    {subscription.loading ? 'Loading…' : subscription.error || (subscription.data?.subscription ?
+                      [subscription.data.subscription.plan, subscription.data.subscription.status, new Date(subscription.data.subscription.currentPeriodEnd).toLocaleDateString()].join(' · ') : 'No subscription yet.')}
                   </p>
                 </div>
+                <h3 className="font-semibold">Recent transactions</h3>
+                {history.loading ? 'Loading…' : history.error || (!history.data?.payments?.length && 'No transactions yet.')}
+                {history.data?.payments?.map(p => <div className="border-b border-line pb-3 text-sm" key={p.id}>
+                  <p className="capitalize">{p.plan} · {money(p.amount,p.currency)} · {p.status}</p>
+                  <p className="break-all text-xs text-fg-muted">{new Date(p.createdAt).toLocaleDateString()} · {p.invoiceId || p.receipt || p.razorpayOrderId}</p>
+                </div>)}
                 <div className="flex flex-wrap gap-2">
                   <Button as={Link} to="/pricing" variant="secondary">
-                    View capability tiers
+                    View plans
                   </Button>
                   <Button as={Link} to="/faq" variant="ghost">
                     Billing FAQ

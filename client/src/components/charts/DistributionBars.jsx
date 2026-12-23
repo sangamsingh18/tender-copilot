@@ -26,7 +26,7 @@ export default function DistributionBars({ items = [], emptyLabel = 'No data yet
         const percent = Math.round((value / total) * 100);
         const color = item.color || STATUS_COLORS[item.key];
         return (
-          <li key={item.key}>
+          <li key={item.key} title={item.label + " · " + value + " of " + total}>
             <div className="mb-1 flex items-center justify-between gap-3 text-caption">
               <span className="flex min-w-0 items-center gap-2 text-fg-muted">
                 <span
@@ -51,7 +51,7 @@ export default function DistributionBars({ items = [], emptyLabel = 'No data yet
                   'h-full rounded-full transition-[width] duration-500',
                   !color && (TONE_BAR[item.tone] || TONE_BAR.neutral)
                 )}
-                style={{ width: `${Math.max(percent, value ? 3 : 0)}%`, ...(color ? { backgroundColor: color } : {}) }}
+                style={{ width: `${(value / total) * 100}%`, ...(color ? { backgroundColor: color } : {}) }}
               />
             </div>
           </li>

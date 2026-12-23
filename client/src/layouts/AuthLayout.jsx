@@ -23,7 +23,7 @@ const HIGHLIGHTS = [
 export default function AuthLayout({ title, subtitle, children, footer, eyebrow }) {
   return (
     <div className="min-h-screen bg-bg lg:grid lg:grid-cols-[1.02fr_1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#0F172A] p-10 text-[#F8FAFC] lg:flex xl:p-14">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[rgb(var(--sidebar-bg))] p-10 text-[#F8FAFC] lg:flex xl:p-14">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#38BDF8] via-[#7DD3FC] to-[#38BDF8]" />
           <div className="absolute -right-40 top-[-10rem] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(closest-side,rgba(180,154,101,0.18),transparent_72%)]" />

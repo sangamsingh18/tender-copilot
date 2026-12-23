@@ -4,7 +4,16 @@
  * until a real price list is supplied.
  */
 export const PRICING_NOTICE =
-  'Indicative structure only — this deployment has no commercial pricing configured. Plans are shown so the capability split is clear, not as an offer.';
+  'Prices appear when available. Account permissions remain under administrator control.';
+
+export function money(amount, currency = 'INR') {
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(amount / 100);
+}
+
+export function priceFor(config, plan, cycle) {
+  const amount = config?.prices?.[plan.key]?.[cycle];
+  return amount ? money(amount, config.currency) : plan.price;
+}
 
 export const PLANS = [
   {

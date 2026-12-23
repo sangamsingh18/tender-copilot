@@ -18,6 +18,9 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
+import BarChart from '../../components/charts/BarChart.jsx';
+import { BillingSummary } from './AdminBillingPage.jsx';
+import Avatar from '../../components/ui/Avatar.jsx';
 import ActivityFeed from '../../components/ActivityFeed.jsx';
 import Badge, { TenderStatusBadge, UserStatusBadge } from '../../components/ui/Badge.jsx';
 import { Card, CardBody, CardHeader } from '../../components/ui/Card.jsx';
@@ -37,6 +40,7 @@ const STATUS_ORDER = ['draft', 'submitted', 'processing', 'under_review', 'won',
 export default function AdminOverviewPage() {
   const { push } = useToast();
   const { data, loading, error, refetch } = useApi('/admin/stats');
+  const billing = useApi('/admin/billing?limit=1');
   const riskConfigQuery = useApi('/admin/risk-config');
   const complianceConfigQuery = useApi('/admin/compliance-config');
   const stats = data?.stats ?? {};
@@ -126,6 +130,12 @@ export default function AdminOverviewPage() {
         description="Platform-wide usage, users and tender activity."
       />
 
+      <BillingSummary data={billing.data}/>
+      {stats.registrations?.length > 0 && <Card>
+        <CardHeader title="Registrations" subtitle="Days with new accounts in the past 30 days · UTC"/>
+        <CardBody><BarChart title="New accounts" labels={stats.registrations.map(day => day._id.slice(5))}
+          series={[{ key:'users',label:'Users', color:'rgb(var(--chart-6))',values:stats.registrations.map(day=>day.count) }]} height={140}/></CardBody>
+      </Card>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Total users"
@@ -996,7 +1006,7 @@ export default function AdminOverviewPage() {
                 {data.recentUsers.map((user) => (
                   <TR key={user.id}>
                     <Td>
-                      <span className="block font-medium text-fg">{user.displayName}</span>
+                      <span className="block font-medium text-fg"><Avatar name={user.displayName} src={user.photoURL} size="xs" className="mr-2 align-middle"/>{user.displayName}</span>
                       <span className="block text-xs text-fg-muted">{user.email}</span>
                     </Td>
                     <Td>

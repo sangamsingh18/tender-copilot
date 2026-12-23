@@ -10,6 +10,25 @@ import { httpError } from '../utils/http-error.js';
  */
 const buckets = new Map();
 
+export function userLimit(scope, limit) {
+  const windows = new Map();
+  setInterval(() => {
+    for (const [key, entry] of windows) if (entry.until <= Date.now()) windows.delete(key);
+  }, 60000).unref();
+  return (req,res,next) => {
+    const key = String(req.user._id);
+    const now = Date.now();
+    const current = windows.get(key);
+    const entry = current?.until > now ? current : {until:now+60000,count:0};
+    windows.set(key,entry);
+    if (++entry.count > limit) {
+      res.set('Retry-After',String(Math.ceil((entry.until-now)/1000)));
+      return next(httpError(429, 'Too many ' + scope + ' requests. Try again shortly.'));
+    }
+    next();
+  };
+}
+
 export function aiRateLimit(req, res, next) {
   const key = String(req.user?._id || req.ip || 'anonymous');
   const now = Date.now();

@@ -1,6 +1,9 @@
 import { Link, NavLink } from 'react-router-dom';
-import { PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, Monitor, Sun, Moon, LogOut } from 'lucide-react';
 import BrandMark from '../BrandMark.jsx';
+import { useTheme } from '../../theme/ThemeProvider.jsx';
+import { persistThemePreference } from '../../utils/preferences.js';
+import { logout } from '../../services/auth.js';
 import Avatar from '../ui/Avatar.jsx';
 import Tooltip from '../ui/Tooltip.jsx';
 import { ADMIN_NAV, WORKSPACE_NAV } from '../../config/nav.js';
@@ -53,16 +56,12 @@ function NavItem({ item, collapsed, onNavigate }) {
   );
 }
 
-export default function Sidebar({
-  collapsed = false,
-  onToggleCollapse,
-  onNavigate,
-  showCollapse = true,
-}) {
+export default function Sidebar({ collapsed = false, onToggleCollapse, onNavigate, showCollapse = true }) {
+  const { theme, setTheme } = useTheme();
   const { isAdmin, profile } = useAuth();
 
   return (
-    <div className="sidebar-surface flex h-full flex-col">
+    <div className="sidebar-surface flex h-full flex-col overflow-y-auto">
       <div
         className={cn(
           'flex h-16 shrink-0 items-center border-b border-white/12',
@@ -99,7 +98,7 @@ export default function Sidebar({
         )}
       </div>
 
-      <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-3 py-4">
+      <nav aria-label="Workspace" className="min-h-24 flex-1 overflow-y-auto px-3 py-4">
         {!collapsed && (
           <p className="mb-2 px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[rgb(var(--sidebar-muted))]/80">
             Workspace
@@ -133,23 +132,64 @@ export default function Sidebar({
         )}
       </nav>
 
-      <div className="shrink-0 border-t border-white/12 p-3 space-y-2">
+      <div className="shrink-0 border-t border-white/15 p-3 space-y-2">
+        <div role="group" aria-label="Appearance" className="flex items-center gap-1">
+          {(collapsed
+            ? [[theme, theme === 'system' ? Monitor : theme === 'light' ? Sun : Moon]]
+            : [
+                ['light', Sun],
+                ['dark', Moon],
+                ['system', Monitor],
+              ]
+          ).map(([mode, Icon]) => {
+            const next = collapsed ? { light: 'dark', dark: 'system', system: 'light' }[mode] : mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={collapsed ? undefined : theme === mode}
+                aria-label={next + ' theme'}
+                title={'Use ' + next + ' theme'}
+                onClick={() => {
+                  setTheme(next);
+                  persistThemePreference(next);
+                }}
+                className={cn(
+                  'flex flex-1 items-center justify-center gap-1 rounded-lg py-2 text-xs capitalize hover:bg-white/15',
+                  mode === theme ? 'bg-white/10 text-sky-200' : 'text-zinc-300'
+                )}
+              >
+                <Icon size={15} />
+                {!collapsed && mode}
+              </button>
+            );
+          })}
+        </div>
         {!collapsed && profile && (
-          <div className="flex items-center gap-2.5 rounded-lg border border-white/15 bg-white/[0.07] px-3 py-2.5">
-            <Avatar
-              name={profile.displayName || profile.email}
-              src={profile.photoURL}
-              size="sm"
-              tone="accent"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[12px] font-semibold text-white">
-                {profile.displayName || 'User'}
-              </p>
-              <p className="truncate text-[10px] text-[rgb(var(--sidebar-muted))]">
-                {profile.email}
-              </p>
-            </div>
+          <div className="flex items-center gap-2 rounded-lg bg-white/[0.07] p-2">
+            <Link to="/profile" onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-2">
+              <Avatar
+                name={profile.displayName || profile.email}
+                src={profile.photoURL}
+                size="sm"
+                tone="accent"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[12px] font-semibold text-white">
+                  {profile.displayName || 'User'}
+                </p>
+                <p className="truncate text-[10px] text-[rgb(var(--sidebar-muted))]">{profile.email}</p>
+              </div>
+            </Link>
+            <button
+              type="button"
+              title="Sign out"
+              aria-label="Sign out"
+              onClick={logout}
+              className="rounded-md p-2 hover:bg-white/10"
+            >
+              <LogOut size={16} />
+            </button>
           </div>
         )}
         {collapsed ? (
@@ -161,14 +201,7 @@ export default function Sidebar({
           >
             <PanelLeftOpen size={16} strokeWidth={1.7} aria-hidden="true" />
           </button>
-        ) : (
-          <div className="flex items-start gap-2 rounded-lg border border-white/15 bg-white/[0.07] px-3 py-2.5">
-            <ShieldCheck size={15} strokeWidth={1.7} className="mt-0.5 shrink-0 text-[#7DD3FC]" aria-hidden="true" />
-            <p className="min-w-0 text-[11px] leading-snug text-[#CBD5E1]">
-              Approval gates are enforced. Bids never submit automatically.
-            </p>
-          </div>
-        )}
+        ) : null}
       </div>
     </div>
   );

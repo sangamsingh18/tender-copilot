@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { X } from 'lucide-react';
 import CommandPalette from '../components/shell/CommandPalette.jsx';
@@ -16,7 +16,7 @@ function readWidth() {
   try {
     const raw = window.localStorage.getItem(WIDTH_KEY);
     const n = raw ? Number(raw) : NaN;
-    if (Number.isFinite(n) && n >= MIN_WIDTH && n <= MAX_WIDTH) return n;
+    if (Number.isFinite(n) && n >= MIN_WIDTH && n <= MAX_WIDTH) return n < 220 ? COLLAPSED_WIDTH : n;
   } catch {
     /* ignore */
   }
@@ -58,7 +58,7 @@ export default function DashboardLayout() {
     const onMove = (event) => {
       const delta = event.clientX - dragStartX.current;
       const next = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, dragStartWidth.current + delta));
-      setWidth(next);
+      setWidth(next < 220 ? COLLAPSED_WIDTH : next);
     };
     const onUp = () => {
       setDragging(false);
@@ -180,7 +180,9 @@ export default function DashboardLayout() {
             id="main-content"
             className="mx-auto w-full max-w-content flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
           >
-            <Outlet />
+            <Suspense fallback={<div role="status" className="animate-pulse rounded-xl bg-surface p-6 text-fg-muted">Loading workspace…</div>}>
+              <Outlet />
+            </Suspense>
           </main>
         </div>
       </div>

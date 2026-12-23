@@ -67,12 +67,12 @@
     --line: 203 213 225; /* #CBD5E1 border */
     --line-strong: 148 163 184; /* #94A3B8 */
     --fg: 15 23 42; /* #0F172A primary text */
-    --fg-muted: 100 116 139; /* #64748B secondary text */
-    --fg-subtle: 148 163 184; /* #94A3B8 muted text */
+    --fg-muted: 71 85 105;
+    --fg-subtle: 85 100 120;
 
     --primary: 2 132 199; /* #0284C7 primary ice blue */
     --primary-hover: 3 105 161; /* #0369A1 deep blue */
-    --primary-solid: 2 132 199;
+    --primary-solid: 3 105 161;
     --primary-soft: 224 242 254; /* #E0F2FE soft blue */
     --on-primary: 255 255 255;
     --highlight: 3 105 161;
@@ -83,9 +83,9 @@
     --accent: 3 105 161; /* accessible deep blue on light surfaces */
     --accent-soft: 224 242 254;
 
-    --success: 5 150 105; /* #059669 */
+    --success: 4 120 87;
     --success-soft: 209 250 229;
-    --warning: 217 119 6; /* #D97706 */
+    --warning: 146 64 14;
     --warning-soft: 254 243 199;
     --danger: 220 38 38; /* #DC2626 */
     --danger-soft: 254 226 226;
@@ -120,12 +120,12 @@
     --bg-subtle: 39 39 42; /* #27272A secondary surface */
     --surface: 24 24 27; /* #18181B card background */
     --surface-muted: 39 39 42; /* #27272A */
-    --surface-elevated: 39 39 42; /* #27272A */
+    --surface-elevated: 32 32 36;
     --line: 63 63 70; /* #3F3F46 border */
     --line-strong: 82 82 91; /* #52525B */
     --fg: 250 250 250; /* #FAFAFA primary text */
     --fg-muted: 161 161 170; /* #A1A1AA secondary text */
-    --fg-subtle: 113 113 122; /* #71717A muted text */
+    --fg-subtle: 161 161 170;
 
     --primary: 56 189 248; /* #38BDF8 */
     --primary-hover: 125 211 252; /* #7DD3FC */
@@ -171,6 +171,8 @@
     border-color: rgb(var(--line));
   }
 
+  :focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 3px; }
+  td, .tabular { font-variant-numeric: tabular-nums; }
   html {
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
@@ -550,23 +552,12 @@
   }
 
   /* Scroll reveal ---------------------------------------------------------- */
-  .reveal {
-    opacity: 0;
-    transform: translateY(18px);
-    transition:
-      opacity 640ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms),
-      transform 640ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms);
-    will-change: opacity, transform;
-  }
-
   .reveal.is-visible {
-    opacity: 1;
-    transform: none;
-    will-change: auto;
+    animation: hero-rise 380ms ease-out var(--reveal-delay, 0ms) both;
   }
 
   .hero-enter {
-    animation: hero-rise 760ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: hero-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
     animation-delay: var(--enter-delay, 0ms);
   }
 
@@ -654,6 +645,8 @@
 
 /* Respect the operating-system motion preference. */
 @media (prefers-reduced-motion: reduce) {
+  :focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 3px; }
+  td, .tabular { font-variant-numeric: tabular-nums; }
   html {
     scroll-behavior: auto;
   }

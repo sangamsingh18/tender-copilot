@@ -20,7 +20,7 @@ api.interceptors.response.use(
     const status = error?.response?.status;
     const url = String(error?.config?.url || '');
     const isAuthCall = url.includes('/auth/login') || url.includes('/auth/register');
-    if (status === 401 && !isAuthCall) clearSession();
+    if (status === 401 && !isAuthCall && error.config?.headers?.Authorization === authHeader()) clearSession();
     return Promise.reject(error);
   }
 );

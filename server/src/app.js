@@ -1,3 +1,4 @@
+import { webhook } from './services/payment/payment.webhook.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -46,12 +47,13 @@ app.use(
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
   })
 );
+app.post('/api/billing/webhook', requireDatabase, express.raw({type:'application/json',limit:'256kb'}), webhook);
 app.use(express.json({ limit: '1mb' }));
 
 // Health stays reachable so the UI and container probes can report a bad DB.
 app.use('/api/health', healthRoutes);
 
-app.use('/api/avatars', avatarPublicRouter);
+app.use('/api/avatars', requireDatabase, avatarPublicRouter);
 app.use('/api', requireDatabase);
 app.use('/api/auth', authRoutes);
 app.use('/api/tenders', tenderRiskRouter);
@@ -82,11 +84,11 @@ app.use((req, res) => {
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   const status = err.status || 500;
-  if (status >= 500) console.error('[error]', err);
+  if (status >= 500) console.error('[error]', req.method, req.route?.path, status, err.name);
   const payload = {
     error: status >= 500 ? 'Internal server error' : err.message,
   };
-  if (err.details !== undefined) payload.details = err.details;
+  if (status < 500 && err.details !== undefined) payload.details = err.details;
   res.status(status).json(payload);
 });
 

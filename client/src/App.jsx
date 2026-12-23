@@ -3,20 +3,21 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import NativeNavigation from './mobile/Navigation.jsx';
 import SeoHead from './components/SeoHead.jsx';
 import { LoadingState } from './components/ui/States.jsx';
-import DashboardLayout from './layouts/DashboardLayout.jsx';
 import MarketingLayout from './layouts/MarketingLayout.jsx';
-import FaqPage from './pages/marketing/FaqPage.jsx';
-import FeaturesPage from './pages/marketing/FeaturesPage.jsx';
-import HowItWorksPage from './pages/marketing/HowItWorksPage.jsx';
 import LandingPage from './pages/marketing/LandingPage.jsx';
-import PricingPage from './pages/marketing/PricingPage.jsx';
-import SolutionsPage from './pages/marketing/SolutionsPage.jsx';
-import LoginPage from './pages/LoginPage.jsx';
-import RegisterPage from './pages/RegisterPage.jsx';
-import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
-import HealthPage from './pages/HealthPage.jsx';
-import NotFoundPage from './pages/NotFoundPage.jsx';
 import { AdminRoute, ProtectedRoute, PublicOnlyRoute } from './routes/guards.jsx';
+
+const DashboardLayout = lazy(() => import('./layouts/DashboardLayout.jsx'));
+const FaqPage = lazy(() => import('./pages/marketing/FaqPage.jsx'));
+const FeaturesPage = lazy(() => import('./pages/marketing/FeaturesPage.jsx'));
+const HowItWorksPage = lazy(() => import('./pages/marketing/HowItWorksPage.jsx'));
+const PricingPage = lazy(() => import('./pages/marketing/PricingPage.jsx'));
+const SolutionsPage = lazy(() => import('./pages/marketing/SolutionsPage.jsx'));
+const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage.jsx'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage.jsx'));
+const HealthPage = lazy(() => import('./pages/HealthPage.jsx'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
 // Lazy-load authenticated workspace and admin screens to keep initial landing load lean.
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage.jsx'));
@@ -32,6 +33,7 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx'));
 const TenderDetailsPage = lazy(() => import('./pages/TenderDetailsPage.jsx'));
 const UploadTenderPage = lazy(() => import('./pages/UploadTenderPage.jsx'));
+const AdminBillingPage = lazy(() => import('./pages/admin/AdminBillingPage.jsx'));
 const AdminActivityPage = lazy(() => import('./pages/admin/AdminActivityPage.jsx'));
 const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage.jsx'));
 const AdminTendersPage = lazy(() => import('./pages/admin/AdminTendersPage.jsx'));
@@ -82,6 +84,7 @@ export default function App() {
           <Route element={<AdminRoute />}>
             <Route element={<DashboardLayout />}>
               <Route path="/admin" element={<AdminOverviewPage />} />
+              <Route path="/admin/billing" element={<AdminBillingPage />} />
               <Route path="/admin/users" element={<AdminUsersPage />} />
               <Route path="/admin/tenders" element={<AdminTendersPage />} />
               <Route path="/admin/activity" element={<AdminActivityPage />} />

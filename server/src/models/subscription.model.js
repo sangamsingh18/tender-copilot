@@ -19,7 +19,7 @@ subscriptionSchema.methods.toPublicJSON = function toPublicJSON() {
     id: this._id.toString(),
     plan: this.plan,
     billingCycle: this.billingCycle,
-    status: this.status,
+    status: this.status === 'active' && this.currentPeriodEnd && this.currentPeriodEnd <= new Date() ? 'expired' : this.status,
     currentPeriodStart: this.currentPeriodStart,
     currentPeriodEnd: this.currentPeriodEnd,
     updatedAt: this.updatedAt,

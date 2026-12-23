@@ -171,7 +171,7 @@ flowchart TB
 
 ### 6. Role-Based Auth & Admin Console
 - Local email/password authentication using Node's `crypto.scrypt` password hashing and HMAC-signed session tokens (`AUTH_SESSION_SECRET`).
-- Bootstrap administrators via `ADMIN_EMAILS` (auto-promoted on sign-up/sign-in).
+- Provision the first trusted administrator by assigning the stored role after independently verifying account ownership. `ADMIN_EMAILS` reserves addresses against registration. Only development test identities use it for automatic promotion.
 - Dedicated `/admin` console for user management and system activity auditing.
 
 ---
@@ -273,7 +273,7 @@ All browser requests target `/api/*` on the Node.js server:
 | `AI_SERVICE_URL` | Internal or HTTPS URL of FastAPI service | `https://tender-copilot-ai.onrender.com` |
 | `AI_SERVICE_API_KEY` | Optional shared secret (`x-internal-api-key`) | `""` |
 | `AUTH_SESSION_SECRET` | Secret for signing session tokens | `<long-random-string>` |
-| `ADMIN_EMAILS` | Comma-separated bootstrap admin emails | `sangam18@copilot.com` |
+| `ADMIN_EMAILS` | Reserved administrator emails | `admin@example.test` |
 | `STORAGE_PROVIDER` | Document storage backend | `local` |
 | `STORAGE_LOCAL_DIR` | Directory for uploaded files | `/app/storage/documents` |
 

@@ -1,8 +1,10 @@
 import crypto from 'node:crypto';
-import path from 'node:path';
+import sharp from 'sharp';
+import { env } from '../config/env.js';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import multer from 'multer';
+import { userLimit } from '../middleware/rate-limit.js';
 import { requireAuth } from '../middleware/auth.js';
 import { ActivityLog } from '../models/activity-log.model.js';
 import { BidGeneration } from '../models/bid-generation.model.js';
@@ -42,7 +44,7 @@ const NOTIFICATION_KEYS = [
 
 const avatarUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: AVATAR_MAX_BYTES, files: 1 },
+  limits: { fileSize: AVATAR_MAX_BYTES, files: 1, fields: 0 },
   fileFilter: (req, file, cb) => {
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
     if (!allowed.includes(file.mimetype)) {
@@ -130,12 +132,18 @@ function validTimezone(value) {
 /** Public avatar delivery (random immutable file key, no user data in the URL). */
 export const avatarPublicRouter = Router();
 
-avatarPublicRouter.get('/:file', (req, res, next) => {
+avatarPublicRouter.get('/:file', async (req, res, next) => {
   const file = req.params.file;
   if (!AVATAR_FILE_RE.test(file)) {
     res.status(404).json({ error: 'Not found' });
     return;
   }
+  res.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  res.set('Cache-Control', 'private, no-store');
+  const owner = await User.findOne({ photoURL: '/api/avatars/' + file }).select('avatarBytes');
+  if (!owner) return res.sendStatus(404);
+  if (owner.avatarBytes?.length) return res.type('image/webp').send(Buffer.from(owner.avatarBytes));
+  // Retain access to legacy uploads on hosts with a persistent volume.
   const mime = file.endsWith('.png') ? 'image/png' : file.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
   const key = `${AVATAR_KEY_PREFIX}${file}`;
   const storage = getStorage();
@@ -147,7 +155,6 @@ avatarPublicRouter.get('/:file', (req, res, next) => {
         return;
       }
       res.setHeader('Content-Type', mime);
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       res.setHeader('X-Content-Type-Options', 'nosniff');
       const stream = storage.createReadStream(key);
       stream.on('error', (err) => {
@@ -224,6 +231,7 @@ router.patch(
 
 router.post(
   '/photo',
+  userLimit('avatar',10),
   avatarUploadMiddleware,
   asyncHandler(async (req, res) => {
     const file = req.file;
@@ -232,18 +240,18 @@ router.post(
     const detected = detectImage(file.buffer);
     if (!detected) throw httpError(400, 'The uploaded file is not a valid JPG, PNG or WebP image.');
 
-    const storage = getStorage();
-    const key = `${AVATAR_KEY_PREFIX}${crypto.randomUUID()}.${detected.ext}`;
-    if (typeof storage.saveBuffer === 'function') {
-      await storage.saveBuffer(file.buffer, key);
-    } else {
-      throw httpError(500, 'Storage provider cannot store images');
+    if (detected.mime !== file.mimetype) throw httpError(400, 'Image type does not match the file.');
+    let avatarBytes;
+    try {
+      avatarBytes = await sharp(file.buffer, { limitInputPixels: 16000000, failOn: 'warning' })
+        .rotate().resize(512, 512, { fit: 'cover' }).webp({ quality: 86 }).toBuffer();
+    } catch {
+      throw httpError(400, 'Choose a valid image of up to 16 megapixels.');
     }
-
-    const user = req.user;
-    const previous = user.photoURL;
-    user.photoURL = `/api/avatars/${path.basename(key)}`;
-    await user.save();
+    const previous = req.user.photoURL;
+    const user = await User.findByIdAndUpdate(req.user._id, {
+      $set: { avatarBytes, photoURL: '/api/avatars/' + crypto.randomUUID() + '.webp' },
+    }, { returnDocument: 'after' });
     await safeDeleteAvatar(previous);
 
     await logActivity({
@@ -267,6 +275,8 @@ router.delete(
       res.json({ user: user.toPublicJSON() });
       return;
     }
+    user.avatarBytes = undefined;
+    user.markModified('avatarBytes');
     user.photoURL = '';
     await user.save();
     await safeDeleteAvatar(previous);
@@ -430,7 +440,7 @@ router.post(
     if (email === user.email) throw httpError(400, 'That is already your email address');
 
     const existing = await User.findOne({ email, _id: { $ne: user._id } }).select('_id').lean();
-    if (existing) throw httpError(409, 'That email address is already in use');
+    if (existing || env.adminEmails.includes(email)) throw httpError(409, 'That email address is already in use');
 
     const previous = user.email;
     user.email = email;

@@ -17,7 +17,7 @@ export default function CtaBand({
 
   return (
     <section className="marketing-section pb-20 pt-4 sm:pb-28">
-      <div className="relative overflow-hidden rounded-2xl bg-[#0B1220] px-5 py-14 text-center text-[#F8FAFC] shadow-panel ring-1 ring-white/10 sm:px-12 sm:py-20">
+      <div className="relative overflow-hidden rounded-2xl bg-[rgb(var(--sidebar-bg))] px-5 py-14 text-center text-[#F8FAFC] shadow-panel ring-1 ring-white/10 sm:px-12 sm:py-20">
         {/* Titanium / deep-navy horizon details with ice-blue rim light */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7DD3FC] to-transparent" />

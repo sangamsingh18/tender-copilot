@@ -7,10 +7,8 @@ import {
   ChevronDown,
   LogOut,
   Menu,
-  Moon,
   Search,
   Settings,
-  Sun,
   UserRound,
 } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
@@ -18,36 +16,11 @@ import Badge from '../ui/Badge.jsx';
 import Breadcrumbs from '../ui/Breadcrumbs.jsx';
 import Button from '../ui/Button.jsx';
 import Dropdown, { MenuItem, MenuLabel, MenuSeparator } from '../ui/Dropdown.jsx';
-import Tooltip from '../ui/Tooltip.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
-import { persistThemePreference } from '../../utils/preferences.js';
-import { useTheme } from '../../theme/ThemeProvider.jsx';
 import api from '../../services/api.js';
 import { logout } from '../../services/auth.js';
 import { breadcrumbsFor } from '../../config/nav.js';
 import { formatDateTime, timeAgo } from '../../utils/format.js';
-
-function ThemeToggle() {
-  const { resolved, toggleTheme } = useTheme();
-  const dark = resolved === 'dark';
-  const handleToggle = () => {
-    const next = dark ? 'light' : 'dark';
-    toggleTheme();
-    persistThemePreference(next);
-  };
-  return (
-    <Tooltip label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>
-      <button
-        type="button"
-        onClick={handleToggle}
-        aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
-        className="rounded-lg p-2 text-fg-muted transition hover:bg-bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      >
-        {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
-      </button>
-    </Tooltip>
-  );
-}
 
 function ActivityMenu() {
   const [state, setState] = useState({ loading: true, items: [], error: '' });
@@ -62,10 +35,6 @@ function ActivityMenu() {
     }
   };
 
-  useEffect(() => {
-    load();
-  }, []);
-
   return (
     <Dropdown
       align="right"
@@ -75,7 +44,7 @@ function ActivityMenu() {
         <button
           ref={props.ref}
           type="button"
-          onClick={props.toggle}
+          onClick={() => { if (!props.open) load(); props.toggle(); }}
           aria-expanded={props.open}
           aria-haspopup="menu"
           aria-label="Recent activity"
@@ -305,7 +274,7 @@ export default function Topbar({ onOpenMobile, onOpenSearch }) {
           <Search size={17} aria-hidden="true" />
         </button>
 
-        <ThemeToggle />
+
         <NotificationMenu />
         <ActivityMenu />
 
@@ -322,6 +291,7 @@ export default function Topbar({ onOpenMobile, onOpenSearch }) {
               onClick={props.toggle}
               aria-expanded={props.open}
               aria-haspopup="menu"
+              aria-label="Account menu"
               className="flex items-center gap-2 rounded-lg px-1.5 py-1 transition hover:bg-bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <Avatar name={profile?.displayName || profile?.email} src={profile?.photoURL} size="sm" tone="primary" />
@@ -338,6 +308,7 @@ export default function Topbar({ onOpenMobile, onOpenSearch }) {
           )}
         >
           <div className="px-2.5 py-2">
+            <Avatar name={profile?.displayName || profile?.email} src={profile?.photoURL} size="sm" />
             <p className="truncate text-caption font-medium text-fg">{profile?.displayName || 'Account'}</p>
             <p className="truncate text-[11px] text-fg-subtle">{profile?.email}</p>
             <div className="mt-1.5">
