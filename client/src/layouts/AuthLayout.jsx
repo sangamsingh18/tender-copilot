@@ -23,52 +23,52 @@ const HIGHLIGHTS = [
 export default function AuthLayout({ title, subtitle, children, footer, eyebrow }) {
   return (
     <div className="min-h-screen bg-bg lg:grid lg:grid-cols-[1.02fr_1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#174C3C] p-10 text-[#F6F7F2] lg:flex xl:p-14">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#0F172A] p-10 text-[#F8FAFC] lg:flex xl:p-14">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#B49A65] via-[#D6C49E] to-[#B49A65]" />
+          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#38BDF8] via-[#7DD3FC] to-[#38BDF8]" />
           <div className="absolute -right-40 top-[-10rem] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(closest-side,rgba(180,154,101,0.18),transparent_72%)]" />
           <div className="cinematic-grid absolute inset-0 opacity-30" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#123D30] to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0B1220] to-transparent" />
         </div>
 
         <Link
           to="/"
-          className="relative inline-flex w-fit items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B49A65]"
+          className="relative inline-flex w-fit items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
           aria-label="BidQuiver home"
         >
           <BrandMark variant="wordmark" tone="dark" height={28} />
         </Link>
 
         <div className="relative max-w-md">
-          <p className="mb-5 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D6C49E]">
-            <span className="h-px w-6 bg-[#B49A65]" aria-hidden="true" />
+          <p className="mb-5 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7DD3FC]">
+            <span className="h-px w-6 bg-[#38BDF8]" aria-hidden="true" />
             Tender intelligence platform
           </p>
-          <h2 className="font-display text-[2.5rem] font-semibold leading-[1.08] tracking-[-0.015em] text-[#F6F7F2]">
+          <h2 className="font-display text-[2.5rem] font-semibold leading-[1.08] tracking-[-0.015em] text-[#F8FAFC]">
             Intelligence for
             <br />
             every bid.
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-[#C6DCD1]">
+          <p className="mt-4 text-sm leading-relaxed text-[#CBD5E1]">
             Analyze complex tender documents, identify compliance gaps, assess risks, and build
             evidence-backed proposals in one governed workspace.
           </p>
           <ul className="mt-9 space-y-5 border-t border-white/15 pt-8">
             {HIGHLIGHTS.map(({ icon: Icon, title: itemTitle, body }) => (
               <li key={itemTitle} className="flex gap-3">
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/[0.07] text-[#D6C49E]">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/[0.07] text-[#7DD3FC]">
                   <Icon size={16} strokeWidth={1.7} aria-hidden="true" />
                 </span>
                 <span>
-                  <span className="block font-heading text-sm font-semibold text-[#F6F7F2]">{itemTitle}</span>
-                  <span className="mt-0.5 block text-caption leading-relaxed text-[#BFD3C8]">{body}</span>
+                  <span className="block font-heading text-sm font-semibold text-[#F8FAFC]">{itemTitle}</span>
+                  <span className="mt-0.5 block text-caption leading-relaxed text-[#94A3B8]">{body}</span>
                 </span>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative text-caption text-[#9FB9AC]">
+        <p className="relative text-caption text-[#94A3B8]">
           Formal proposals, recorded review trails and a human decision at every gate.
         </p>
       </aside>
@@ -86,7 +86,7 @@ export default function AuthLayout({ title, subtitle, children, footer, eyebrow 
           <div className="rounded-2xl border border-line bg-surface p-6 shadow-md sm:p-8">
             {eyebrow && (
               <p className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                <span className="h-px w-5 bg-[#B49A65]" aria-hidden="true" />
+                <span className="h-px w-5 bg-[#38BDF8]" aria-hidden="true" />
                 {eyebrow}
               </p>
             )}

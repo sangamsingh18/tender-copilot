@@ -12,6 +12,7 @@ import {
   Layers,
   Plus,
   ShieldCheck,
+  StickyNote,
 } from 'lucide-react';
 import ActivityFeed from '../components/ActivityFeed.jsx';
 import Donut from '../components/charts/Donut.jsx';
@@ -96,6 +97,8 @@ export default function DashboardPage() {
   const recentBids = data?.recentBids ?? [];
   const recentTenders = data?.recentTenders ?? [];
   const activity = data?.activity ?? [];
+  const { data: notesData, loading: notesLoading } = useApi('/notes?limit=5');
+  const recentNotes = notesData?.items ?? [];
 
   const tenderItems = Object.entries(tendersByStatus)
     .filter(([, value]) => value > 0)
@@ -393,6 +396,49 @@ export default function DashboardPage() {
                 Document library
               </Button>
             </CardBody>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Recent notes"
+              subtitle="Your latest personal notes"
+              action={
+                <Link to="/notes" className="inline-flex items-center gap-1 text-caption font-medium text-primary hover:text-primary-hover">
+                  All notes <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              }
+            />
+            {notesLoading ? (
+              <LoadingState rows={3} />
+            ) : recentNotes.length ? (
+              <ul className="divide-y divide-line">
+                {recentNotes.map((note) => (
+                  <li key={note.id} className="px-5 py-3">
+                    <Link
+                      to={`/notes?note=${note.id}`}
+                      className="block truncate text-caption font-medium text-fg transition hover:text-primary"
+                    >
+                      {note.title || 'Untitled note'}
+                    </Link>
+                    <p className="mt-0.5 truncate text-[11px] text-fg-subtle">
+                      {note.pinned ? 'Pinned · ' : ''}{timeAgo(note.updatedAt)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState
+                compact
+                icon={StickyNote}
+                title="No notes yet"
+                description="Capture clarifications, review points and bid tasks."
+                action={
+                  <Button as={Link} to="/notes?new=1" variant="secondary" size="sm" icon={Plus}>
+                    New note
+                  </Button>
+                }
+              />
+            )}
           </Card>
 
           <Card>

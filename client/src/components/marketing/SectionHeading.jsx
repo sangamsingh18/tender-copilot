@@ -23,12 +23,12 @@ export default function SectionHeading({
             align === 'center' && 'justify-center'
           )}
         >
-          <span className="h-px w-6 bg-[#B49A65]" aria-hidden="true" />
+          <span className="h-px w-6 bg-[#38BDF8]" aria-hidden="true" />
           {eyebrow}
-          {align === 'center' && <span className="h-px w-6 bg-[#B49A65]" aria-hidden="true" />}
+          {align === 'center' && <span className="h-px w-6 bg-[#38BDF8]" aria-hidden="true" />}
         </p>
       )}
-      <h2 className="font-display text-[1.75rem] font-semibold leading-[1.14] tracking-[-0.015em] text-fg sm:text-[2.35rem]">
+      <h2 className="font-display text-[1.75rem] font-bold leading-[1.12] tracking-[-0.025em] text-fg sm:text-[2.25rem]">
         {title}
       </h2>
       {description && (

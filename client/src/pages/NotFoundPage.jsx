@@ -14,7 +14,7 @@ export default function NotFoundPage() {
   return (
     <div className="hero-wash relative flex min-h-screen flex-col overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#B49A65]/70 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#38BDF8]/70 to-transparent" />
         <div className="cinematic-grid absolute inset-0 opacity-60" />
       </div>
 
@@ -33,7 +33,7 @@ export default function NotFoundPage() {
             <Compass size={13} className="text-primary" aria-hidden="true" />
             Page not found
           </span>
-          <p className="mt-7 font-display text-[clamp(4rem,12vw,7rem)] font-semibold leading-none tracking-[-0.02em] text-[#174C3C] dark:text-fg">
+          <p className="mt-7 font-display text-[clamp(4rem,12vw,7rem)] font-semibold leading-none tracking-[-0.02em] text-[#0F172A] dark:text-fg">
             404
           </p>
           <h1 className="mt-4 font-display text-display font-semibold text-fg">

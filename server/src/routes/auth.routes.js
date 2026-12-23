@@ -30,7 +30,7 @@ router.post(
   asyncHandler(async (req, res) => {
     throttle(req, `register:${req.ip}`);
     res.setHeader('Cache-Control', 'private, no-store');
-    const session = await registerLocalUser(req.body || {});
+    const session = await registerLocalUser(req.body || {}, req);
     res.status(201).json(session);
   })
 );
@@ -41,7 +41,7 @@ router.post(
     const email = String(req.body?.email || '').toLowerCase().trim();
     throttle(req, `login:${req.ip}:${email}`);
     res.setHeader('Cache-Control', 'private, no-store');
-    const session = await loginLocalUser(req.body || {});
+    const session = await loginLocalUser(req.body || {}, req);
     attempts.delete(`login:${req.ip}:${email}`);
     res.json(session);
   })
@@ -76,6 +76,12 @@ router.post('/sync', (req, res) => {
 router.post(
   '/logout',
   asyncHandler(async (req, res) => {
+    if (req.auth?.sid) {
+      await req.user.constructor.updateOne(
+        { _id: req.user._id },
+        { $pull: { sessions: { sid: req.auth.sid } } }
+      );
+    }
     await logActivity({
       actor: req.user,
       action: 'auth.logout',

@@ -91,7 +91,7 @@ export default function DashboardLayout() {
             <button
               type="button"
               aria-label="Close navigation"
-              className="absolute inset-0 animate-fade-in bg-[#0B1713]/55 backdrop-blur-[2px]"
+              className="absolute inset-0 animate-fade-in bg-[#0B1220]/55 backdrop-blur-[2px]"
               onClick={() => setMobileOpen(false)}
             />
             <div
@@ -104,7 +104,7 @@ export default function DashboardLayout() {
                 type="button"
                 aria-label="Close navigation"
                 onClick={() => setMobileOpen(false)}
-                className="absolute right-3 top-4 z-10 rounded-md p-1.5 text-[rgb(var(--sidebar-muted))] transition hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[#B49A65]"
+                className="absolute right-3 top-4 z-10 rounded-md p-1.5 text-[rgb(var(--sidebar-muted))] transition hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
               >
                 <X size={17} aria-hidden="true" />
               </button>

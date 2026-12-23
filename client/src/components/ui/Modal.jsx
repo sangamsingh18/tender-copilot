@@ -97,7 +97,7 @@ export default function Modal({
         type="button"
         aria-label="Close dialog"
         tabIndex={-1}
-        className="absolute inset-0 animate-fade-in bg-[#0B1713]/55"
+        className="absolute inset-0 animate-fade-in bg-[#0B1220]/55"
         onClick={() => !busy && closeOnBackdrop && onClose?.()}
       />
       <div

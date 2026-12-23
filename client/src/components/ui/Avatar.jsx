@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { cn } from '../../utils/cn.js';
 import { initials } from '../../utils/format.js';
 
@@ -15,19 +16,32 @@ const TONES = {
   accent: 'bg-accent-soft text-accent ring-1 ring-inset ring-accent/25',
 };
 
-export default function Avatar({ name, size = 'md', tone = 'primary', className = '' }) {
+export default function Avatar({ name, src, size = 'md', tone = 'primary', className = '' }) {
+  const [failed, setFailed] = useState(false);
+  const showImage = Boolean(src) && !failed;
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold',
+        'inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full font-semibold',
         SIZES[size] || SIZES.md,
-        TONES[tone] || TONES.primary,
+        !showImage && (TONES[tone] || TONES.primary),
         className
       )}
-      aria-hidden="true"
+      aria-hidden={showImage ? 'true' : 'true'}
       title={name || undefined}
     >
-      {initials(name)}
+      {showImage ? (
+        <img
+          src={src}
+          alt=""
+          className="h-full w-full object-cover"
+          onError={() => setFailed(true)}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        initials(name)
+      )}
     </span>
   );
 }

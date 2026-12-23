@@ -17,24 +17,25 @@ export default function CtaBand({
 
   return (
     <section className="marketing-section pb-20 pt-4 sm:pb-28">
-      <div className="relative overflow-hidden rounded-2xl bg-[#174C3C] px-5 py-14 text-center text-[#F6F7F2] shadow-panel sm:px-12 sm:py-20">
-        {/* Classic frame details: gold hairline and quiet tonal bands */}
+      <div className="relative overflow-hidden rounded-2xl bg-[#0B1220] px-5 py-14 text-center text-[#F8FAFC] shadow-panel ring-1 ring-white/10 sm:px-12 sm:py-20">
+        {/* Titanium / deep-navy horizon details with ice-blue rim light */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#B49A65] via-[#D6C49E] to-[#B49A65]" />
-          <div className="absolute inset-0 bg-[radial-gradient(70%_90%_at_50%_0%,rgba(255,255,255,0.07),transparent_65%)]" />
-          <div className="absolute left-1/2 top-1/2 h-[26rem] w-[52rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(180,154,101,0.16),transparent_72%)]" />
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7DD3FC] to-transparent" />
+          <div className="absolute inset-0 bg-[radial-gradient(70%_90%_at_50%_0%,rgba(56,189,248,0.22),transparent_65%)]" />
+          <div className="absolute -bottom-56 left-1/2 h-[34rem] w-[68rem] -translate-x-1/2 rounded-[100%] border-t border-[#7DD3FC]/40 bg-[radial-gradient(closest-side,rgba(2,132,199,0.32),transparent_72%)]" />
+          <div className="absolute -bottom-64 left-1/2 h-[36rem] w-[76rem] -translate-x-1/2 rounded-[100%] border-t border-[#7DD3FC]/15" />
         </div>
 
         <div className="relative">
-          <p className="mb-6 inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D6C49E]">
-            <span className="h-px w-6 bg-[#B49A65]" aria-hidden="true" />
+          <p className="mb-6 inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7DD3FC]">
+            <span className="h-px w-6 bg-[#38BDF8]" aria-hidden="true" />
             AI-Powered Tender Intelligence
-            <span className="h-px w-6 bg-[#B49A65]" aria-hidden="true" />
+            <span className="h-px w-6 bg-[#38BDF8]" aria-hidden="true" />
           </p>
-          <h2 className="font-display mx-auto max-w-3xl text-[2rem] font-semibold leading-[1.12] tracking-[-0.015em] text-[#F6F7F2] sm:text-[2.75rem]">
+          <h2 className="font-display mx-auto max-w-3xl text-[1.9rem] font-bold leading-[1.1] tracking-[-0.025em] text-[#F8FAFC] sm:text-[2.75rem]">
             {title}
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[#C6DCD1]">
+          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[#94A3B8]">
             {description}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -42,14 +43,14 @@ export default function CtaBand({
               as={Link}
               to={primaryHref}
               size="lg"
-              className="bg-[#F6F7F2] px-7 font-semibold text-[#174C3C] hover:bg-white focus-visible:ring-offset-[#174C3C]"
+              className="bg-[#38BDF8] px-7 font-semibold text-[#0B1220] hover:bg-[#7DD3FC] focus-visible:ring-offset-[#0B1220]"
               iconRight={ArrowRight}
             >
               {primaryLabel || (authenticated ? 'Open Workspace' : 'Get Started')}
             </Button>
             <Link
               to={secondaryTo}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-white/35 px-7 text-sm font-medium text-[#F6F7F2] transition-colors hover:border-[#D6C49E] hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6C49E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#174C3C]"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/[0.04] px-7 text-sm font-medium text-[#F8FAFC] transition-colors hover:border-[#7DD3FC] hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220]"
             >
               {secondaryLabel}
             </Link>

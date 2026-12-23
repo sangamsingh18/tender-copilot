@@ -8,6 +8,8 @@ import {
   ScrollText,
   Settings,
   ShieldCheck,
+  StickyNote,
+  UserRound,
   Users,
 } from 'lucide-react';
 
@@ -17,7 +19,9 @@ export const WORKSPACE_NAV = [
   { to: '/bids', label: 'My bids', icon: ClipboardList },
   { to: '/company', label: 'Company knowledge', icon: Building2 },
   { to: '/documents', label: 'Documents', icon: FolderOpen },
+  { to: '/notes', label: 'Personal notes', icon: StickyNote },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { to: '/profile', label: 'Profile', icon: UserRound },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -36,6 +40,7 @@ export const BREADCRUMBS = [
   { match: '/bids', items: [{ label: 'Workspace' }, { label: 'My bids' }] },
   { match: '/company', items: [{ label: 'Workspace' }, { label: 'Company knowledge' }] },
   { match: '/documents', items: [{ label: 'Workspace' }, { label: 'Documents' }] },
+  { match: '/notes', items: [{ label: 'Workspace' }, { label: 'Personal notes' }] },
   { match: '/analytics', items: [{ label: 'Workspace' }, { label: 'Analytics' }] },
   { match: '/settings', items: [{ label: 'Workspace' }, { label: 'Settings' }] },
   { match: '/profile', items: [{ label: 'Workspace' }, { label: 'Profile' }] },

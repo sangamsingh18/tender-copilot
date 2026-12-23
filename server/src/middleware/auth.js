@@ -27,12 +27,14 @@ export const requireAuth = asyncHandler(async (req, res, next) => {
   }
 
   let user;
+  let sid = '';
   try {
     if (env.authDevMode && token.startsWith('dev_')) {
       user = await syncUserFromToken(decodeDevToken(token));
     } else {
       const payload = verifySessionToken(token);
       if (!payload) throw new Error('Invalid session token');
+      sid = payload.sid || '';
       user = await resolveSessionUser(payload);
     }
   } catch (err) {
@@ -46,7 +48,7 @@ export const requireAuth = asyncHandler(async (req, res, next) => {
   }
 
   req.user = user;
-  req.auth = { uid: user._id.toString(), email: user.email };
+  req.auth = { uid: user._id.toString(), email: user.email, sid };
   next();
 });
 

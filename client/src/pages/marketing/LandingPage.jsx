@@ -229,12 +229,12 @@ function HeroSection({ primaryHref, authenticated }) {
               className="hero-enter flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent"
               style={{ '--enter-delay': '0ms' }}
             >
-              <span className="h-px w-7 bg-[#B49A65]" aria-hidden="true" />
+              <span className="h-px w-7 bg-[#38BDF8]" aria-hidden="true" />
               AI-Powered Tender Intelligence
             </p>
 
             <h1
-              className="hero-enter font-display mt-5 text-hero text-[#174C3C] dark:text-fg"
+              className="hero-enter font-display mt-5 text-hero text-[#0F172A] dark:text-fg"
               style={{ '--enter-delay': '80ms' }}
             >
               Intelligence for
@@ -284,12 +284,12 @@ function HeroSection({ primaryHref, authenticated }) {
           <div className="hero-enter relative min-w-0" style={{ '--enter-delay': '280ms' }}>
             <div
               aria-hidden="true"
-              className="absolute -right-3 -top-3 hidden h-full w-full rounded-2xl border border-[#B49A65]/45 sm:block"
+              className="absolute -right-3 -top-3 hidden h-full w-full rounded-2xl border border-[#38BDF8]/45 sm:block"
             />
             <div className="relative">
               <div className="mb-2.5 flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-subtle">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#B49A65]" aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" aria-hidden="true" />
                   Illustrative workspace preview
                 </span>
                 <span className="hidden font-mono text-[10px] text-fg-subtle sm:inline">Example data</span>
@@ -398,7 +398,7 @@ function FeaturesSection() {
               >
                 <div className={cn('min-w-0', flipped && 'lg:order-2')}>
                   <p className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-                    <span className="h-px w-6 bg-[#B49A65]" aria-hidden="true" />
+                    <span className="h-px w-6 bg-[#38BDF8]" aria-hidden="true" />
                     {row.eyebrow}
                   </p>
                   <h3 className="font-display mt-4 text-[1.6rem] font-semibold leading-[1.18] tracking-[-0.015em] text-fg sm:text-[2rem]">
@@ -501,7 +501,7 @@ function WorkflowSection() {
               <ScrollReveal as="li" key={item.key} delay={index * 55} className="relative flex items-start gap-4 xl:block">
                 <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-surface text-primary shadow-glow-sm">
                   <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
-                  <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[#B49A65]" aria-hidden="true" />
+                  <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[#38BDF8]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 pt-0.5 xl:pt-4">
                   <p className="font-mono text-[11px] font-medium text-accent">{item.step}</p>
@@ -664,7 +664,7 @@ function PricingPreviewSection() {
                 <>
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-8 top-0 h-[3px] rounded-b bg-gradient-to-r from-[#B49A65] via-[#D6C49E] to-[#B49A65]"
+                    className="pointer-events-none absolute inset-x-8 top-0 h-[3px] rounded-b bg-gradient-to-r from-[#38BDF8] via-[#7DD3FC] to-[#38BDF8]"
                   />
                   <span className="absolute -top-3 left-6">
                     <Badge tone="accent">Recommended</Badge>
@@ -678,7 +678,7 @@ function PricingPreviewSection() {
                 <span
                   className={cn(
                     'flex h-9 w-9 items-center justify-center rounded-lg border',
-                    plan.highlight ? 'border-[#B49A65]/45 bg-gold-soft text-accent' : 'border-line bg-bg text-fg-subtle'
+                    plan.highlight ? 'border-[#38BDF8]/45 bg-gold-soft text-accent' : 'border-line bg-bg text-fg-subtle'
                   )}
                   aria-hidden="true"
                 >

@@ -46,6 +46,13 @@ export class LocalStorageProvider {
     return key;
   }
 
+  async saveBuffer(buffer, key) {
+    const target = this.resolveKey(key);
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, buffer);
+    return key;
+  }
+
   async readFile(key) {
     return fs.readFile(this.resolveKey(key));
   }

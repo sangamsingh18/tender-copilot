@@ -20,6 +20,10 @@ import {
 import dashboardRoutes from './routes/dashboard.routes.js';
 import { documentsRouter } from './routes/documents.routes.js';
 import healthRoutes from './routes/health.routes.js';
+import notesRoutes from './routes/notes.routes.js';
+import notificationsRoutes from './routes/notifications.routes.js';
+import profileRoutes, { avatarPublicRouter } from './routes/profile.routes.js';
+import searchRoutes from './routes/search.routes.js';
 import { riskAssessmentRouter, riskRouter, tenderRiskRouter } from './routes/risk.routes.js';
 import tenderRoutes from './routes/tenders.routes.js';
 
@@ -46,6 +50,7 @@ app.use(express.json({ limit: '1mb' }));
 // Health stays reachable so the UI and container probes can report a bad DB.
 app.use('/api/health', healthRoutes);
 
+app.use('/api/avatars', avatarPublicRouter);
 app.use('/api', requireDatabase);
 app.use('/api/auth', authRoutes);
 app.use('/api/tenders', tenderRiskRouter);
@@ -63,6 +68,10 @@ app.use('/api/documents', documentsRouter);
 app.use('/api/chat', chatRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/profile', profileRoutes);
+app.use('/api/notes', notesRoutes);
+app.use('/api/notifications', notificationsRoutes);
+app.use('/api/search', searchRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });

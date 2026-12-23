@@ -50,7 +50,7 @@ export default function HealthPage() {
   return (
     <div className="hero-wash relative min-h-screen overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#B49A65]/70 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#38BDF8]/70 to-transparent" />
         <div className="cinematic-grid absolute inset-0 opacity-60" />
       </div>
 
@@ -71,7 +71,7 @@ export default function HealthPage() {
           <span className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-success' : 'bg-danger'}`} aria-hidden="true" />
           System status
         </p>
-        <h1 className="font-display text-display font-semibold text-[#174C3C] dark:text-fg">System health</h1>
+        <h1 className="font-display text-display font-semibold text-[#0F172A] dark:text-fg">System health</h1>
         <p className="mt-3 text-sm leading-relaxed text-fg-muted">
           Live diagnostics for the BidQuiver API, database and AI service.
         </p>

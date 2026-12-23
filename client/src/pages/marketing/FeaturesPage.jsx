@@ -107,7 +107,7 @@ export default function FeaturesPage() {
                       <ul className="mt-4 divide-y divide-line">
                         {feature.bullets.map((bullet) => (
                           <li key={bullet} className="flex items-center gap-2.5 py-3 text-caption text-fg-muted">
-                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#B49A65]" aria-hidden="true" />
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#38BDF8]" aria-hidden="true" />
                             <span>{bullet}</span>
                           </li>
                         ))}

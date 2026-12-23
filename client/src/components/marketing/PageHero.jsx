@@ -1,15 +1,16 @@
 import { cn } from '../../utils/cn.js';
 
 /**
- * Classic page header for marketing sub-pages. Ivory surfaces, editorial serif
- * headline and a restrained gold accent rule.
+ * Page header for marketing sub-pages. Titanium surfaces, Manrope headline
+ * and a restrained ice-blue accent rule.
  */
 export default function PageHero({ eyebrow, title, description, children, align = 'left', className = '' }) {
   const centered = align === 'center';
   return (
     <section className={cn('page-hero-wash relative overflow-hidden border-b border-line', className)}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute right-[-10%] top-[-14rem] h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(closest-side,rgba(23,76,60,0.07),transparent_72%)] dark:bg-[radial-gradient(closest-side,rgba(129,180,154,0.1),transparent_72%)]" />
+        <div className="absolute right-[-10%] top-[-14rem] h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(closest-side,rgba(56,189,248,0.22),transparent_72%)]" />
+        <div className="absolute -bottom-40 left-1/2 h-[22rem] w-[70rem] -translate-x-1/2 rounded-[100%] border-t border-[#38BDF8]/20 bg-[radial-gradient(closest-side,rgba(3,105,161,0.1),transparent_75%)]" />
       </div>
 
       <div className="marketing-section relative py-16 sm:py-20 lg:py-24">
@@ -21,12 +22,12 @@ export default function PageHero({ eyebrow, title, description, children, align 
                 centered && 'justify-center'
               )}
             >
-              <span className="h-px w-6 bg-[#B49A65]" aria-hidden="true" />
+              <span className="h-px w-6 bg-[#38BDF8]" aria-hidden="true" />
               {eyebrow}
-              {centered && <span className="h-px w-6 bg-[#B49A65]" aria-hidden="true" />}
+              {centered && <span className="h-px w-6 bg-[#38BDF8]" aria-hidden="true" />}
             </p>
           )}
-          <h1 className="font-display text-display font-semibold text-[#174C3C] dark:text-fg">
+          <h1 className="font-display text-display font-bold text-fg">
             {title}
           </h1>
           {description && (
