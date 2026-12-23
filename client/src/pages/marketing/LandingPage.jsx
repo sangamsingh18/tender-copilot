@@ -222,23 +222,25 @@ function HeroSection({ primaryHref, authenticated }) {
     <section className="hero-wash relative overflow-hidden">
       <HeroBackdrop />
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:pb-24 lg:pt-20">
+      <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:pb-24 lg:pt-20">
         <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.16fr] lg:gap-12">
           <div className="min-w-0">
             <p
-              className="hero-enter flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent"
+              className="hero-enter inline-flex items-center gap-2.5 rounded-full border border-primary/30 bg-primary-soft/60 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent dark:text-primary"
               style={{ '--enter-delay': '0ms' }}
             >
-              <span className="h-px w-7 bg-[#38BDF8]" aria-hidden="true" />
+              <Sparkles size={13} className="text-primary" aria-hidden="true" />
               AI-Powered Tender Intelligence
             </p>
 
             <h1
-              className="hero-enter font-display mt-5 text-hero text-[#0F172A] dark:text-fg"
+              className="hero-enter font-display mt-6 text-hero font-bold leading-[1.02] tracking-[-0.035em]"
               style={{ '--enter-delay': '80ms' }}
             >
-              Intelligence for
-              <br className="hidden sm:block" /> every bid.
+              <span className="block text-fg">Intelligence for</span>
+              <span className="block bg-gradient-to-r from-[#0284C7] via-[#38BDF8] to-[#7DD3FC] bg-clip-text text-transparent dark:from-[#7DD3FC] dark:via-[#38BDF8] dark:to-[#BAE6FD]">
+                every bid.
+              </span>
             </h1>
 
             <p
@@ -253,7 +255,7 @@ function HeroSection({ primaryHref, authenticated }) {
               className="hero-enter mt-8 flex flex-wrap items-center gap-3"
               style={{ '--enter-delay': '240ms' }}
             >
-              <Button as="a" href="#product" size="lg" className="px-7" iconRight={ArrowRight}>
+              <Button as="a" href="#product" size="lg" className="px-7 shadow-glow" iconRight={ArrowRight}>
                 Explore Platform
               </Button>
               <Button
@@ -261,7 +263,7 @@ function HeroSection({ primaryHref, authenticated }) {
                 to={primaryHref}
                 size="lg"
                 variant="secondary"
-                className="cta-glass px-7"
+                className="cta-glass px-7 shadow-sm"
               >
                 {authenticated ? 'Open Workspace' : 'Get Started'}
               </Button>
@@ -769,6 +771,37 @@ function FaqPreviewSection() {
   );
 }
 
+function HighlightsBand() {
+  const items = [
+    { icon: FileSearch, label: 'Page-level source citations', body: 'Every requirement keeps its page reference.' },
+    { icon: GitCompareArrows, label: 'Approval locks', body: 'Approved bids lock editing until reopened.' },
+    { icon: ShieldCheck, label: 'Role-based access', body: 'Admin routes require an admin role.' },
+    { icon: Sparkles, label: 'Decimal-safe totals', body: 'Server-side arithmetic, half-up rounding.' },
+  ];
+  return (
+    <section className="relative border-y border-line bg-surface/60 py-10 sm:py-12">
+      <div className="marketing-section">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {items.map((item) => {
+            const Icon = item.icon;
+            return (
+              <li key={item.label} className="flex items-start gap-3 rounded-xl border border-line bg-bg px-4 py-3.5 transition-colors hover:border-primary/35">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary-soft text-primary">
+                  <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-sm font-semibold text-fg">{item.label}</span>
+                  <span className="mt-0.5 block text-caption leading-relaxed text-fg-muted">{item.body}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export default function LandingPage() {
   const { status, isAdmin } = useAuth();
   const authenticated = status === 'authenticated';
@@ -777,6 +810,7 @@ export default function LandingPage() {
   return (
     <>
       <HeroSection primaryHref={primaryHref} authenticated={authenticated} />
+      <HighlightsBand />
       <ShowcaseSection />
       <FeaturesSection />
       <WorkflowSection />
