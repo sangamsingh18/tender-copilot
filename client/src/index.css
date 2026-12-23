@@ -417,19 +417,21 @@
   }
 
   .sidebar-item {
-    @apply flex h-9 items-center gap-2.5 rounded-md text-label transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC];
+    @apply flex h-9 items-center gap-2.5 rounded-lg text-label transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC];
     color: rgb(var(--sidebar-muted));
   }
 
   .sidebar-item:hover {
-    background-color: rgb(var(--sidebar-active) / 0.07);
+    background-color: rgb(var(--sidebar-active) / 0.08);
     color: rgb(var(--sidebar-fg));
+    transform: translateX(2px);
   }
 
   .sidebar-item-active {
-    background-color: rgb(var(--sidebar-active) / 0.11);
+    background-color: rgb(var(--sidebar-active) / 0.14);
     color: rgb(var(--sidebar-fg));
     font-weight: 600;
+    box-shadow: inset 0 0 0 1px rgb(var(--sidebar-active) / 0.18);
   }
 
   /* Rich-text notes editor ------------------------------------------------- */

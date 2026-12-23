@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom';
 import { PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
 import BrandMark from '../BrandMark.jsx';
+import Avatar from '../ui/Avatar.jsx';
 import Tooltip from '../ui/Tooltip.jsx';
 import { ADMIN_NAV, WORKSPACE_NAV } from '../../config/nav.js';
 import { cn } from '../../utils/cn.js';
@@ -58,7 +59,7 @@ export default function Sidebar({
   onNavigate,
   showCollapse = true,
 }) {
-  const { isAdmin } = useAuth();
+  const { isAdmin, profile } = useAuth();
 
   return (
     <div className="sidebar-surface flex h-full flex-col">
@@ -132,7 +133,25 @@ export default function Sidebar({
         )}
       </nav>
 
-      <div className="shrink-0 border-t border-white/12 p-3">
+      <div className="shrink-0 border-t border-white/12 p-3 space-y-2">
+        {!collapsed && profile && (
+          <div className="flex items-center gap-2.5 rounded-lg border border-white/15 bg-white/[0.07] px-3 py-2.5">
+            <Avatar
+              name={profile.displayName || profile.email}
+              src={profile.photoURL}
+              size="sm"
+              tone="accent"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[12px] font-semibold text-white">
+                {profile.displayName || 'User'}
+              </p>
+              <p className="truncate text-[10px] text-[rgb(var(--sidebar-muted))]">
+                {profile.email}
+              </p>
+            </div>
+          </div>
+        )}
         {collapsed ? (
           <button
             type="button"
