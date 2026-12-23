@@ -355,6 +355,10 @@ export default function ProfilePage() {
   };
 
   const photoURL = profile?.photoURL || '';
+  const [photoLoadFailed, setPhotoLoadFailed] = useState(false);
+  useEffect(() => {
+    setPhotoLoadFailed(false);
+  }, [photoURL]);
   const name = profile?.displayName || 'Account';
 
   return (
@@ -382,8 +386,13 @@ export default function ProfilePage() {
         <CardBody className="-mt-12 flex flex-col gap-5 pb-6 sm:-mt-14 sm:flex-row sm:items-end">
           <div className="relative shrink-0">
             <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-surface bg-primary-solid text-2xl font-semibold text-on-primary shadow-lg sm:h-28 sm:w-28">
-              {photoURL ? (
-                <img src={resolveAssetUrl(photoURL)} alt={`${name} profile photo`} className="h-full w-full object-cover" />
+              {photoURL && !photoLoadFailed ? (
+                <img
+                  src={resolveAssetUrl(photoURL)}
+                  alt={`${name} profile photo`}
+                  className="h-full w-full object-cover"
+                  onError={() => setPhotoLoadFailed(true)}
+                />
               ) : (
                 initials(name || profile?.email)
               )}

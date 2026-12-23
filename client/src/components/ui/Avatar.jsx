@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { cn } from '../../utils/cn.js';
 import { initials, resolveAssetUrl } from '../../utils/format.js';
 
@@ -18,6 +18,11 @@ const TONES = {
 
 export default function Avatar({ name, src, size = 'md', tone = 'primary', className = '' }) {
   const [failed, setFailed] = useState(false);
+  // Reset the failure flag whenever the source changes so a newly uploaded
+  // photo is never hidden behind a stale load error.
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
   const showImage = Boolean(src) && !failed;
   return (
     <span

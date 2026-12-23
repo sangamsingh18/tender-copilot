@@ -24,6 +24,7 @@ import {
 import { publishProfile } from '../features/auth/AuthProvider.jsx';
 import Badge, { RoleBadge } from '../components/ui/Badge.jsx';
 import Button from '../components/ui/Button.jsx';
+import Avatar from '../components/ui/Avatar.jsx';
 import { Card, CardBody, CardHeader } from '../components/ui/Card.jsx';
 import { Field, Input, Select, Switch } from '../components/ui/Field.jsx';
 import Modal from '../components/ui/Modal.jsx';
@@ -708,13 +709,7 @@ export default function SettingsPage() {
             <CardHeader title="Account" />
             <CardBody className="space-y-3 text-sm">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-solid text-sm font-semibold text-on-primary">
-                  {profile?.photoURL ? (
-                    <img src={resolveAssetUrl(profile.photoURL)} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    (profile?.displayName || profile?.email || '?').slice(0, 2).toUpperCase()
-                  )}
-                </span>
+                <Avatar name={profile?.displayName || profile?.email} src={profile?.photoURL} size="lg" tone="primary" />
                 <div className="min-w-0">
                   <p className="truncate font-medium text-fg">{profile?.displayName || 'Account'}</p>
                   <p className="truncate text-caption text-fg-subtle">{profile?.email}</p>
