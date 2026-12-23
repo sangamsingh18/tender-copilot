@@ -10,6 +10,7 @@ const WIDTH_KEY = 'tc.sidebarWidth';
 const MIN_WIDTH = 72;
 const MAX_WIDTH = 360;
 const DEFAULT_WIDTH = 268;
+const COLLAPSED_WIDTH = 76;
 
 function readWidth() {
   try {
