@@ -75,8 +75,9 @@ export function verifySessionToken(token) {
 const normalizeEmail = (value) => String(value || '').trim().toLowerCase();
 
 function assertCredentials(email, password) {
-  if (!email || !email.includes('@')) throw httpError(400, 'Enter a valid email address');
-  if (!password || String(password).length < 8) {
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw httpError(400, 'Enter a valid email address');
+  if (typeof password !== 'string' || password.length > 128) throw httpError(400, 'Enter a password of 8 to 128 characters');
+  if (password.length < 8) {
     throw httpError(400, 'Password must be at least 8 characters');
   }
 }
@@ -106,35 +107,20 @@ export function issueSession(user, req) {
   return createSessionToken(user, sid);
 }
 
-/**
- * Creates a local account. If an account with this email exists without a
- * password (for example one created by an earlier token-based build), the first
- * password set claims that account instead of failing.
- */
+/** Only administrators may provision privileged or legacy accounts. */
 export async function registerLocalUser({ name, email, password }, req) {
   const normalized = normalizeEmail(email);
   assertCredentials(normalized, password);
   if (!String(name || '').trim()) throw httpError(400, 'Enter your full name');
 
-  let user = await User.findOne({ email: normalized }).select('+passwordHash');
-  if (user?.passwordHash) {
-    throw httpError(409, 'An account with this email already exists. Sign in instead.');
+  if (env.adminEmails.includes(normalized) || await User.exists({ email: normalized })) {
+    throw httpError(409, 'Account unavailable. Sign in or contact your administrator.');
   }
-
-  const displayName = String(name).trim().slice(0, 80);
-  if (user) {
-    user.passwordHash = hashPassword(String(password));
-    user.displayName = user.displayName || displayName;
-    user.status = 'active';
-  } else {
-    user = new User({
-      email: normalized,
-      displayName,
-      passwordHash: hashPassword(String(password)),
-      role: env.adminEmails.includes(normalized) ? 'admin' : 'user',
-    });
-  }
-  if (env.adminEmails.includes(normalized)) user.role = 'admin';
+  const user = new User({
+    email: normalized,
+    displayName: String(name).trim().slice(0, 80),
+    passwordHash: hashPassword(String(password)),
+  });
   user.lastLoginAt = new Date();
   const token = issueSession(user, req);
   await user.save();
@@ -154,7 +140,6 @@ export async function loginLocalUser({ email, password }, req) {
     throw httpError(403, 'Your account has been disabled. Please contact an administrator.');
   }
 
-  if (env.adminEmails.includes(normalized) && user.role !== 'admin') user.role = 'admin';
   user.lastLoginAt = new Date();
   const token = issueSession(user, req);
   await user.save();
@@ -180,9 +165,6 @@ export async function resolveSessionUser(payload) {
       ).catch(() => undefined);
     }
   }
-  if (env.adminEmails.includes(user.email) && user.role !== 'admin') {
-    user.role = 'admin';
-    await user.save();
-  }
+
   return user;
 }

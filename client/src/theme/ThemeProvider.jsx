@@ -9,8 +9,7 @@ function readStoredTheme() {
   if (typeof window === 'undefined') return 'light';
   try {
     const stored = window.localStorage.getItem(THEME_KEY);
-    // Forest Green & Ivory (light) is the default; an explicit stored choice wins.
-    return stored === 'light' || stored === 'dark' ? stored : 'light';
+    return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'light';
   } catch {
     return 'light';
   }
@@ -38,6 +37,7 @@ function readReduceMotion() {
 }
 
 export function ThemeProvider({ children }) {
+  const [systemDark, setSystemDark] = useState(systemPrefersDark);
   const [theme, setThemeState] = useState(readStoredTheme);
   const [reduceMotion, setReduceMotionState] = useState(readReduceMotion);
 
@@ -48,7 +48,8 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     if (theme !== 'system' || !window.matchMedia) return undefined;
     const query = window.matchMedia('(prefers-color-scheme: dark)');
-    const listener = () => applyTheme('system');
+    const listener = () => { setSystemDark(query.matches); applyTheme('system'); };
+    listener();
     query.addEventListener('change', listener);
     return () => query.removeEventListener('change', listener);
   }, [theme]);
@@ -60,17 +61,16 @@ export function ThemeProvider({ children }) {
   const setTheme = useCallback((next) => {
     setThemeState(next);
     try {
-      if (next === 'system') window.localStorage.removeItem(THEME_KEY);
-      else window.localStorage.setItem(THEME_KEY, next);
+      window.localStorage.setItem(THEME_KEY, next);
     } catch {
       /* storage unavailable — the in-memory preference still applies */
     }
   }, []);
 
   const resolved = useMemo(() => {
-    if (theme === 'system') return systemPrefersDark() ? 'dark' : 'light';
+    if (theme === 'system') return systemDark ? 'dark' : 'light';
     return theme;
-  }, [theme]);
+  }, [theme, systemDark]);
 
   const toggleTheme = useCallback(() => {
     // Toggle from the theme that is actually showing, not from the OS preference,

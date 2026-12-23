@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useId, useState } from 'react';
 import { cn } from '../../utils/cn.js';
 
@@ -11,21 +12,25 @@ const POSITIONS = {
 export default function Tooltip({ label, children, position = 'top', className = '' }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const show = (event) => setOpen(event.currentTarget.getBoundingClientRect());
 
   if (!label) return children;
 
   return (
     <span
       className={cn('relative inline-flex', className)}
-      onMouseEnter={() => setOpen(true)}
+      onMouseEnter={show}
       onMouseLeave={() => setOpen(false)}
-      onFocusCapture={() => setOpen(true)}
+      onFocusCapture={show}
       onBlurCapture={() => setOpen(false)}
     >
       <span aria-describedby={open ? id : undefined} className="inline-flex">
         {children}
       </span>
-      {open && (
+      {open && position === 'right' && createPortal(
+        <span id={id} role="tooltip" className="pointer-events-none fixed z-[80] -translate-y-1/2 rounded-md border border-line bg-fg px-2 py-1 text-xs text-bg shadow-md"
+          style={{left:open.right + 8,top:open.top + open.height / 2}}>{label}</span>, document.body)}
+      {open && position !== 'right' && (
         <span
           role="tooltip"
           id={id}

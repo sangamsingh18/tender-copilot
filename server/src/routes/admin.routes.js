@@ -1,3 +1,5 @@
+import { adminBilling } from '../services/payment/payment.admin.js';
+import { Subscription } from '../models/subscription.model.js';
 import { Router } from 'express';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import { ActivityLog } from '../models/activity-log.model.js';
@@ -21,7 +23,8 @@ import { enumValue, escapeRegex, optionalEnum, pagination } from '../utils/valid
 
 const router = Router();
 
-router.use(requireAuth, requireAdmin);
+router.use(requireAuth, requireAdmin, (req,res,next)=>{res.set('Cache-Control','private, no-store');next();});
+router.use('/billing',adminBilling);
 
 router.get(
   '/stats',
@@ -34,6 +37,7 @@ router.get(
       activeUsers,
       activeLast30Days,
       newUsersLast7Days,
+      registrations,
       totalTenders,
       tendersByStatus,
       documentTotals,
@@ -52,6 +56,11 @@ router.get(
       User.countDocuments({ status: 'active' }),
       User.countDocuments({ status: 'active', lastLoginAt: { $gte: thirtyDaysAgo } }),
       User.countDocuments({ createdAt: { $gte: sevenDaysAgo } }),
+      User.aggregate([
+        { $match: { createdAt: { $gte: thirtyDaysAgo } } },
+        { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, count: { $sum: 1 } } },
+        { $sort: { _id: 1 } },
+      ]),
       Tender.countDocuments(),
       Tender.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
       Tender.aggregate([
@@ -65,7 +74,7 @@ router.get(
       ]),
       User.find().sort({ createdAt: -1 }).limit(5),
       Tender.find().populate('owner', 'email displayName').sort({ createdAt: -1 }).limit(5),
-      ActivityLog.find().sort({ createdAt: -1 }).limit(8),
+      ActivityLog.find({entityType:{$ne:"note"}}).sort({ createdAt: -1 }).limit(8),
       indexingOverview(),
       Message.aggregate([
         { $match: { role: 'assistant' } },
@@ -126,12 +135,13 @@ router.get(
         activeUsers,
         activeLast30Days,
         newUsersLast7Days,
+        registrations,
         totalTenders,
         documentsProcessed: documentTotals[0]?.documents ?? 0,
         pipelineValue: documentTotals[0]?.value ?? 0,
         tendersByStatus: statusCounts,
       },
-      recentUsers: recentUsers.map((user) => user.toPublicJSON()),
+      recentUsers: recentUsers.map(({id,displayName,email,role,status,photoURL,createdAt})=>({id,displayName,email,role,status,photoURL,createdAt})),
       recentTenders: recentTenders.map((tender) => tender.toPublicJSON()),
       recentActivity: recentActivity.map((entry) => entry.toPublicJSON()),
     });
@@ -245,7 +255,7 @@ router.get(
     if (req.query.role) filter.role = optionalEnum(req.query.role, 'role', ['user', 'admin']);
     if (req.query.status) filter.status = optionalEnum(req.query.status, 'status', ['active', 'disabled']);
     if (req.query.search) {
-      const term = new RegExp(escapeRegex(req.query.search), 'i');
+      const term = new RegExp(escapeRegex(String(req.query.search).slice(0, 120)), 'i');
       filter.$or = [{ email: term }, { displayName: term }];
     }
 
@@ -254,8 +264,11 @@ router.get(
       User.countDocuments(filter),
     ]);
 
+    const subscriptions = await Subscription.find({ owner: { $in: items.map(user => user._id) } });
+    const byOwner = new Map(subscriptions.map(sub => [String(sub.owner),sub.toPublicJSON()]));
     res.json({
-      items: items.map((user) => user.toPublicJSON()),
+      items: items.map(({ id, displayName, email, role, status, photoURL, createdAt, lastLoginAt }) =>
+        ({ id, displayName, email, role, status, photoURL, createdAt, lastLoginAt, subscription: byOwner.get(id) })),
       total,
       page,
       limit,
@@ -268,6 +281,7 @@ router.patch(
   '/users/:id/role',
   asyncHandler(async (req, res) => {
     const role = enumValue(req.body.role, 'role', ['user', 'admin']);
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id)) throw httpError(400, 'Invalid user id');
     const target = await User.findById(req.params.id);
     if (!target) throw httpError(404, 'User not found');
 
@@ -277,6 +291,8 @@ router.patch(
 
     const previous = target.role;
     target.role = role;
+    target.sessions = [];
+    target.tokenVersion += 1;
     await target.save();
 
     await logActivity({
@@ -296,6 +312,7 @@ router.patch(
   '/users/:id/status',
   asyncHandler(async (req, res) => {
     const status = enumValue(req.body.status, 'status', ['active', 'disabled']);
+    if (!/^[a-f0-9]{24}$/i.test(req.params.id)) throw httpError(400, 'Invalid user id');
     const target = await User.findById(req.params.id);
     if (!target) throw httpError(404, 'User not found');
 
@@ -305,6 +322,8 @@ router.patch(
 
     const previous = target.status;
     target.status = status;
+    target.sessions = [];
+    target.tokenVersion += 1;
     await target.save();
 
     await logActivity({
@@ -328,7 +347,7 @@ router.get(
 
     if (req.query.status) filter.status = optionalEnum(req.query.status, 'status', TENDER_STATUSES);
     if (req.query.search) {
-      const term = new RegExp(escapeRegex(req.query.search), 'i');
+      const term = new RegExp(escapeRegex(String(req.query.search).slice(0, 120)), 'i');
       filter.$or = [{ title: term }, { buyer: term }, { referenceNumber: term }];
     }
 
@@ -356,6 +375,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const { page, limit, skip } = pagination(req.query);
     const filter = {};
+    filter.entityType = { $ne: 'note' };
     // Exact match: actions are dotted identifiers, not regex patterns.
     if (req.query.action) filter.action = String(req.query.action).trim();
 

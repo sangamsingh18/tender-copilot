@@ -9,10 +9,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 
-const API = 'http://127.0.0.1:5000/api';
+const API = process.env.API_URL || 'http://127.0.0.1:5000/api';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = process.env.PHASE4_FIXTURES || path.resolve(HERE, '../../ai-service/tests/fixtures');
-const MONGODB_URI = 'mongodb://127.0.0.1:27017/tender_copilot';
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/tender_copilot';
 
 const token = (uid, email, name) =>
   'dev_' + Buffer.from(JSON.stringify({ uid, email, name })).toString('base64url');

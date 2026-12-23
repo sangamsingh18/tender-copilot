@@ -34,7 +34,7 @@ router.get(
       service: 'server',
       environment: env.nodeEnv,
       database: dbState.connected ? 'connected' : 'disconnected',
-      databaseError: dbState.lastError,
+      databaseError: env.isProduction ? null : dbState.lastError,
       aiService,
       auth: {
         mode: 'local',

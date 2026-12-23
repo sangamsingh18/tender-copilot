@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -26,7 +26,8 @@ import SectionHeading from '../../components/marketing/SectionHeading.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { FAQ_CATEGORIES } from '../../data/faq.js';
-import { PLANS, PRICING_NOTICE } from '../../data/pricing.js';
+import { useApi } from '../../hooks/useApi.js';
+import { PLANS, PRICING_NOTICE, priceFor } from '../../data/pricing.js';
 import { SOLUTIONS } from '../../data/solutions.js';
 import { WORKFLOW } from '../../data/workflow.js';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -222,24 +223,24 @@ function HeroSection({ primaryHref, authenticated }) {
     <section className="hero-wash relative overflow-hidden">
       <HeroBackdrop />
 
-      <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:pb-24 lg:pt-20">
+      <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:pb-16 lg:pt-14">
         <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.16fr] lg:gap-12">
           <div className="min-w-0">
             <p
-              className="hero-enter inline-flex items-center gap-2.5 rounded-full border border-primary/30 bg-primary-soft/60 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent dark:text-primary"
+              className="hero-enter inline-flex items-center gap-2.5 rounded-full border border-primary/30 bg-primary-soft/60 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent dark:text-primary"
               style={{ '--enter-delay': '0ms' }}
             >
               <Sparkles size={13} className="text-primary" aria-hidden="true" />
-              AI-Powered Tender Intelligence
+              AI tender management
             </p>
 
             <h1
               className="hero-enter font-display mt-6 text-hero font-bold leading-[1.02] tracking-[-0.035em]"
               style={{ '--enter-delay': '80ms' }}
             >
-              <span className="block text-fg">Intelligence for</span>
-              <span className="block bg-gradient-to-r from-[#0284C7] via-[#38BDF8] to-[#7DD3FC] bg-clip-text text-transparent dark:from-[#7DD3FC] dark:via-[#38BDF8] dark:to-[#BAE6FD]">
-                every bid.
+              <span className="block text-fg">From tender</span>
+              <span className="block bg-gradient-to-r from-accent via-primary-hover to-accent bg-clip-text text-transparent dark:from-[#7DD3FC] dark:via-[#38BDF8] dark:to-[#BAE6FD]">
+                to final bid.
               </span>
             </h1>
 
@@ -247,16 +248,15 @@ function HeroSection({ primaryHref, authenticated }) {
               className="hero-enter mt-6 max-w-xl text-[16px] leading-[1.7] text-fg-muted sm:text-[17px]"
               style={{ '--enter-delay': '160ms' }}
             >
-              Analyze complex tender documents, identify compliance gaps, assess risks, and build
-              competitive proposals with one intelligent workspace.
+              Find requirements in tender documents, check compliance and draft proposals with AI. Review every claim against the source before approval.
             </p>
 
             <div
-              className="hero-enter mt-8 flex flex-wrap items-center gap-3"
+              className="hero-enter mt-8 flex flex-wrap items-center gap-3 max-sm:[&>*]:w-full"
               style={{ '--enter-delay': '240ms' }}
             >
               <Button as="a" href="#product" size="lg" className="px-7 shadow-glow" iconRight={ArrowRight}>
-                Explore Platform
+                Explore the workspace
               </Button>
               <Button
                 as={Link}
@@ -273,7 +273,7 @@ function HeroSection({ primaryHref, authenticated }) {
               className="hero-enter mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-line pt-6 text-caption text-fg-muted"
               style={{ '--enter-delay': '320ms' }}
             >
-              {['Page-level source citations', 'Decimal-safe financial totals', 'Human approval locks'].map((item) => (
+              {['Page-level source citations', 'Precise bid totals', 'Reviewer approval'].map((item) => (
                 <li key={item} className="inline-flex items-center gap-2">
                   <Check size={14} className="text-primary" aria-hidden="true" />
                   {item}
@@ -638,16 +638,27 @@ function SecuritySection() {
 }
 
 function PricingPreviewSection() {
+  const section = useRef(null);
+  const [nearby, setNearby] = useState(false);
+  useEffect(() => {
+    if (!window.IntersectionObserver) { setNearby(true); return; }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setNearby(true); observer.disconnect(); }
+    }, { rootMargin: '600px' });
+    observer.observe(section.current);
+    return () => observer.disconnect();
+  }, []);
+  const { data: config } = useApi('/billing/config', {enabled: nearby});
   const [billingCycle, setBillingCycle] = useState('monthly');
   return (
-    <section id="pricing" className="relative scroll-mt-20 border-y border-line bg-bg-subtle/60 py-20 sm:py-28">
+    <section ref={section} id="pricing" className="relative scroll-mt-20 border-y border-line bg-bg-subtle/60 py-20 sm:py-28">
       <div className="marketing-section">
         <ScrollReveal>
           <SectionHeading
             align="center"
             eyebrow="Pricing"
             title="Clear capability tiers for bid teams"
-            description="Plans below reflect the platform capability split. Subscribe monthly or yearly; no commercial prices are hardcoded in this deployment."
+            description="Compare tools for document review, proposal writing and team oversight."
           />
         </ScrollReveal>
         <ScrollReveal delay={60} className="mt-8 flex justify-center">
@@ -709,8 +720,8 @@ function PricingPreviewSection() {
               </div>
               <p className="mt-1.5 text-caption text-fg-muted">{plan.tagline}</p>
               <div className="mt-6 border-t border-line pt-5">
-                <p className="font-heading text-2xl font-semibold tracking-[-0.02em] text-fg">{plan.price}</p>
-                <p className="mt-0.5 text-caption text-fg-subtle">{plan.priceNote}</p>
+                <p className="font-heading text-2xl font-semibold tracking-[-0.02em] text-fg">{priceFor(config, plan, billingCycle)}</p>
+                <p className="mt-0.5 text-caption text-fg-subtle">{config?.prices?.[plan.key]?.[billingCycle] ? 'Billed ' + billingCycle : 'Contact your administrator'}</p>
               </div>
               <ul className="mt-6 flex-1 space-y-2.5">
                 {plan.features.slice(0, 6).map((feature) => (
@@ -724,13 +735,13 @@ function PricingPreviewSection() {
               </ul>
               <Button
                 as={Link}
-                to={`/pricing?cycle=${billingCycle}`}
+                to={`/pricing?cycle=${billingCycle}#${plan.key}`}
                 variant={plan.highlight ? 'primary' : 'secondary'}
                 className="mt-7"
                 fullWidth
                 iconRight={ArrowRight}
               >
-                {plan.cta.label}
+                View {plan.name} details
               </Button>
             </ScrollReveal>
           ))}

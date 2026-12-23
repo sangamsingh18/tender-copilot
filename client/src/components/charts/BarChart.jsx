@@ -17,7 +17,8 @@ export default function BarChart({
 }) {
   const [hover, setHover] = useState(null);
   const allValues = series.flatMap((item) => item.values.map((value) => Number(value) || 0));
-  const max = Math.max(1, ...allValues);
+  const max = stacked ? Math.max(1, ...labels.map((_, i) =>
+    series.reduce((sum, item) => sum + (Number(item.values[i]) || 0), 0))) : Math.max(1, ...allValues);
   const hasData = labels.length > 0 && allValues.some((value) => value > 0);
 
   if (!labels.length) {
@@ -44,6 +45,9 @@ export default function BarChart({
             <div
               key={`${label}-${index}`}
               className="group relative flex h-full min-w-0 flex-1 flex-col justify-end"
+              tabIndex={0}
+              onFocus={() => setHover(index)}
+              onBlur={() => setHover(null)}
               onMouseEnter={() => setHover(index)}
               onMouseLeave={() => setHover(null)}
             >
@@ -75,7 +79,6 @@ export default function BarChart({
                           className="w-full transition-[height] duration-500"
                           style={{
                             height: `${heightPercent}%`,
-                            minHeight: value > 0 ? 3 : 0,
                             backgroundColor: item.color,
                             opacity: hover === null || hover === index ? 1 : 0.45,
                           }}
@@ -84,9 +87,9 @@ export default function BarChart({
                     })}
                   </div>
                 ) : (
-                  series.map((item, seriesIndex) => {
+                  series.map((item) => {
                     const value = Number(item.values[index]) || 0;
-                    const heightPercent = Math.max(value > 0 ? 3 : 0, (value / max) * 100);
+                    const heightPercent = (value / max) * 100;
                     return (
                       <div
                         key={item.key}

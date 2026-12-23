@@ -25,7 +25,7 @@ export async function createNotification({ user, type, title, body = '', link = 
     return await Notification.findOneAndUpdate(
       { user: user._id || user, dedupeKey },
       { $setOnInsert: { user: user._id || user, type, title, body, link } },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     );
   } catch {
     // Duplicate insert race or validation issue must never break the main action.

@@ -11,6 +11,9 @@ const router = Router();
 const WINDOW_MS = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 20;
 const attempts = new Map();
+setInterval(() => {
+  for (const [key, entry] of attempts) if (entry.resetAt <= Date.now()) attempts.delete(key);
+}, WINDOW_MS).unref();
 
 function throttle(req, key) {
   const now = Date.now();
@@ -31,6 +34,7 @@ router.post(
     throttle(req, `register:${req.ip}`);
     res.setHeader('Cache-Control', 'private, no-store');
     const session = await registerLocalUser(req.body || {}, req);
+    await logActivity({actor:{...session.user,_id:session.user.id}, action:'auth.register', entityType:'user',entityId:session.user.id,description:'Account registered',req});
     res.status(201).json(session);
   })
 );
@@ -39,10 +43,13 @@ router.post(
   '/login',
   asyncHandler(async (req, res) => {
     const email = String(req.body?.email || '').toLowerCase().trim();
+    throttle(req, 'login-ip:' + req.ip);
+    if (email.length > 254) throw httpError(400, 'Invalid email');
     throttle(req, `login:${req.ip}:${email}`);
     res.setHeader('Cache-Control', 'private, no-store');
     const session = await loginLocalUser(req.body || {}, req);
     attempts.delete(`login:${req.ip}:${email}`);
+    await logActivity({actor:{...session.user,_id:session.user.id}, action:'auth.login', entityType:'user',entityId:session.user.id,description:'Signed in',req});
     res.json(session);
   })
 );

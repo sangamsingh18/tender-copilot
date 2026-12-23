@@ -9,8 +9,13 @@ const paymentSchema = new mongoose.Schema(
     currency: { type: String, required: true, default: 'INR' },
     razorpayOrderId: { type: String, required: true, unique: true, index: true },
     razorpayPaymentId: { type: String, default: '', index: true, sparse: true },
-    razorpaySignature: { type: String, default: '' },
-    status: { type: String, enum: ['created', 'captured', 'failed', 'refunded'], default: 'created', index: true },
+    pendingKey: { type: String, unique: true, sparse: true },
+    method: String,
+    invoiceId: String,
+    refundState: String,
+    refundId: String,
+    refundedAmount: { type: Number, default: 0 },
+    status: { type: String, enum: ['created', 'captured', 'failed', 'cancelled', 'refunded'], default: 'created', index: true },
     failureReason: { type: String, default: '' },
     capturedAt: { type: Date, default: null },
     metadata: { type: mongoose.Schema.Types.Mixed, default: {} },
@@ -18,6 +23,7 @@ const paymentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+paymentSchema.index({ createdAt: -1 });
 paymentSchema.index({ owner: 1, createdAt: -1 });
 
 paymentSchema.methods.toPublicJSON = function toPublicJSON() {
@@ -30,6 +36,11 @@ paymentSchema.methods.toPublicJSON = function toPublicJSON() {
     razorpayOrderId: this.razorpayOrderId,
     razorpayPaymentId: this.razorpayPaymentId,
     status: this.status,
+    method: this.method,
+    invoiceId: this.invoiceId,
+    receipt: this.metadata?.receipt,
+    refundState: this.refundState,
+    refundedAmount: this.refundedAmount,
     failureReason: this.failureReason,
     capturedAt: this.capturedAt,
     createdAt: this.createdAt,

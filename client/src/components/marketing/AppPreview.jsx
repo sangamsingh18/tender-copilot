@@ -25,7 +25,7 @@ function Chrome({ children, title = 'BidQuiver Workspace', activeNav = 'Tenders'
         </span>
       </div>
       <div className="flex min-h-[300px]">
-        <div className="hidden w-40 shrink-0 bg-[#0F172A] p-3 text-[#F8FAFC] dark:bg-[#09090B] sm:block">
+        <div className="hidden w-40 shrink-0 bg-[rgb(var(--sidebar-bg))] p-3 text-[#F8FAFC] dark:bg-[#09090B] sm:block">
           <div className="mb-4 flex items-center gap-2 px-1.5">
             <BrandMark variant="mark" tone="dark" size={18} />
             <span className="font-heading text-[12px] font-bold tracking-[-0.01em] text-[#F8FAFC]">BidQuiver</span>

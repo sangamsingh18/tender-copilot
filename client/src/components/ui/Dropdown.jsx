@@ -92,7 +92,7 @@ export default function Dropdown({
             if (event.target.closest('[data-menu-item]')) close();
           }}
           className={cn(
-            'absolute z-40 mt-2 animate-scale-in rounded-xl border border-line bg-surface-elevated p-1.5 shadow-lg focus:outline-none',
+            'absolute max-w-[calc(100vw-1rem)] max-h-[70dvh] overflow-y-auto max-sm:fixed max-sm:inset-x-2 max-sm:top-14 max-sm:mx-auto z-40 mt-2 animate-scale-in rounded-xl border border-line bg-surface-elevated p-1.5 shadow-lg focus:outline-none',
             'origin-top',
             ALIGN[align] || ALIGN.right,
             width,

@@ -47,6 +47,7 @@ const userSchema = new mongoose.Schema(
     emailVerified: { type: Boolean, default: false },
     displayName: { type: String, trim: true, default: '' },
     username: { type: String, trim: true, lowercase: true, default: undefined },
+    avatarBytes: { type: Buffer, select: false },
     photoURL: { type: String, default: '' },
     phone: { type: String, trim: true, default: '', maxlength: 30 },
     designation: { type: String, trim: true, default: '', maxlength: 100 },
@@ -67,6 +68,8 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+userSchema.index({ photoURL: 1 }, { partialFilterExpression: { photoURL: { $gt: "" } } });
+userSchema.index({ createdAt: -1 });
 userSchema.index({ username: 1 }, { unique: true, sparse: true });
 
 function publicPreferences(prefs) {

@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 
-dotenv.config({ override: true });
+dotenv.config();
 
 const num = (value, fallback) => {
   const parsed = Number(value);
@@ -28,6 +28,10 @@ const normalizeServiceUrl = (value, fallback) => {
 };
 
 const nodeEnv = process.env.NODE_ENV || 'development';
+if (nodeEnv === 'production' && (!process.env.AUTH_SESSION_SECRET?.trim() ||
+    process.env.AUTH_SESSION_SECRET === 'tender-copilot-local-dev-secret')) {
+  throw new Error('Set a private AUTH_SESSION_SECRET before starting production.');
+}
 const clientUrls = originList(process.env.CLIENT_URL || 'http://localhost:5173');
 
 export const env = {
@@ -40,7 +44,7 @@ export const env = {
   aiServiceUrl: normalizeServiceUrl(process.env.AI_SERVICE_URL, 'http://localhost:8000'),
   uploadMaxMb: num(process.env.UPLOAD_MAX_MB, 25),
   maxUploadFiles: num(process.env.UPLOAD_MAX_FILES, 5),
-  // Comma separated bootstrap admins. These accounts are promoted on sign-in.
+  // Reserved addresses. Local sign-in uses the stored role only.
   adminEmails: list(process.env.ADMIN_EMAILS),
   // Local-only escape hatch that lets the automated suites use fixed test identities.
   // It can never be enabled in production (see below).
@@ -100,6 +104,8 @@ export const env = {
   },
   billing: {
     // Razorpay credentials. Leave empty to disable payments in this deployment.
+    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
+    refundsEnabled: process.env.BILLING_REFUNDS_ENABLED === 'true',
     razorpayKeyId: process.env.RAZORPAY_KEY_ID || '',
     razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET || '',
     currency: process.env.RAZORPAY_CURRENCY || 'INR',

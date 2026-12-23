@@ -91,8 +91,8 @@ function PhotoCropper({ file, onCancel, onConfirm, busy, progress }) {
       ctx.clearRect(0, 0, size, size);
       const w = image.width * baseScale * zoom;
       const h = image.height * baseScale * zoom;
-      const x = CROP_VIEW / 2 - w / 2 + offset.x;
-      const y = CROP_VIEW / 2 - h / 2 + offset.y;
+      const x = Math.min(0, Math.max(CROP_VIEW - w, (CROP_VIEW - w) / 2 + offset.x));
+      const y = Math.min(0, Math.max(CROP_VIEW - h, (CROP_VIEW - h) / 2 + offset.y));
       ctx.drawImage(image, x * scaleFactor, y * scaleFactor, w * scaleFactor, h * scaleFactor);
     },
     [image, baseScale, zoom, offset]
@@ -124,6 +124,7 @@ function PhotoCropper({ file, onCancel, onConfirm, busy, progress }) {
     output.toBlob(
       (blob) => {
         if (blob) onConfirm(blob);
+        else setLoadError('Could not encode this image. Try another photo.');
       },
       'image/jpeg',
       0.9
@@ -153,10 +154,10 @@ function PhotoCropper({ file, onCancel, onConfirm, busy, progress }) {
         <ErrorAlert message={loadError} />
       ) : (
         <div className="space-y-4">
-          <div className="mx-auto rounded-full border border-line bg-surface-muted p-1 shadow-xs">
+          <div className="mx-auto w-fit max-w-full rounded-full border border-line bg-surface-muted p-1 shadow-xs">
             <canvas
               ref={canvasRef}
-              style={{ width: CROP_VIEW, height: CROP_VIEW }}
+              style={{ width: CROP_VIEW, maxWidth: '100%', height: 'auto', margin: 'auto' }}
               className="block cursor-grab touch-none rounded-full active:cursor-grabbing"
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
@@ -303,7 +304,6 @@ export default function ProfilePage() {
       const data = new FormData();
       data.append('photo', blob, 'avatar.jpg');
       const response = await api.post('/profile/photo', data, {
-        headers: { 'Content-Type': 'multipart/form-data' },
         onUploadProgress: (event) => {
           if (event.total) setPhotoProgress(Math.round((event.loaded / event.total) * 100));
         },
@@ -312,6 +312,7 @@ export default function ProfilePage() {
       setPhotoFile(null);
       push({ tone: 'success', title: 'Profile photo updated' });
     } catch (err) {
+      setPhotoFile(null);
       setPhotoError(apiErrorMessage(err, 'Could not upload the photo.'));
     } finally {
       setPhotoBusy(false);
@@ -376,7 +377,7 @@ export default function ProfilePage() {
 
       {/* Profile hero */}
       <Card className="overflow-hidden">
-        <div className="relative h-32 bg-[#0B1220] sm:h-40">
+        <div className="relative h-32 bg-[rgb(var(--sidebar-bg))] sm:h-40">
           <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(80%_120%_at_18%_0%,rgba(56,189,248,0.35),transparent_60%)]" />
             <div className="absolute -bottom-24 left-1/2 h-56 w-[60rem] -translate-x-1/2 rounded-[100%] border-t border-[#7DD3FC]/40 bg-[radial-gradient(closest-side,rgba(2,132,199,0.35),transparent_75%)]" />
@@ -453,7 +454,7 @@ export default function ProfilePage() {
           </div>
         )}
         <div className="border-t border-line bg-surface-muted/60 px-5 py-3 text-caption text-fg-subtle">
-          JPG, PNG or WebP · up to 2 MB · cropped to a square before upload · stored on the configured file storage.
+          JPG, PNG or WebP · up to 2 MB · cropped to a square before upload · saved to your account.
         </div>
       </Card>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { ArrowRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowRight, Menu, Monitor, Moon, Sun, X } from 'lucide-react';
 import BrandMark from '../components/BrandMark.jsx';
 import Button from '../components/ui/Button.jsx';
 import { useAuth } from '../hooks/useAuth.js';
@@ -62,7 +62,7 @@ const FOOTER_COLUMNS = [
 
 function MarketingNav() {
   const { status, isAdmin } = useAuth();
-  const { resolved, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -103,7 +103,7 @@ function MarketingNav() {
         Skip to content
       </a>
 
-      <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center gap-6 px-4 sm:px-6">
         <Link
           to="/"
           className="flex shrink-0 items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -132,21 +132,20 @@ function MarketingNav() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              const next = resolved === 'dark' ? 'light' : 'dark';
-              toggleTheme();
-              persistThemePreference(next);
-            }}
-            aria-label={resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="rounded-md p-2 text-fg-muted transition-colors hover:bg-bg-subtle hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            {resolved === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
-          </button>
+          <label className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg text-fg-muted hover:bg-bg-subtle focus-within:ring-2 focus-within:ring-primary" title={'Appearance · ' + theme}>
+            {theme === 'system' ? <Monitor size={17}/> : theme === 'dark' ? <Moon size={17}/> : <Sun size={17}/>}
+            <select aria-label="Appearance" value={theme} onChange={event => {
+              setTheme(event.target.value);
+              persistThemePreference(event.target.value);
+            }} className="absolute inset-0 h-full w-full cursor-pointer bg-surface text-fg opacity-0">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">System</option>
+            </select>
+          </label>
 
           {authenticated ? (
-            <Button as={Link} to={workspaceHref} size="sm" className="px-4" iconRight={ArrowRight}>
+            <Button as={Link} to={workspaceHref} size="sm" className="hidden px-4 sm:inline-flex" iconRight={ArrowRight}>
               Open Workspace
             </Button>
           ) : (
@@ -223,7 +222,7 @@ function MarketingNav() {
 
 function MarketingFooter() {
   return (
-    <footer className="relative overflow-hidden bg-[#0B1220] text-[#F8FAFC]">
+    <footer className="relative overflow-hidden bg-[rgb(var(--sidebar-bg))] text-[#F8FAFC]">
       <div className="h-[3px] w-full bg-gradient-to-r from-[#38BDF8] via-[#7DD3FC] to-[#38BDF8]" aria-hidden="true" />
       <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.45fr_repeat(4,1fr)]">

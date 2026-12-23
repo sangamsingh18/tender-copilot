@@ -19,8 +19,7 @@ export default function ScrollReveal({
   useEffect(() => {
     const node = ref.current;
     if (!node) return undefined;
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
+    if (typeof IntersectionObserver === 'undefined' || node.getBoundingClientRect().top < window.innerHeight) {
       return undefined;
     }
     const observer = new IntersectionObserver(
@@ -34,7 +33,7 @@ export default function ScrollReveal({
           }
         });
       },
-      { rootMargin: '0px 0px -6% 0px', threshold: 0.1 }
+      { rootMargin: '0px 0px 50px 0px', threshold: 0 }
     );
     observer.observe(node);
     return () => observer.disconnect();

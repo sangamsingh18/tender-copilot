@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import AuthLayout from '../layouts/AuthLayout.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -10,6 +10,7 @@ import { apiErrorMessage } from '../utils/api-error.js';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const { state } = useLocation();
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
@@ -34,7 +35,7 @@ export default function RegisterPage() {
         email: form.email.trim(),
         password: form.password,
       });
-      navigate('/dashboard', { replace: true });
+      navigate(state?.pricing?.startsWith('/pricing?') ? state.pricing : '/dashboard', { replace: true });
     } catch (err) {
       setError(apiErrorMessage(err, 'Could not create your account.'));
     } finally {

@@ -166,7 +166,7 @@ export async function indexDocument(documentId, { force = false } = {}) {
           embeddingProvider: result.embedding?.provider || '',
           embeddingModel: result.embedding?.model || '',
           embeddingVersion: result.embedding?.version || '',
-          collection: result.collection || '',
+          vectorCollection: result.collection || '',
           chunkSize: result.chunking?.chunkSize || 0,
           chunkOverlap: result.chunking?.chunkOverlap || 0,
           durationMs: result.durationMs || 0,
