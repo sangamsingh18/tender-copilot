@@ -1,3 +1,5 @@
+import { getApiBaseUrl } from './api-base.js';
+
 function storedTimeZone() {
   try {
     return window.localStorage.getItem('tc.timezone') || undefined;
@@ -87,7 +89,7 @@ export function resolveAssetUrl(src) {
   if (!value) return '';
   // Absolute URLs (including data: and blob:) are returned unchanged.
   if (/^(https?:|data:|blob:)/i.test(value)) return value;
-  const base = String(import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+  const base = getApiBaseUrl();
   if (!base) return value;
   if (value.startsWith('/')) {
     // Avoid duplicating the /api segment when the base already ends in /api.

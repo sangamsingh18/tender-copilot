@@ -1,6 +1,7 @@
 import { authHeader } from './auth-session.js';
+import { getApiBaseUrl } from '../utils/api-base.js';
 
-const apiBase = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+const apiBase = getApiBaseUrl() || '/api';
 
 /**
  * Opens the SSE answer stream. Returns the raw fetch Response so the caller can

@@ -1,9 +1,10 @@
 import axios from 'axios';
 import { authHeader, clearSession } from './auth-session.js';
+import { getApiBaseUrl } from '../utils/api-base.js';
 
 // Relative base URL locally (Vite proxy); full backend URL in production via VITE_API_BASE_URL.
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: getApiBaseUrl() || '/api',
   timeout: 60000,
 });
 
