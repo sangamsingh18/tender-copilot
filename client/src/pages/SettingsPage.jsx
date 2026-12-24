@@ -1,6 +1,6 @@
 import { useApi } from "../hooks/useApi.js";
 import { money } from "../data/pricing.js";
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -161,19 +161,24 @@ export default function SettingsPage() {
   const toggleReduceMotion = async (next) => {
     setReduceMotion(next);
     setPrefs((current) => ({ ...current, reduceMotion: next }));
-    await patchPreferences({ reduceMotion: next });
+    if (!(await patchPreferences({ reduceMotion: next }))) setReduceMotion(!next);
   };
 
-  const toggleNotification = async (key, value) => {
-    const nextNotifications = { ...(prefs.notifications || {}), [key]: value };
-    setPrefs((current) => ({ ...current, notifications: nextNotifications }));
-    const ok = await patchPreferences({ notifications: { [key]: value } });
-    if (!ok) {
-      setPrefs((current) => ({
-        ...current,
-        notifications: { ...(current.notifications || {}), [key]: !value },
-      }));
-    }
+  // Keep newer clicks visible while earlier saves are still in flight.
+  const notificationQueue = useRef(Promise.resolve());
+  const [pendingNotifications, setPendingNotifications] = useState({});
+  const toggleNotification = (key, value) => {
+    const change = { value };
+    setPendingNotifications(current => ({ ...current, [key]: change }));
+    notificationQueue.current = notificationQueue.current.then(async () => {
+      await patchPreferences({ notifications: { [key]: value } });
+      setPendingNotifications(current => {
+        if (current[key] !== change) return current;
+        const next = { ...current };
+        delete next[key];
+        return next;
+      });
+    });
   };
 
   const changeTimezone = async (timezone) => {
@@ -348,6 +353,7 @@ export default function SettingsPage() {
                 <div className="border-t border-line pt-4">
                   <Switch
                     id="reduce-motion"
+                    disabled={savingPref === 'reduceMotion'}
                     checked={Boolean(reduceMotion)}
                     onChange={toggleReduceMotion}
                     label="Reduce motion"
@@ -373,7 +379,7 @@ export default function SettingsPage() {
                         <div className="min-w-0 flex-1">
                           <Switch
                             id={`notif-${row.key}`}
-                            checked={Boolean(notifications[row.key] ?? true)}
+                            checked={pendingNotifications[row.key]?.value ?? Boolean(notifications[row.key] ?? true)}
                             onChange={(value) => toggleNotification(row.key, value)}
                             label={row.label}
                             description={row.description}

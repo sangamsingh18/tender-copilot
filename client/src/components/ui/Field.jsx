@@ -120,36 +120,36 @@ export function Checkbox({ id, label, className = '', ...props }) {
 
 export function Switch({ id, checked, onChange, label, description, disabled = false }) {
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="min-w-0">
-        {label && (
-          <label htmlFor={id} className="text-label font-medium text-fg">
-            {label}
-          </label>
+    <button
+      id={id}
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      aria-describedby={description ? id + '-description' : undefined}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className="flex min-h-11 w-full items-center justify-between gap-4 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed"
+    >
+      <span className="min-w-0">
+        <span className="block text-label font-medium text-fg">{label}</span>
+        {description && (
+          <span id={id + '-description'} className="mt-0.5 block text-caption text-fg-muted">{description}</span>
         )}
-        {description && <p className="mt-0.5 text-caption text-fg-muted">{description}</p>}
-      </div>
-      <button
-        id={id}
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
+      </span>
+      <span
+        aria-hidden="true"
         className={cn(
-          'relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
-          checked ? 'bg-primary' : 'bg-line-strong',
-          disabled && 'cursor-not-allowed opacity-50'
+          'relative h-6 w-11 shrink-0 rounded-full transition-colors',
+          checked ? 'bg-primary-solid' : 'bg-line-strong',
+          disabled && 'opacity-50'
         )}
       >
-        <span
-          className={cn(
-            'absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform',
-            checked ? 'translate-x-[18px]' : 'translate-x-0.5'
-          )}
-        />
-      </button>
-    </div>
+        <span className={cn(
+          'absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none',
+          checked ? 'translate-x-5' : 'translate-x-0'
+        )} />
+      </span>
+    </button>
   );
 }
