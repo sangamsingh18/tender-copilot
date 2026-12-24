@@ -6,6 +6,9 @@ Allow: /how-it-works
 Allow: /pricing
 Allow: /faq
 
+Disallow: /api/
+Disallow: /notes
+Disallow: /workspace
 Disallow: /dashboard
 Disallow: /tenders
 Disallow: /bids
@@ -20,4 +23,4 @@ Disallow: /register
 Disallow: /forgot-password
 Disallow: /health
 
-Sitemap: https://tender-copilot-woad.vercel.app/sitemap.xml
+Sitemap: https://www.bidquiver.cv/sitemap.xml

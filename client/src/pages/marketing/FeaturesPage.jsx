@@ -38,8 +38,8 @@ export default function FeaturesPage() {
     <>
       <PageHero
         eyebrow="Features"
-        title="Twelve capabilities on one tender record"
-        description="Every capability listed here is implemented in BidQuiver and operates on the same stored tenders, company evidence base, and API-enforced approval rules."
+        title="Tender analysis and bid management tools"
+        description="Search buyer documents, trace requirements to source pages and compare them with company evidence. Keep risk findings and proposal revisions alongside the tender."
       >
         <div className="mt-9 flex flex-wrap gap-2">
           {FEATURES.map((feature) => (

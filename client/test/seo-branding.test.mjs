@@ -45,7 +45,7 @@ test('Official BidQuiver brand assets exist and are valid', () => {
     'icon-512.png',
     'og-image.png',
     'robots.txt',
-    'sitemap.xml',
+    'bidquiver-share.png',
     'site.webmanifest',
   ]) {
     const full = path.join(publicDir, rel);
@@ -59,9 +59,24 @@ test('Prerendered public marketing pages contain route-specific SEO metadata', (
     const htmlPath =
       route.path === '/'
         ? path.join(distDir, 'index.html')
-        : path.join(distDir, route.path.replace(/^\/+/, ''), 'index.html');
+        : path.join(distDir, route.path.slice(1) + '.html');
     assert.ok(fs.existsSync(htmlPath), `Missing prerendered HTML for ${route.path}`);
     const html = fs.readFileSync(htmlPath, 'utf8');
+    assert.equal(html.match(/<h1\b/g)?.length, 1, route.path);
+    assert.equal(html.match(/<title>/g)?.length, 1);
+    assert.equal(html.match(/name="description"/g)?.length, 1);
+    assert.equal(html.match(/rel="canonical"/g)?.length, 1);
+    assert.ok(html.includes('content="index, follow"'));
+    assert.ok(!/<img\b(?![^>]*\balt=)/.test(html));
+    const graph = JSON.parse(html.match(/type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph'];
+    const types = graph.map(item => item['@type']);
+    assert.ok(types.includes('Organization') && types.includes('WebSite'));
+    if (route.path === '/') assert.ok(types.includes('SoftwareApplication'));
+    else assert.equal(graph.at(-1).breadcrumb['@type'], 'BreadcrumbList');
+    if (route.path === '/faq') {
+      assert.ok(types.includes('FAQPage'));
+      assert.equal(graph.at(-1).mainEntity.length, html.match(/<details\b/g).length);
+    }
     const canonical = `${SITE_URL}${route.path === '/' ? '/' : route.path}`;
     assert.ok(html.includes(route.title.replaceAll('&', '&amp;')), `Missing title in ${htmlPath}`);
     assert.ok(html.includes(`rel="canonical" href="${canonical}"`), `Missing canonical in ${htmlPath}`);
@@ -76,4 +91,18 @@ test('robots.txt protects private routes and references sitemap.xml', () => {
   assert.ok(robots.includes('Disallow: /dashboard'));
   assert.ok(robots.includes('Disallow: /admin'));
   assert.ok(robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`));
+});
+
+test('Built sitemap exactly matches canonical public pages', () => {
+  const xml = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
+  assert.deepEqual([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]),
+    PUBLIC_ROUTES_SEO.map(route => SITE_URL + route.path));
+});
+
+test('Workspace, authentication and error HTML exclude public metadata', () => {
+  for (const file of ['workspace', 'login', 'register', 'forgot-password', 'health', '404', 'metrics', 'webview-update']) {
+    const html = fs.readFileSync(path.join(distDir, file + '.html'), 'utf8');
+    assert.match(html, /content="noindex, nofollow"/);
+    assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json/);
+  }
 });

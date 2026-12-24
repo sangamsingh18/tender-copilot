@@ -9,8 +9,8 @@ export default function FaqPage() {
     <>
       <PageHero
         eyebrow="FAQ"
-        title="Straight answers on documents, AI, and approvals"
-        description="Every answer below reflects how BidQuiver works in this deployment — including what the platform enforces and what remains a human decision."
+        title="Frequently asked questions about BidQuiver"
+        description="Check file requirements, learn how AI answers cite sources and see which decisions need a reviewer."
       />
 
       <div className="marketing-section py-14 sm:py-20">
@@ -49,7 +49,7 @@ export default function FaqPage() {
 
       <CtaBand
         title="Still evaluating BidQuiver for your team?"
-        description="Explore every implemented capability and guardrail on the features page."
+        description="Review the tools for document analysis, compliance checks and proposal approval."
         secondaryLabel="Explore Features"
         secondaryTo="/features"
       />

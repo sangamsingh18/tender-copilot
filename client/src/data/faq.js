@@ -16,8 +16,8 @@ export const FAQ_CATEGORIES = [
         a: 'Access is role-based. Standard users see their own tenders and documents; administrators can monitor tenders, users and system activity. Bid review actions are recorded against the person who performed them.',
       },
       {
-        q: 'Is there a demo dataset?',
-        a: 'This deployment may include a seeded example tender with extracted requirements, a compliance assessment and a generated bid so the workflow can be explored end to end. Everything shown is real stored data, not a mock-up.',
+        q: 'Can I see an example before uploading a tender?',
+        a: 'Yes. The homepage preview uses example records. Switch views to explore requirements, compliance findings and draft responses without uploading a file. Everything shown is real stored data, not a mock-up.',
       },
     ],
   },

@@ -1,3 +1,4 @@
+import { track } from '../services/analytics.js';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
@@ -29,6 +30,7 @@ export default function LoginPage() {
     setBusy(true);
     try {
       await login({ email: form.email.trim(), password: form.password });
+      track('login');
       navigate(location.state?.from || '/dashboard', { replace: true });
     } catch (err) {
       setError(apiErrorMessage(err, 'Sign-in failed. Check your email and password.'));

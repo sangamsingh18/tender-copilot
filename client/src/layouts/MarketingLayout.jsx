@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ArrowRight, Menu, Monitor, Moon, Sun, X } from 'lucide-react';
+import AnalyticsConsent from '../components/marketing/AnalyticsConsent.jsx';
 import BrandMark from '../components/BrandMark.jsx';
 import Button from '../components/ui/Button.jsx';
 import { useAuth } from '../hooks/useAuth.js';
@@ -30,6 +31,8 @@ const FOOTER_COLUMNS = [
   {
     title: 'Platform',
     links: [
+      { to: '/ai-tender-analysis', label: 'AI Tender Analysis Guide' },
+      { to: '/bid-management', label: 'Bid Management Checklist' },
       { to: '/features#document-processing', label: 'Document Intelligence' },
       { to: '/features#tender-chat', label: 'AI Assistant' },
       { to: '/features#compliance', label: 'Compliance Analysis' },
@@ -55,6 +58,7 @@ const FOOTER_COLUMNS = [
       { to: '/login', label: 'Sign In' },
       { to: '/register', label: 'Get Started' },
       { to: '/forgot-password', label: 'Forgot Password' },
+      { to: '/support', label: 'Account and billing help' },
       { to: '/health', label: 'System Status' },
     ],
   },
@@ -246,8 +250,8 @@ function MarketingFooter() {
               <BrandMark variant="wordmark" tone="dark" height={26} />
             </Link>
             <p className="mt-4 text-caption leading-relaxed text-[#94A3B8]">
-              Intelligence for every bid. Evidence-grounded tender analysis, compliance checks,
-              risk assessment and approval-controlled bid generation for formal RFPs.
+              BidQuiver helps bid teams review tender documents, check requirements against company records
+              and prepare proposals for approval.
             </p>
             <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] text-[#CBD5E1]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#7DD3FC]" aria-hidden="true" />
@@ -277,7 +281,7 @@ function MarketingFooter() {
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-6 text-caption text-[#94A3B8]">
           <p>© {new Date().getFullYear()} BidQuiver. All rights reserved.</p>
-          <p>AI-powered tender intelligence and bid management platform</p>
+          <AnalyticsConsent />
         </div>
       </div>
     </footer>

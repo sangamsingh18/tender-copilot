@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { OG_IMAGE, SITE_NAME, SITE_URL, seoForPathname } from '../config/seo.js';
+import { OG_IMAGE, OG_ALT, SITE_NAME, seoForPathname } from '../config/seo.js';
 
 function setMetaTag(attr, key, content) {
   let tag = document.head.querySelector(`meta[${attr}="${key}"]`);
@@ -55,12 +55,16 @@ export default function SeoHead() {
     setMetaTag('name', 'robots', meta.robots || 'noindex, nofollow');
     setCanonical(meta.canonical);
 
-    const isPublic = Boolean(meta.canonical) && meta.robots === 'index, follow';
+    if (!meta.canonical) {
+      document.head.querySelectorAll('meta[property^="og:"],meta[name^="twitter:"]').forEach(tag => tag.remove());
+      setJsonLd('bidquiver-jsonld', null);
+      return;
+    }
     setMetaTag('property', 'og:site_name', SITE_NAME);
     setMetaTag('property', 'og:type', 'website');
     setMetaTag('property', 'og:title', meta.title);
     setMetaTag('property', 'og:description', meta.description);
-    setMetaTag('property', 'og:url', meta.canonical || SITE_URL);
+    setMetaTag('property', 'og:url', meta.canonical);
     setMetaTag('property', 'og:image', OG_IMAGE);
 
     setMetaTag('name', 'twitter:card', 'summary_large_image');
@@ -68,44 +72,13 @@ export default function SeoHead() {
     setMetaTag('name', 'twitter:description', meta.description);
     setMetaTag('name', 'twitter:image', OG_IMAGE);
 
-    if (isPublic && pathname === '/') {
-      setJsonLd('bidquiver-jsonld', {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: SITE_NAME,
-        applicationCategory: 'BusinessApplication',
-        operatingSystem: 'Web, Android',
-        url: SITE_URL,
-        image: OG_IMAGE,
-        description: meta.description,
-        featureList: [
-          'AI-powered tender document analysis',
-          'PDF and DOCX processing with scanned-page detection',
-          'Requirement extraction with page-level provenance',
-          'Evidence-grounded RAG tender chat with citations',
-          'Weighted compliance matrix and eligibility scoring',
-          'Contractual and delivery risk assessment',
-          'Evidence-grounded 16-section bid generation',
-          'Decimal-safe financial proposal builder',
-          'Approval-locked version history and PDF/DOCX/JSON export',
-        ],
-      });
-    } else if (isPublic) {
-      setJsonLd('bidquiver-jsonld', {
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        name: meta.title,
-        description: meta.description,
-        url: meta.canonical,
-        isPartOf: {
-          '@type': 'WebSite',
-          name: SITE_NAME,
-          url: SITE_URL,
-        },
-      });
-    } else {
-      setJsonLd('bidquiver-jsonld', null);
-    }
+    setMetaTag('property', 'og:image:alt', OG_ALT);
+    setMetaTag('property', 'og:image:width', '1200');
+    setMetaTag('property', 'og:image:height', '630');
+    setMetaTag('name', 'twitter:image:alt', OG_ALT);
+    import('../config/schema.js').then(({ schema }) => {
+      if (window.location.pathname === pathname) setJsonLd('bidquiver-jsonld', schema(meta));
+    });
   }, [pathname]);
 
   return null;

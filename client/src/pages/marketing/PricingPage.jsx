@@ -1,3 +1,4 @@
+import { track } from '../../services/analytics.js';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, Info, Minus } from 'lucide-react';
 import CtaBand from '../../components/marketing/CtaBand.jsx';
@@ -67,6 +68,7 @@ export default function PricingPage() {
     .slice(0, 4);
 
   const subscribe = async (plan) => {
+    track('subscription_click');
     if (!authenticated) {
       navigate('/register', { state: { pricing: '/pricing?cycle=' + billingCycle + '#' + plan.key } });
       return;
@@ -98,6 +100,7 @@ export default function PricingPage() {
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
             });
+            track(data.keyId.startsWith('rzp_live_') ? 'payment_verified' : 'test_payment_verified');
             subscription.refetch();
             push({
               tone: 'success',
@@ -132,6 +135,7 @@ export default function PricingPage() {
         })
       );
       razorpay.open();
+      track('begin_checkout');
     } catch (err) {
       push({
         tone: 'error',
@@ -147,8 +151,8 @@ export default function PricingPage() {
       <PageHero
         align="center"
         eyebrow="Pricing"
-        title="Choose a plan for your bid team"
-        description="Compare document review, bid preparation and governance features across all three plans."
+        title="Compare bid management plans"
+        description="Compare tools for reviewing requirements, writing bids and overseeing approvals. Your administrator controls access. Live checkout is currently unavailable."
       >
         <div className="mx-auto mt-8 flex max-w-3xl items-start gap-2.5 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3 text-left text-caption leading-relaxed text-warning">
           <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -359,7 +363,7 @@ export default function PricingPage() {
 
       <CtaBand
         title="Review your first tender"
-        description="Create an account to evaluate BidQuiver with a real tender. Plan tiers do not gate workspace features in this deployment."
+        description="Create an account to review a document and check its requirements against your records."
       />
     </>
   );
