@@ -12,10 +12,10 @@ function Chrome({ children, title = 'BidQuiver Workspace', activeNav = 'Tenders'
   return (
     <div className="relative overflow-hidden rounded-xl border border-line-strong bg-surface shadow-lg">
       <div className="flex h-10 items-center gap-2 border-b border-line bg-[#F8FAFC] px-4 dark:bg-bg-subtle">
-        <span className="flex gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
-          <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
-          <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
+        <span className="flex shrink-0 gap-2" aria-hidden="true">
+          <span className="h-3 w-3 rounded-full bg-[#FF5F57] ring-1 ring-inset ring-black/10" />
+          <span className="h-3 w-3 rounded-full bg-[#FFBD2E] ring-1 ring-inset ring-black/10" />
+          <span className="h-3 w-3 rounded-full bg-[#28C840] ring-1 ring-inset ring-black/10" />
         </span>
         <span className="mx-auto truncate rounded border border-line bg-surface px-3 py-0.5 font-mono text-[10px] text-fg-subtle">
           {title}
