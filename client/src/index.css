@@ -565,10 +565,6 @@
     animation: hero-rise 380ms ease-out var(--reveal-delay, 0ms) both;
   }
 
-  .hero-enter {
-    animation: hero-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: var(--enter-delay, 0ms);
-  }
 
   .ambient-glow {
     animation: glow-breathe 10s ease-in-out infinite;

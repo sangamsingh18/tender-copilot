@@ -1,3 +1,4 @@
+import { track } from '../services/analytics.js';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
@@ -35,6 +36,7 @@ export default function RegisterPage() {
         email: form.email.trim(),
         password: form.password,
       });
+      track('sign_up');
       navigate(state?.pricing?.startsWith('/pricing?') ? state.pricing : '/dashboard', { replace: true });
     } catch (err) {
       setError(apiErrorMessage(err, 'Could not create your account.'));

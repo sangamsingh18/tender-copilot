@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Optional BidQuiver analytics</title>
+</head>
+<body>
+<script>
+  // Keep the Google tag off the application DOM and client-side history.
+  const allowed = ['page_view', 'pricing_view', 'login', 'sign_up', 'subscription_click',
+    'begin_checkout', 'test_payment_verified', 'payment_verified'];
+  window.dataLayer = [];
+  function gtag() { window.dataLayer.push(arguments); }
+  let active;
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== parent || parent === window) return;
+    const { id, name, title, location: page } = event.data || {};
+    if (!allowed.includes(name) || !/^G-[A-Z0-9]+$/.test(id) || localStorage.getItem('bq.analytics') !== 'allow') return;
+    if (!active) {
+      active = id;
+      gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied',
+        ad_user_data: 'denied', ad_personalization: 'denied' });
+      gtag('js', new Date());
+      gtag('config', id, { send_page_view: false, allow_google_signals: false,
+        allow_ad_personalization_signals: false, page_location: page, page_referrer: '', page_title: title });
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+      document.head.appendChild(tag);
+    }
+    gtag('event', name, { page_location: page, page_title: title, page_referrer: '' });
+  });
+</script>
+</body>
+</html>

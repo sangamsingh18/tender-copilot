@@ -11,8 +11,8 @@ export default function SolutionsPage() {
     <>
       <PageHero
         eyebrow="Solutions"
-        title="One tender workflow adapted to your team"
-        description="A focused consultancy and a national contractor answer the same RFP differently. BidQuiver keeps the underlying record, compliance rules, and approval gates consistent across every team type."
+        title="Tender management for contractors and service providers"
+        description="A contractor may need to prove project experience. An IT provider may need to verify service levels. See how each team can match tender clauses to supporting documents."
       >
         <div className="mt-8 flex flex-wrap gap-2">
           {SOLUTIONS.map((solution) => (

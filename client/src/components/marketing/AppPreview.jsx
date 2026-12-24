@@ -84,7 +84,7 @@ function DashboardPreview() {
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <Kpi label="Tenders" value="24" hint="All records" />
-        <Kpi label="In progress" value="6" tone="text-primary" hint="Active work" />
+        <Kpi label="In progress" value="6" tone="text-accent" hint="Active work" />
         <Kpi label="Avg. compliance" value="86%" tone="text-accent" hint="Weighted" />
         <Kpi label="Knowledge docs" value="38" hint="Evidence library" />
       </div>
@@ -154,7 +154,7 @@ function DashboardPreview() {
             </thead>
             <tbody className="divide-y divide-line">
               {[
-                ['Smart Grid Modernization RFP', '12 Jan', 'Under review', 'bg-primary-soft text-primary'],
+                ['Smart Grid Modernization RFP', '12 Jan', 'Under review', 'bg-primary-soft text-accent'],
                 ['Regional Fiber Network', '28 Jan', 'Needs info', 'bg-accent-soft text-accent'],
                 ['Municipal Water Upgrade', '04 Feb', 'Draft', 'bg-surface-muted text-fg-muted'],
               ].map(([name, due, status, tone]) => (
@@ -248,7 +248,7 @@ function AssistantPreview() {
           What certifications does the tender require, and what evidence is on page 14?
         </div>
         <div className="flex gap-2">
-          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-line bg-bg-subtle font-mono text-[10px] font-semibold text-primary">
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-line bg-bg-subtle font-mono text-[10px] font-semibold text-accent">
             AI
           </span>
           <div className="max-w-[88%] rounded-lg rounded-bl-sm border border-line bg-surface px-3 py-2.5">
@@ -257,7 +257,7 @@ function AssistantPreview() {
               evidence valid through contract award.
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="rounded border border-primary/25 bg-primary-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary">
+              <span className="rounded border border-primary/25 bg-primary-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent">
                 [D1 · p.14]
               </span>
               <span className="rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-fg-subtle">
@@ -295,7 +295,7 @@ function CompliancePreview() {
     ['Financial capacity', '92%', 'w-[92%]', 'bg-primary', 'text-fg'],
     ['Technical capability', '86%', 'w-[86%]', 'bg-primary', 'text-fg'],
     ['Certifications', '64%', 'w-[64%]', 'bg-[#38BDF8]', 'text-accent'],
-    ['Local presence', '28%', 'w-[28%]', 'bg-danger', 'text-danger'],
+    ['Local presence', '28%', 'w-[28%]', 'bg-danger', 'text-red-800 dark:text-red-300'],
   ];
   return (
     <Chrome title="BidQuiver · Compliance Assessment" activeNav="Compliance">
@@ -312,13 +312,13 @@ function CompliancePreview() {
         <div className="flex flex-col justify-between rounded-lg border border-line bg-surface p-3">
           <div>
             <p className="text-[10px] uppercase tracking-[0.1em] text-fg-subtle">Weighted score</p>
-            <p className="mt-1 font-heading text-3xl font-semibold tabular text-primary">86%</p>
+            <p className="mt-1 font-heading text-3xl font-semibold tabular text-accent">86%</p>
           </div>
           <div className="mt-4 grid grid-cols-3 gap-1.5 text-center">
             {[
-              ['17', 'Compliant', 'text-primary'],
+              ['17', 'Compliant', 'text-accent'],
               ['6', 'Partial', 'text-accent'],
-              ['3', 'Gaps', 'text-danger'],
+              ['3', 'Gaps', 'text-red-800 dark:text-red-300'],
             ].map(([count, label, tone]) => (
               <div key={label} className="rounded-md border border-line bg-bg px-1 py-1.5">
                 <p className={cn('font-heading text-sm font-semibold tabular', tone)}>{count}</p>
@@ -347,7 +347,7 @@ function CompliancePreview() {
 
 function RiskPreview() {
   const risks = [
-    ['Uncapped liquidated damages', 'Contractual · p.41', 'High', 'bg-danger-soft text-danger'],
+    ['Uncapped liquidated damages', 'Contractual · p.41', 'High', 'bg-danger-soft text-red-800 dark:text-red-300'],
     ['120-day payment term', 'Financial · p.52', 'Medium', 'bg-warning-soft text-warning'],
     ['24×7 standby support', 'Delivery · p.63', 'Medium', 'bg-warning-soft text-warning'],
   ];
@@ -364,9 +364,9 @@ function RiskPreview() {
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2">
         {[
-          ['High', '2', 'text-danger'],
+          ['High', '2', 'text-red-800 dark:text-red-300'],
           ['Medium', '5', 'text-warning'],
-          ['Low', '4', 'text-primary'],
+          ['Low', '4', 'text-accent'],
         ].map(([label, count, tone]) => (
           <div key={label} className="rounded-lg border border-line bg-surface p-2.5">
             <p className="text-[10px] text-fg-subtle">{label} severity</p>
@@ -402,7 +402,7 @@ function BidPreview() {
                 key={section}
                 className={cn(
                   'flex items-center justify-between gap-2 rounded px-2 py-1.5 text-[11px]',
-                  index === 0 ? 'bg-primary-soft font-semibold text-primary' : 'text-fg-muted'
+                  index === 0 ? 'bg-primary-soft font-semibold text-accent' : 'text-fg-muted'
                 )}
               >
                 <span className="truncate">{section}</span>
@@ -421,7 +421,7 @@ function BidPreview() {
             <span className="block h-1.5 w-11/12 rounded-full bg-line" />
             <span className="block h-1.5 w-8/12 rounded-full bg-line/70" />
           </div>
-          <p className="mt-3 rounded border-l-2 border-primary bg-surface-muted px-2 py-1.5 font-mono text-[10px] font-medium text-primary">
+          <p className="mt-3 rounded border-l-2 border-primary bg-surface-muted px-2 py-1.5 font-mono text-[10px] font-medium text-accent">
             Citation [D2 · p.7]
           </p>
           <div className="mt-2">
@@ -506,7 +506,7 @@ function AnalyticsPreview() {
         <span className="font-mono text-[10px] text-fg-subtle">Example data</span>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2.5">
-        <Kpi label="Approved bids" value="11" tone="text-primary" />
+        <Kpi label="Approved bids" value="11" tone="text-accent" />
         <Kpi label="In review" value="7" tone="text-accent" />
         <Kpi label="Draft" value="6" />
       </div>

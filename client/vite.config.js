@@ -8,6 +8,7 @@ export default defineConfig({
   // Keep the static entry graph together. Lazy routes stay separate without
   // turning each shared icon into another module preload on the landing page.
   build: {
+    manifest: true,
     rollupOptions: {
       output: {
         manualChunks(id) {

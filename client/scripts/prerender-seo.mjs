@@ -1,7 +1,9 @@
+import { createServer, loadEnv } from 'vite';
+import { schema } from '../src/config/schema.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OG_IMAGE, PUBLIC_ROUTES_SEO, SITE_NAME, SITE_URL } from '../src/config/seo.js';
+import { OG_IMAGE, OG_ALT, seoForPathname, AUTH_ROUTE_META, PUBLIC_ROUTES_SEO, SITE_NAME, SITE_URL } from '../src/config/seo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, '../dist');
@@ -22,85 +24,60 @@ function escapeAttr(value) {
     .replaceAll('>', '&gt;');
 }
 
-function buildRouteHead(route) {
-  const canonical = `${SITE_URL}${route.path === '/' ? '/' : route.path}`;
-  const jsonLd =
-    route.path === '/'
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'SoftwareApplication',
-          name: SITE_NAME,
-          applicationCategory: 'BusinessApplication',
-          operatingSystem: 'Web, Android',
-          url: SITE_URL,
-          image: OG_IMAGE,
-          description: route.description,
-          featureList: [
-            'AI-powered tender document analysis',
-            'PDF and DOCX processing with scanned-page detection',
-            'Requirement extraction with page-level provenance',
-            'Evidence-grounded RAG tender chat with citations',
-            'Weighted compliance matrix and eligibility scoring',
-            'Contractual and delivery risk assessment',
-            'Evidence-grounded 16-section bid generation',
-            'Decimal-safe financial proposal builder',
-            'Approval-locked version history and PDF/DOCX/JSON export',
-          ],
-        }
-      : {
-          '@context': 'https://schema.org',
-          '@type': 'WebPage',
-          name: route.title,
-          description: route.description,
-          url: canonical,
-          isPartOf: {
-            '@type': 'WebSite',
-            name: SITE_NAME,
-            url: SITE_URL,
-          },
-        };
-
-  return [
-    `<title>${escapeAttr(route.title)}</title>`,
-    `<meta name="description" content="${escapeAttr(route.description)}" />`,
-    `<meta name="robots" content="index, follow" />`,
-    `<link rel="canonical" href="${escapeAttr(canonical)}" />`,
-    `<meta property="og:site_name" content="${escapeAttr(SITE_NAME)}" />`,
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:title" content="${escapeAttr(route.title)}" />`,
-    `<meta property="og:description" content="${escapeAttr(route.description)}" />`,
-    `<meta property="og:url" content="${escapeAttr(canonical)}" />`,
-    `<meta property="og:image" content="${escapeAttr(OG_IMAGE)}" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${escapeAttr(route.title)}" />`,
-    `<meta name="twitter:description" content="${escapeAttr(route.description)}" />`,
-    `<meta name="twitter:image" content="${escapeAttr(OG_IMAGE)}" />`,
-    `<script id="bidquiver-jsonld" type="application/ld+json">${JSON.stringify(jsonLd)}</script>`,
-  ].join('\n    ');
-}
-
-function injectHead(html, route) {
-  let out = html;
-  // Remove existing replaceable SEO tags from the base template before injecting route-specific ones
-  out = out.replace(/<title>[\s\S]*?<\/title>/i, '');
-  out = out.replace(/<meta\s+name="description"[^>]*>/gi, '');
-  out = out.replace(/<meta\s+name="robots"[^>]*>/gi, '');
-  out = out.replace(/<link\s+rel="canonical"[^>]*>/gi, '');
-  out = out.replace(/<meta\s+property="og:[^"]*"[^>]*>/gi, '');
-  out = out.replace(/<meta\s+name="twitter:[^"]*"[^>]*>/gi, '');
-  out = out.replace(/<script\s+id="bidquiver-jsonld"[\s\S]*?<\/script>/gi, '');
-  return out.replace('</head>', `    ${buildRouteHead(route)}\n  </head>`);
-}
-
-for (const route of PUBLIC_ROUTES_SEO) {
-  const html = injectHead(template, route);
-  if (route.path === '/') {
-    fs.writeFileSync(templatePath, html, 'utf8');
-    console.log(`prerender-seo: updated dist/index.html (${route.path})`);
-  } else {
-    const dir = path.join(distDir, route.path.replace(/^\/+/, ''));
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
-    console.log(`prerender-seo: wrote dist${route.path}/index.html`);
+const env = loadEnv('production', process.cwd());
+const manifest = JSON.parse(fs.readFileSync(path.join(distDir, '.vite/manifest.json'), 'utf8'));
+const verification = env.VITE_GOOGLE_SITE_VERIFICATION;
+const output = (name, data) => fs.writeFileSync(path.join(distDir, name), data);
+const shell = template.replace(/<title>.*?<\/title>|<meta name="robots"[^>]*>/g, '');
+function html(meta, body = '') {
+  const title = escapeAttr(meta.title);
+  const description = escapeAttr(meta.description);
+  const head = [
+    '<title>' + title + '</title>',
+    '<meta name="description" content="' + description + '">',
+    '<meta name="robots" content="' + meta.robots + '">',
+  ];
+  if (meta.canonical) {
+    if (meta.path === '/') {
+      const landing = manifest['src/pages/marketing/LandingPage.jsx'];
+      const preload = new Set();
+      function include(chunk) {
+        if (!chunk || preload.has(chunk.file)) return;
+        preload.add(chunk.file);
+        chunk.imports?.forEach(key => include(manifest[key]));
+      }
+      include(landing);
+      for (const file of preload) {
+        if (!shell.includes('"/' + file + '"')) head.push('<link rel="modulepreload" crossorigin href="/' + file + '">');
+      }
+    }
+    head.push('<link rel="canonical" href="' + meta.canonical + '">');
+    if (verification) head.push('<meta name="google-site-verification" content="' + escapeAttr(verification) + '">');
+    const fields = { title, description, image: OG_IMAGE, 'image:alt': OG_ALT };
+    const og = { ...fields, site_name: SITE_NAME, type: 'website', url: meta.canonical, 'image:width': 1200, 'image:height': 630 };
+    for (const [key, value] of Object.entries(og)) head.push('<meta property="og:' + key + '" content="' + value + '">');
+    for (const [key, value] of Object.entries({ ...fields, card: 'summary_large_image' })) {
+      head.push('<meta name="twitter:' + key + '" content="' + value + '">');
+    }
+    head.push('<script id="bidquiver-jsonld" type="application/ld+json">' + JSON.stringify(schema(meta)).replaceAll('<', '\\u003c') + '</script>');
   }
+  return shell.replace('</head>', () => head.join('\n    ') + '</head>')
+    .replace('<div id="root"></div>', () => '<div id="root">' + body + '</div>');
+}
+
+const vite = await createServer({ mode: 'production', server: { middlewareMode: true, hmr: false, watch: null },
+  optimizeDeps: { noDiscovery: true }, appType: 'custom' });
+try {
+  const { render } = await vite.ssrLoadModule('/scripts/render.jsx');
+  for (const route of PUBLIC_ROUTES_SEO) {
+    const name = route.path.slice(1) || 'index';
+    output(name + '.html', html(seoForPathname(route.path), render(route.path)));
+  }
+  output('404.html', html({ ...seoForPathname('/404'), title: 'Page not found | BidQuiver' }, render('/404')));
+  output('workspace.html', html(seoForPathname('/dashboard')));
+  for (const [route, meta] of Object.entries(AUTH_ROUTE_META)) output(route.slice(1) + '.html', html(meta));
+  output('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    PUBLIC_ROUTES_SEO.map(route => '  <url><loc>' + SITE_URL + route.path + '</loc></url>').join('\n') + '\n</urlset>\n');
+} finally {
+  await vite.close();
 }

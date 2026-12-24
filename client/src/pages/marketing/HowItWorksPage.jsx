@@ -20,8 +20,8 @@ export default function HowItWorksPage() {
     <>
       <PageHero
         eyebrow="How It Works"
-        title="From published RFP to approval-locked export"
-        description="Seven structured stages with explicit inputs, outputs, and guardrails. BidQuiver keeps a human decision at every approval gate."
+        title="How to turn an RFP into a reviewed proposal"
+        description="Follow seven steps from upload to export. See what AI can draft and where your team checks evidence or approves a decision."
       >
         <ol className="mt-9 flex flex-wrap items-center gap-2 text-caption">
           {WORKFLOW.map((stage, index) => (

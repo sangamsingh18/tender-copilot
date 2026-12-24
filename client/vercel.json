@@ -1,9 +1,25 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/index", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
+    { "source": "/:page(dashboard|bids|notes|analytics|company|profile|settings|tenders|documents|admin)", "destination": "/workspace" },
+    { "source": "/:page(tenders|documents)/:id", "destination": "/workspace" },
+    { "source": "/:page(tenders|documents)/:id/chat", "destination": "/workspace" },
+    { "source": "/admin/:page(billing|users|tenders|activity)", "destination": "/workspace" }
+  ],
+  "headers": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "tender-copilot-woad.vercel.app" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
+    },
+    {
+      "source": "/assets/:file*",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ]
 }

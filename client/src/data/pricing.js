@@ -4,7 +4,7 @@
  * until a real price list is supplied.
  */
 export const PRICING_NOTICE =
-  'Prices appear when available. Account permissions remain under administrator control.';
+  'Prices appear when available. Your administrator manages workspace access. Live purchases are unavailable.';
 
 export function money(amount, currency = 'INR') {
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency }).format(amount / 100);

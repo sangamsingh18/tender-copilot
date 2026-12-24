@@ -4,15 +4,25 @@ import NativeNavigation from './mobile/Navigation.jsx';
 import SeoHead from './components/SeoHead.jsx';
 import { LoadingState } from './components/ui/States.jsx';
 import MarketingLayout from './layouts/MarketingLayout.jsx';
-import LandingPage from './pages/marketing/LandingPage.jsx';
 import { AdminRoute, ProtectedRoute, PublicOnlyRoute } from './routes/guards.jsx';
+import { guides } from './data/guides.js';
+
+// Resolve the initial marketing route before replacing its static HTML.
+const publicRoutes = {
+  '/': () => import('./pages/marketing/LandingPage.jsx'),
+  '/faq': () => import('./pages/marketing/FaqPage.jsx'),
+  '/features': () => import('./pages/marketing/FeaturesPage.jsx'),
+  '/how-it-works': () => import('./pages/marketing/HowItWorksPage.jsx'),
+  '/pricing': () => import('./pages/marketing/PricingPage.jsx'),
+  '/solutions': () => import('./pages/marketing/SolutionsPage.jsx'),
+  ...Object.fromEntries(guides.map(guide => [guide.path, () => import('./pages/marketing/GuidePage.jsx')])),
+};
+const initial = window.location.pathname;
+const pages = Object.entries(publicRoutes).map(([path, load]) => ({ path, Page: lazy(load) }));
+const first = pages.find(page => page.path === initial);
+if (first) first.Page = (await publicRoutes[initial]()).default;
 
 const DashboardLayout = lazy(() => import('./layouts/DashboardLayout.jsx'));
-const FaqPage = lazy(() => import('./pages/marketing/FaqPage.jsx'));
-const FeaturesPage = lazy(() => import('./pages/marketing/FeaturesPage.jsx'));
-const HowItWorksPage = lazy(() => import('./pages/marketing/HowItWorksPage.jsx'));
-const PricingPage = lazy(() => import('./pages/marketing/PricingPage.jsx'));
-const SolutionsPage = lazy(() => import('./pages/marketing/SolutionsPage.jsx'));
 const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage.jsx'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage.jsx'));
@@ -47,12 +57,7 @@ export default function App() {
       <Suspense fallback={<LoadingState fullScreen label="Loading BidQuiver…" />}>
         <Routes>
           <Route element={<MarketingLayout />}>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/features" element={<FeaturesPage />} />
-            <Route path="/solutions" element={<SolutionsPage />} />
-            <Route path="/how-it-works" element={<HowItWorksPage />} />
-            <Route path="/pricing" element={<PricingPage />} />
-            <Route path="/faq" element={<FaqPage />} />
+            {pages.map(({ path, Page }) => <Route key={path} path={path} element={<Page />} />)}
           </Route>
           <Route path="/health" element={<HealthPage />} />
 

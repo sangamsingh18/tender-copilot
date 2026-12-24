@@ -227,33 +227,29 @@ function HeroSection({ primaryHref, authenticated }) {
         <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.16fr] lg:gap-12">
           <div className="min-w-0">
             <p
-              className="hero-enter inline-flex items-center gap-2.5 rounded-full border border-primary/30 bg-primary-soft/60 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent dark:text-primary"
-              style={{ '--enter-delay': '0ms' }}
+              className="inline-flex items-center gap-2.5 rounded-full border border-primary/30 bg-primary-soft/60 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent dark:text-primary"
             >
               <Sparkles size={13} className="text-primary" aria-hidden="true" />
               AI tender management
             </p>
 
             <h1
-              className="hero-enter font-display mt-6 text-hero font-bold leading-[1.02] tracking-[-0.035em]"
-              style={{ '--enter-delay': '80ms' }}
+              className="font-display mt-6 text-[clamp(2.1rem,4.9vw,4.25rem)] font-bold leading-[1.02] tracking-[-0.035em]"
             >
-              <span className="block text-fg">From tender</span>
+              <span className="block text-fg">Analyze tenders.</span>{' '}
               <span className="block bg-gradient-to-r from-accent via-primary-hover to-accent bg-clip-text text-transparent dark:from-[#7DD3FC] dark:via-[#38BDF8] dark:to-[#BAE6FD]">
-                to final bid.
+                Draft bids.
               </span>
             </h1>
 
             <p
-              className="hero-enter mt-6 max-w-xl text-[16px] leading-[1.7] text-fg-muted sm:text-[17px]"
-              style={{ '--enter-delay': '160ms' }}
+              className="mt-6 max-w-xl text-[16px] leading-[1.7] text-fg-muted sm:text-[17px]"
             >
-              Find requirements in tender documents, check compliance and draft proposals with AI. Review every claim against the source before approval.
+              BidQuiver helps bid teams find requirements in PDF and DOCX tenders, check compliance against company records and draft proposals with AI. Follow citations back to the original pages.
             </p>
 
             <div
-              className="hero-enter mt-8 flex flex-wrap items-center gap-3 max-sm:[&>*]:w-full"
-              style={{ '--enter-delay': '240ms' }}
+              className="mt-8 flex flex-wrap items-center gap-3 max-sm:[&>*]:w-full"
             >
               <Button as="a" href="#product" size="lg" className="px-7 shadow-glow" iconRight={ArrowRight}>
                 Explore the workspace
@@ -270,8 +266,7 @@ function HeroSection({ primaryHref, authenticated }) {
             </div>
 
             <ul
-              className="hero-enter mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-line pt-6 text-caption text-fg-muted"
-              style={{ '--enter-delay': '320ms' }}
+              className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-line pt-6 text-caption text-fg-muted"
             >
               {['Page-level source citations', 'Precise bid totals', 'Reviewer approval'].map((item) => (
                 <li key={item} className="inline-flex items-center gap-2">
@@ -283,7 +278,7 @@ function HeroSection({ primaryHref, authenticated }) {
           </div>
 
           {/* Dashboard preview */}
-          <div className="hero-enter relative min-w-0" style={{ '--enter-delay': '280ms' }}>
+          <div className="relative min-w-0">
             <div
               aria-hidden="true"
               className="absolute -right-3 -top-3 hidden h-full w-full rounded-2xl border border-[#38BDF8]/45 sm:block"
@@ -318,8 +313,8 @@ function ShowcaseSection() {
         <SectionHeading
           align="center"
           eyebrow="Inside the platform"
-          title="One workspace. Every stage of the bid."
-          description="Switch views to see how BidQuiver structures tender intelligence, document analysis, AI conversations, compliance checks, risk findings, proposal drafts, commercial schedules and analytics."
+          title="See how a bid takes shape"
+          description="Explore a sample tender. Compare the original requirements with the compliance review, draft response and cost breakdown."
         />
       </ScrollReveal>
 
@@ -368,7 +363,7 @@ function ShowcaseSection() {
           <p className="text-sm leading-relaxed text-fg-muted">{active.blurb}</p>
           <Link
             to={active.to}
-            className="inline-flex items-center gap-1 text-caption font-semibold text-primary transition-colors hover:text-primary-hover"
+            className="inline-flex items-center gap-1 text-caption font-semibold text-accent transition-colors hover:text-primary-hover"
           >
             Explore {active.label} <ArrowRight size={13} aria-hidden="true" />
           </Link>
@@ -385,8 +380,8 @@ function FeaturesSection() {
         <ScrollReveal>
           <SectionHeading
             eyebrow="Core capabilities"
-            title="Built for the way formal bids are actually won."
-            description="Every capability below is implemented in this repository and operates on your stored tender records and company knowledge base."
+            title="Check the evidence behind each answer"
+            description="Find the relevant clause, compare it with company records and flag missing proof before the proposal goes to review."
           />
         </ScrollReveal>
 
@@ -419,7 +414,7 @@ function FeaturesSection() {
                   </ul>
                   <Link
                     to={row.to}
-                    className="mt-6 inline-flex items-center gap-1.5 text-label font-semibold text-primary transition-colors hover:text-primary-hover"
+                    className="mt-6 inline-flex items-center gap-1.5 text-label font-semibold text-accent transition-colors hover:text-primary-hover"
                   >
                     {row.linkLabel} <ArrowRight size={14} aria-hidden="true" />
                   </Link>
@@ -444,7 +439,7 @@ function FeaturesSection() {
             </div>
             <Link
               to="/features"
-              className="inline-flex items-center gap-1.5 text-caption font-semibold text-primary hover:text-primary-hover"
+              className="inline-flex items-center gap-1.5 text-caption font-semibold text-accent hover:text-primary-hover"
             >
               Full feature tour <ArrowRight size={13} aria-hidden="true" />
             </Link>
@@ -483,7 +478,7 @@ function WorkflowSection() {
           align="center"
           eyebrow="How it works"
           title="From tender upload to approved export"
-          description="Analysis informs drafting, drafting informs human review, and review determines what locks for export."
+          description="Upload the buyer’s documents, review extracted requirements and resolve gaps. A reviewer approves the version your team exports."
         />
       </ScrollReveal>
 
@@ -561,7 +556,7 @@ function SolutionsSection() {
                 <h3 className={cn('mt-4 font-heading font-semibold text-fg', wide ? 'text-xl' : 'text-base')}>
                   {solution.name}
                 </h3>
-                <p className="mt-1.5 font-heading text-caption font-medium text-primary">{solution.tagline}</p>
+                <p className="mt-1.5 font-heading text-caption font-medium text-accent">{solution.tagline}</p>
                 {wide && <p className="mt-3 max-w-xl text-caption leading-relaxed text-fg-muted">{solution.summary}</p>}
                 <ul className="mt-4 flex flex-wrap gap-1.5">
                   {solution.outcomes.slice(0, wide ? 3 : 2).map((outcome) => (
@@ -576,7 +571,7 @@ function SolutionsSection() {
                 </ul>
                 <Link
                   to={`/solutions#${solution.key}`}
-                  className="mt-auto inline-flex items-center gap-1 pt-5 text-caption font-semibold text-primary transition-colors hover:text-primary-hover"
+                  className="mt-auto inline-flex items-center gap-1 pt-5 text-caption font-semibold text-accent transition-colors hover:text-primary-hover"
                 >
                   See how it works <ArrowRight size={13} aria-hidden="true" />
                 </Link>
@@ -596,8 +591,8 @@ function SecuritySection() {
         <ScrollReveal>
           <SectionHeading
             eyebrow="Security and governance"
-            title="Real controls, enforced where it matters."
-            description="Every control listed here reflects behavior implemented directly in this codebase. No third-party certification or unverified guarantee is claimed."
+            title="Who can see and approve a bid?"
+            description="Account permissions limit access to tender records. Version history shows what changed and who approved the proposal."
           />
           <p className="mt-6 flex items-start gap-2.5 rounded-xl border border-line bg-surface px-4 py-3.5 text-caption leading-relaxed text-fg-muted">
             <Layers size={16} strokeWidth={1.7} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
@@ -657,7 +652,7 @@ function PricingPreviewSection() {
           <SectionHeading
             align="center"
             eyebrow="Pricing"
-            title="Clear capability tiers for bid teams"
+            title="Compare bid management plans"
             description="Compare tools for document review, proposal writing and team oversight."
           />
         </ScrollReveal>
@@ -705,7 +700,7 @@ function PricingPreviewSection() {
                 </>
               )}
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-[1.35rem] font-semibold tracking-[-0.01em] text-primary dark:text-fg">
+                <h3 className="font-display text-[1.35rem] font-semibold tracking-[-0.01em] text-accent dark:text-fg">
                   {plan.name}
                 </h3>
                 <span
@@ -749,7 +744,7 @@ function PricingPreviewSection() {
 
         <p className="mx-auto mt-7 max-w-2xl text-center text-caption text-fg-subtle">
           {PRICING_NOTICE}{' '}
-          <Link to="/pricing" className="link">
+          <Link to="/pricing" className="font-semibold text-accent underline">
             View full capability matrix
           </Link>
         </p>
