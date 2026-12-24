@@ -182,7 +182,7 @@ export default function DashboardLayout() {
               ? 'flex h-[calc(100dvh-4rem)] min-h-0 flex-col overflow-hidden'
               : 'mx-auto w-full max-w-content flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8'}
           >
-            <Suspense fallback={<div role="status" className="animate-pulse rounded-xl bg-surface p-6 text-fg-muted">Loading workspace…</div>}>
+            <Suspense key={location.pathname} fallback={<div role="status" className="animate-pulse rounded-xl bg-surface p-6 text-fg-muted">Loading workspace…</div>}>
               <Outlet />
             </Suspense>
           </main>

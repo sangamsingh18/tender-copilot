@@ -369,6 +369,15 @@
     border-radius: 10px;
   }
 
+  button, a[href], summary, [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button:enabled:active, a[href]:active, summary:active {
+    transition-duration: 0ms;
+    opacity: 0.8;
+  }
+
   .cta-primary {
     background-color: rgb(var(--primary-solid));
     color: rgb(var(--on-primary));
@@ -562,7 +571,7 @@
 
   /* Scroll reveal ---------------------------------------------------------- */
   .reveal.is-visible {
-    animation: hero-rise 380ms ease-out var(--reveal-delay, 0ms) both;
+    animation: hero-rise 160ms ease-out;
   }
 
 

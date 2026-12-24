@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ArrowRight, Menu, Monitor, Moon, Sun, X } from 'lucide-react';
 import AnalyticsConsent from '../components/marketing/AnalyticsConsent.jsx';
@@ -288,27 +288,36 @@ function MarketingFooter() {
   );
 }
 
-export default function MarketingLayout() {
+function MarketingContent() {
   const location = useLocation();
 
   useEffect(() => {
     if (location.hash) {
       const id = decodeURIComponent(location.hash.slice(1));
-      const timer = window.setTimeout(() => {
-        const target = document.getElementById(id);
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-      return () => window.clearTimeout(timer);
+      document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      return;
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
     return undefined;
   }, [location.pathname, location.hash, location.key]);
 
+  return <Outlet />;
+}
+
+export default function MarketingLayout() {
+  const location = useLocation();
   return (
     <div className={cn('flex min-h-screen flex-col bg-bg', location.pathname === '/' && 'landing-page')}>
       <MarketingNav />
       <main id="main-content" className="flex-1">
-        <Outlet />
+        <Suspense key={location.pathname} fallback={
+          <div role="status" className="flex min-h-[75vh] items-center justify-center gap-3 text-sm text-fg-muted">
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-primary" />
+            Loading page…
+          </div>
+        }>
+          <MarketingContent />
+        </Suspense>
       </main>
       <MarketingFooter />
     </div>
