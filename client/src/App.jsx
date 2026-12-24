@@ -17,10 +17,14 @@ const publicRoutes = {
   '/solutions': () => import('./pages/marketing/SolutionsPage.jsx'),
   ...Object.fromEntries(guides.map(guide => [guide.path, () => import('./pages/marketing/GuidePage.jsx')])),
 };
-const initial = window.location.pathname;
 const pages = Object.entries(publicRoutes).map(([path, load]) => ({ path, Page: lazy(load) }));
-const first = pages.find(page => page.path === initial);
-if (first) first.Page = (await publicRoutes[initial]()).default;
+
+// Route chunks import shared code from the entry bundle. Waiting for them at
+// module scope would prevent both modules from finishing evaluation.
+export async function prepareInitialRoute() {
+  const first = pages.find(page => page.path === window.location.pathname);
+  if (first) first.Page = (await publicRoutes[first.path]()).default;
+}
 
 const DashboardLayout = lazy(() => import('./layouts/DashboardLayout.jsx'));
 const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
