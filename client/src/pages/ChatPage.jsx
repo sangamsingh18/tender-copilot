@@ -8,16 +8,18 @@ import {
   FileText,
   MessageSquarePlus,
   RefreshCw,
-  Send,
+  ArrowUp,
+  History,
+  X,
+  ArrowDown,
+  Square,
   Sparkles,
   Trash2,
   TriangleAlert,
-  UserRound,
 } from 'lucide-react';
-import Badge from '../components/ui/Badge.jsx';
+
 import Button from '../components/ui/Button.jsx';
-import { Card, CardHeader } from '../components/ui/Card.jsx';
-import { EmptyState, PageHeader, LoadingState } from '../components/ui/States.jsx';
+import { PageHeader, LoadingState } from '../components/ui/States.jsx';
 import { useToast } from '../components/ui/Toast.jsx';
 import api from '../services/api.js';
 import { readEventStream, streamChatMessage } from '../services/chat-stream.js';
@@ -35,11 +37,18 @@ const SUGGESTIONS = [
   'Summarize the scope of work.',
 ];
 
-const CONFIDENCE_TONES = { high: 'success', medium: 'info', low: 'warning' };
-
 function AnswerText({ text }) {
   return (
-    <div className="whitespace-pre-wrap break-words text-sm leading-6 text-fg">{text}</div>
+    <div className="space-y-3 text-[15px] leading-7 text-fg [overflow-wrap:anywhere] sm:text-base">
+      {text.split(/\n{2,}/).map((paragraph, i) => (
+        <p key={i} className="whitespace-pre-wrap">
+          {paragraph
+            .replace(/^#{1,4} (.+)$/gm, '**$1**')
+            .split(/(\*\*[^*]+\*\*)/g)
+            .map((part, j) => (j % 2 ? <strong key={j}>{part.slice(2, -2)}</strong> : part))}
+        </p>
+      ))}
+    </div>
   );
 }
 
@@ -77,97 +86,74 @@ function CitationCard({ citation, onOpen }) {
   );
 }
 
-function MessageBubble({ message, onOpenCitation, onCopy, copied }) {
-  const isUser = message.role === 'user';
+function MessageBubble({ message, onOpenCitation, onCopy, copied, retry }) {
+  if (message.role === 'user') {
+    return (
+      <div className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap rounded-[22px] bg-surface-muted px-5 py-3 text-[15px] leading-6 text-fg [overflow-wrap:anywhere] sm:max-w-[78%]">
+        {message.content}
+      </div>
+    );
+  }
   const citations = message.citations || [];
-
+  const failed =
+    message.error ||
+    /answer provider is (currently )?unavailable|stream ended before|invalid api key/i.test(message.content);
   return (
-    <div className={`flex gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
-      <span
-        className={`mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
-          isUser
-            ? 'border-primary bg-primary-solid text-on-primary'
-            : 'border-primary/25 bg-primary-soft text-primary'
-        }`}
-      >
-        {isUser ? <UserRound size={15} /> : <Bot size={15} />}
-      </span>
-
-      <div className={`min-w-0 max-w-3xl ${isUser ? 'items-end' : ''}`}>
-        <div
-          className={`rounded-xl px-4 py-3 ${
-            isUser
-              ? 'rounded-br-sm bg-primary-solid text-on-primary'
-              : 'rounded-bl-sm border border-line bg-surface shadow-xs'
-          }`}
-        >
-          {isUser ? (
-            <p className="whitespace-pre-wrap break-words text-sm leading-6">{message.content}</p>
-          ) : (
-            <AnswerText text={message.content} />
-          )}
-
-          {!isUser && (message.insufficientEvidence || message.error) && (
-            <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-warning-soft px-2.5 py-1.5 text-xs text-warning">
-              <TriangleAlert size={13} className="mt-0.5 shrink-0" />
-              {message.error
-                ? message.error
-                : 'The documents provide insufficient evidence for a complete answer.'}
+    <article className="min-w-0">
+      <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
+        <Sparkles size={17} className="text-accent" /> BidQuiver
+      </div>
+      {failed ? (
+        <p className="text-sm leading-6 text-fg-muted">
+          I couldn’t generate an answer this time.{' '}
+          {citations.length ? 'You can still review the matching passages below.' : 'Please try again later.'}
+        </p>
+      ) : (
+        <>
+          <AnswerText text={message.content || ''} />
+          {(message.insufficientEvidence || message.confidence === 'low') && (
+            <p className="mt-2 text-xs text-warning">
+              Limited evidence. Verify this answer against the original document.
             </p>
           )}
-        </div>
-
-        {!isUser && (
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-fg-muted">
-            {message.confidence && (
-              <Badge tone={CONFIDENCE_TONES[message.confidence] || 'neutral'}>
-                {message.confidence} confidence
-              </Badge>
-            )}
-            {citations.length > 0 && (
-              <span>
-                {citations.length} source{citations.length === 1 ? '' : 's'}
-              </span>
-            )}
-            {message.retrieval?.chunksRetrieved != null && (
-              <span>· {message.retrieval.chunksRetrieved} passages retrieved</span>
-            )}
-            {message.llm?.provider && (
-              <span>
-                · {message.llm.provider}
-                {message.llm.model ? ` (${message.llm.model})` : ''}
-                {message.llm.fallback ? ' · extractive mode' : ''}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => onCopy(message.content)}
-              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-fg-muted hover:bg-bg-subtle hover:text-fg"
-            >
-              {copied ? <Check size={12} /> : <Copy size={12} />}
-              {copied ? 'Copied' : 'Copy answer'}
-            </button>
-            <span>· {formatDateTime(message.createdAt)}</span>
-          </div>
+        </>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-fg-muted">
+        {!failed && (
+          <button
+            type="button"
+            onClick={() => onCopy(message.content)}
+            className="inline-flex items-center gap-1.5 py-1 hover:text-fg"
+          >
+            {copied ? <Check size={14} /> : <Copy size={14} />}
+            {copied ? 'Copied' : 'Copy'}
+          </button>
         )}
-
-        {!isUser && citations.length > 0 && (
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        {retry && (
+          <button
+            type="button"
+            onClick={retry}
+            className="inline-flex items-center gap-1.5 py-1 hover:text-fg"
+          >
+            <RefreshCw size={13} />
+            {failed ? 'Try again' : 'Ask again'}
+          </button>
+        )}
+        {message.llm?.fallback && !failed && <span>Extracted from documents</span>}
+      </div>
+      {citations.length > 0 && (
+        <details className="mt-2">
+          <summary className="w-fit cursor-pointer rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-accent">
+            {citations.length} source{citations.length === 1 ? '' : 's'}
+          </summary>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {citations.map((citation) => (
-              <CitationCard
-                key={`${message.id}-${citation.index}`}
-                citation={citation}
-                onOpen={onOpenCitation}
-              />
+              <CitationCard key={citation.index} citation={citation} onOpen={onOpenCitation} />
             ))}
           </div>
-        )}
-
-        {!isUser && message.llm?.notice && (
-          <p className="mt-1 text-[11px] text-fg-subtle">{message.llm.notice}</p>
-        )}
-      </div>
-    </div>
+        </details>
+      )}
+    </article>
   );
 }
 
@@ -191,13 +177,21 @@ export default function ChatPage() {
   const [error, setError] = useState('');
   const [copiedId, setCopiedId] = useState('');
   const [deletingId, setDeletingId] = useState('');
-  const endRef = useRef(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [showJump, setShowJump] = useState(false);
+  const scrollRef = useRef(null);
+  const follow = useRef(true);
+  const editor = useRef(null);
+  const request = useRef(0);
+  const jump = () => {
+    const list = scrollRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+    follow.current = true;
+    setShowJump(false);
+  };
   const abortRef = useRef(null);
 
-  const scopePayload = useMemo(
-    () => (isDocument ? { documentId: id } : { tenderId: id }),
-    [isDocument, id]
-  );
+  const scopePayload = useMemo(() => (isDocument ? { documentId: id } : { tenderId: id }), [isDocument, id]);
 
   const loadScope = useCallback(async () => {
     setScope((prev) => ({ ...prev, loading: true, error: null }));
@@ -224,18 +218,21 @@ export default function ChatPage() {
   }, [id, isDocument, push]);
 
   const loadMessages = useCallback(async (conversationIdValue) => {
+    const version = ++request.current;
     if (!conversationIdValue) {
+      setMessagesLoading(false);
       setMessages([]);
       return;
     }
     setMessagesLoading(true);
     try {
       const { data } = await api.get(`/chat/conversations/${conversationIdValue}`);
+      if (version !== request.current) return;
       setMessages(data.messages || []);
     } catch (err) {
-      setError(apiErrorMessage(err, 'Could not load this conversation.'));
+      if (version === request.current) setError('Could not load this conversation.');
     } finally {
-      setMessagesLoading(false);
+      if (version === request.current) setMessagesLoading(false);
     }
   }, []);
 
@@ -249,8 +246,15 @@ export default function ChatPage() {
   }, [conversationId, loadMessages]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [messages, streamText, sending]);
+    if (follow.current) jump();
+  }, [messages, streamText, sending, scope.loading]);
+
+  useEffect(() => {
+    const input = editor.current;
+    if (!input) return;
+    input.style.height = 'auto';
+    input.style.height = input.scrollHeight + 'px';
+  }, [draft]);
 
   useEffect(
     () => () => {
@@ -290,9 +294,10 @@ export default function ChatPage() {
 
   const send = async (questionOverride) => {
     const question = (questionOverride ?? draft).trim();
-    if (!question || sending) return;
+    if (!question || sending || messagesLoading) return;
 
     setError('');
+    follow.current = true;
     setSending(true);
     setPendingQuestion(question);
     setStreamText('');
@@ -310,18 +315,8 @@ export default function ChatPage() {
       return;
     }
 
-    setMessages((current) => [
-      ...current,
-      {
-        id: `pending-${Date.now()}`,
-        role: 'user',
-        content: question,
-        createdAt: new Date().toISOString(),
-        citations: [],
-      },
-    ]);
-
     let receivedDone = false;
+    let streamStarted = false;
     try {
       const response = await streamChatMessage(conversationIdValue, question, {
         signal: abortRef.current.signal,
@@ -339,6 +334,7 @@ export default function ChatPage() {
       }
 
       for await (const event of readEventStream(response)) {
+        streamStarted = true;
         if (event.type === 'sources') setStreamStatus(`${event.sources?.length || 0} passages found`);
         if (event.type === 'delta') {
           setStreamStatus('Writing answer…');
@@ -355,29 +351,36 @@ export default function ChatPage() {
     } catch (err) {
       if (err.name !== 'AbortError') {
         setError(err.message || 'The AI answer failed. Please retry.');
+        if (streamStarted) {
+          setDraft(question);
+          return;
+        }
         // Fall back to the non-streaming endpoint once, which also serves as the
         // retry path for proxies that buffer or block SSE.
         try {
-          const { data } = await api.post(`/chat/conversations/${conversationIdValue}/messages`, {
-            content: question,
-          });
-          setMessages((current) => [
-            ...current.filter((message) => !String(message.id).startsWith('pending-')),
-            data.userMessage,
-            data.assistantMessage,
-          ]);
+          const { data } = await api.post(
+            `/chat/conversations/${conversationIdValue}/messages`,
+            {
+              content: question,
+            },
+            { signal: abortRef.current.signal }
+          );
+          setPendingQuestion('');
+          setMessages((current) => [...current, data.userMessage, data.assistantMessage]);
           setError('');
-        } catch (fallbackError) {
+        } catch {
+          if (abortRef.current.signal.aborted) return;
           setDraft(question);
-          setError(apiErrorMessage(fallbackError, err.message || 'The AI answer failed. Please retry.'));
+          setError('Could not send your question.');
         }
       }
     } finally {
-      setSending(false);
+      await loadMessages(conversationIdValue);
       setStreamText('');
       setStreamStatus('');
       setPendingQuestion('');
-      await loadMessages(conversationIdValue);
+      setSending(false);
+      editor.current?.focus();
       await loadConversations();
     }
   };
@@ -388,6 +391,8 @@ export default function ChatPage() {
       const { data } = await api.post('/chat/conversations', scopePayload);
       setConversationId(data.conversation.id);
       setMessages([]);
+      setDraft('');
+      setHistoryOpen(false);
       setError('');
       await loadConversations();
     } catch (err) {
@@ -414,7 +419,10 @@ export default function ChatPage() {
     return (
       <div className="space-y-4">
         <PageHeader title="AI tender chat" />
-        <div className="rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">
+        <div
+          className="rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger"
+          role="alert"
+        >
           {scope.error}
         </div>
         <Button as={Link} to="/tenders" variant="secondary" icon={ArrowLeft}>
@@ -424,64 +432,67 @@ export default function ChatPage() {
     );
   }
 
-  const conversation = conversations.find((item) => item.id === conversationId);
   const showEmpty = !messages.length && !sending;
-
+  const iconClass =
+    'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg-muted hover:bg-surface-muted hover:text-fg disabled:opacity-40';
   return (
-    <div className="space-y-5">
-      <Link
-        to={backTo}
-        className="inline-flex items-center gap-2 text-sm text-fg-muted hover:text-fg"
-      >
-        <ArrowLeft size={16} /> Back to {isDocument ? 'document' : 'tender'}
-      </Link>
-
-      <PageHeader
-        title={
-          <span className="inline-flex items-center gap-2">
-            <Sparkles size={20} className="text-primary" /> AI tender chat
-          </span>
-        }
-        description={
-          <span className="inline-flex flex-wrap items-center gap-2">
-            <Badge tone="teal">{isDocument ? 'Document scope' : 'Tender scope'}</Badge>
-            <span>{title || 'Workspace'}</span>
-            {tender?.referenceNumber && <span className="text-fg-subtle">· {tender.referenceNumber}</span>}
-            {isDocument && indexStatus && (
-              <Badge tone={indexStatus === 'indexed' ? 'success' : indexStatus === 'failed' ? 'danger' : 'warning'}>
-                {indexStatus === 'indexed'
-                  ? `${document.indexing.chunkCount} chunks indexed`
-                  : `Index ${indexStatus}`}
-              </Badge>
-            )}
-          </span>
-        }
-        action={
-          <div className="flex gap-2">
-            <Button variant="secondary" icon={MessageSquarePlus} onClick={startNewConversation} disabled={sending}>
-              New chat
-            </Button>
-            <Button
-              variant="secondary"
-              icon={RefreshCw}
-              onClick={() => {
-                loadScope();
-                loadConversations();
-                loadMessages(conversationId);
-              }}
-              disabled={sending}
-            >
-              Refresh
-            </Button>
-          </div>
-        }
-      />
-
+    <div
+      className="relative flex min-h-0 flex-1 flex-col text-fg"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setHistoryOpen(false);
+      }}
+    >
+      <div className="flex shrink-0 items-center gap-1 border-b border-line px-2 py-2 sm:gap-2 sm:px-5">
+        <Link
+          to={backTo}
+          aria-label={isDocument ? 'Back to document' : 'Back to tender'}
+          className={iconClass}
+        >
+          <ArrowLeft size={18} />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-sm font-semibold">{title || 'BidQuiver chat'}</h1>
+          <p className="truncate text-xs text-fg-muted">
+            {isDocument ? 'Document chat' : 'Tender chat'} {tender?.referenceNumber}
+          </p>
+        </div>
+        <button
+          className={iconClass}
+          title="Refresh chat"
+          aria-label="Refresh chat"
+          disabled={sending}
+          onClick={() => {
+            loadScope();
+            loadConversations();
+            loadMessages(conversationId);
+          }}
+        >
+          <RefreshCw size={16} />
+        </button>
+        <button
+          className={iconClass}
+          aria-label="Chat history"
+          title="Chat history"
+          aria-expanded={historyOpen}
+          onClick={() => setHistoryOpen(!historyOpen)}
+        >
+          <History size={19} />
+        </button>
+        <button
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm font-medium hover:bg-surface-muted disabled:opacity-50"
+          aria-label="New chat"
+          onClick={startNewConversation}
+          disabled={sending}
+        >
+          <MessageSquarePlus size={17} />
+          <span className="hidden sm:inline">New chat</span>
+        </button>
+      </div>
       {isDocument && indexStatus && indexStatus !== 'indexed' && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/25 bg-warning-soft px-4 py-2.5 text-sm text-warning">
           <span>
-            This document is <strong>{indexStatus}</strong> for AI search. Answers require a completed
-            vector index.
+            This document is <strong>{indexStatus}</strong> for AI search. Answers require a completed vector
+            index.
           </span>
           <Link to={`/documents/${id}`} className="font-medium underline">
             Open document
@@ -489,178 +500,235 @@ export default function ChatPage() {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <Card className="h-fit">
-          <CardHeader title="Conversations" subtitle={`${conversations.length} in this workspace`} />
-          <div className="max-h-[28rem] overflow-y-auto">
-            {conversations.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-fg-muted">
-                No conversations yet. Ask your first question to start one.
-              </p>
-            ) : (
-              <ul className="divide-y divide-line">
-                {conversations.map((item) => (
-                  <li key={item.id} className="flex items-start gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setConversationId(item.id)}
-                      className={`min-w-0 flex-1 px-4 py-3 text-left transition ${
-                        item.id === conversationId ? 'bg-primary-soft' : 'hover:bg-bg-subtle'
-                      }`}
-                    >
-                      <p className="truncate text-sm font-medium text-fg">{item.title}</p>
-                      <p className="mt-0.5 text-[11px] text-fg-muted">
-                        {item.messageCount} message{item.messageCount === 1 ? '' : 's'} ·{' '}
-                        {formatDateTime(item.lastMessageAt || item.updatedAt)}
-                      </p>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeConversation(item)}
-                      disabled={deletingId === item.id}
-                      aria-label={`Delete conversation ${item.title}`}
-                      className="mr-2 mt-3 rounded p-1 text-fg-subtle hover:bg-danger-soft hover:text-danger disabled:opacity-50"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </Card>
-
-        <Card className="flex min-h-[34rem] flex-col">
-          <CardHeader
-            title={conversation?.title || 'New conversation'}
-            subtitle="Answers are grounded in the indexed tender text and cite page numbers"
-            action={
-              conversation?.lastQuestion ? (
-                <span className="max-w-[16rem] truncate text-xs text-fg-subtle" title={conversation.lastQuestion}>
-                  Last: {conversation.lastQuestion}
-                </span>
-              ) : null
-            }
+      {historyOpen && (
+        <>
+          <button
+            aria-label="Dismiss history"
+            className="absolute inset-0 z-10 bg-black/20"
+            onClick={() => setHistoryOpen(false)}
           />
-
-          <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-5">
-            {messagesLoading && !messages.length ? (
-              <LoadingState label="Loading messages…" />
-            ) : showEmpty ? (
-              <div className="space-y-4">
-                <EmptyState
-                  icon={Sparkles}
-                  title="Ask about this tender"
-                  description="Questions are answered only from the indexed document text. Every answer cites the document and page it came from."
-                />
-                <div className="flex flex-wrap justify-center gap-2">
-                  {SUGGESTIONS.slice(0, 6).map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() => send(suggestion)}
-                      className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-fg-muted transition hover:border-primary/45 hover:bg-primary-soft/50 hover:text-primary"
-                    >
-                      {suggestion}
-                    </button>
+          <aside className="absolute inset-y-0 right-0 z-20 flex w-80 max-w-full flex-col border-l border-line bg-surface shadow-xl">
+            <div className="flex items-center justify-between border-b border-line px-4 py-2">
+              <h2 className="font-semibold">Chat history</h2>
+              <button className={iconClass} aria-label="Close history" onClick={() => setHistoryOpen(false)}>
+                <X size={18} />
+              </button>
+            </div>
+            <div className="overflow-y-auto">
+              {conversations.length === 0 ? (
+                <p className="px-5 py-6 text-sm text-fg-muted">
+                  No conversations yet. Ask your first question to start one.
+                </p>
+              ) : (
+                <ul className="divide-y divide-line">
+                  {conversations.map((item) => (
+                    <li key={item.id} className="flex items-start gap-1">
+                      <button
+                        type="button"
+                        disabled={sending}
+                        onClick={() => {
+                          setHistoryOpen(false);
+                          if (conversationId === item.id) return;
+                          follow.current = true;
+                          setError('');
+                          setDraft('');
+                          setMessages([]);
+                          setConversationId(item.id);
+                        }}
+                        className={`min-w-0 flex-1 px-4 py-3 text-left transition ${
+                          item.id === conversationId ? 'bg-primary-soft' : 'hover:bg-bg-subtle'
+                        }`}
+                      >
+                        <p className="truncate text-sm font-medium text-fg">{item.title}</p>
+                        <p className="mt-0.5 text-[11px] text-fg-muted">
+                          {item.messageCount} message{item.messageCount === 1 ? '' : 's'} ·{' '}
+                          {formatDateTime(item.lastMessageAt || item.updatedAt)}
+                        </p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeConversation(item)}
+                        disabled={sending || deletingId === item.id}
+                        aria-label={`Delete conversation ${item.title}`}
+                        className="mr-2 mt-3 rounded p-1 text-fg-subtle hover:bg-danger-soft hover:text-danger disabled:opacity-50"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
+              )}
+            </div>
+          </aside>
+        </>
+      )}
+      <div
+        ref={scrollRef}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        onScroll={(event) => {
+          const list = event.currentTarget;
+          follow.current = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+          setShowJump(!follow.current);
+        }}
+      >
+        <div
+          className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-8 px-4 py-7 sm:px-6"
+          role="log"
+          aria-label="Conversation"
+        >
+          {messagesLoading && !messages.length && !sending ? (
+            <LoadingState label="Loading messages…" />
+          ) : showEmpty ? (
+            <div className="my-auto space-y-5 text-center">
+              <Sparkles size={32} className="mx-auto text-accent" />
+              <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+                What would you like to know?
+              </h2>
+              <p className="text-sm text-fg-muted">
+                Ask about this {isDocument ? 'document' : 'tender'} and check the cited pages.
+              </p>
+              <div className="mx-auto grid max-w-xl gap-2 sm:grid-cols-2">
+                {SUGGESTIONS.slice(0, 4).map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    onClick={() => send(suggestion)}
+                    className="rounded-2xl border border-line bg-surface px-4 py-3 text-left text-sm text-fg-muted transition hover:border-primary/45 hover:bg-primary-soft/50 hover:text-primary"
+                  >
+                    {suggestion}
+                  </button>
+                ))}
               </div>
-            ) : (
-              messages.map((message) => (
-                <MessageBubble
-                  key={message.id}
-                  message={message}
-                  onOpenCitation={openCitation}
-                  onCopy={(text) => copyAnswer(text, message.id)}
-                  copied={copiedId === message.id}
-                />
-              ))
-            )}
-
-            {sending && (
-              <div className="space-y-3">
-                {pendingQuestion && (
-                  <MessageBubble
-                    message={{
-                      id: 'pending-question',
-                      role: 'user',
-                      content: pendingQuestion,
-                      citations: [],
-                    }}
-                    onOpenCitation={openCitation}
-                    onCopy={() => undefined}
-                    copied={false}
-                  />
-                )}
-                <div className="flex gap-3">
-                  <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary-soft text-primary">
-                    <Bot size={15} />
-                  </span>
-                  <div className="min-w-0 max-w-3xl rounded-xl rounded-tl-sm border border-line bg-surface px-4 py-3 shadow-xs">
-                    {streamText ? (
-                      <AnswerText text={streamText} />
-                    ) : (
-                      <p className="flex items-center gap-2 text-sm text-fg-muted">
-                        <span className="flex gap-1">
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]" />
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]" />
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary" />
-                        </span>
-                        {streamStatus || 'Thinking…'}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {error && !sending && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger/25 bg-danger-soft px-3 py-2 text-sm text-danger">
-                <span className="flex items-center gap-2">
-                  <TriangleAlert size={15} /> {error}
-                </span>
-                <Button size="sm" variant="secondary" icon={RefreshCw} onClick={() => send(draft || undefined)}>
-                  Retry
-                </Button>
-              </div>
-            )}
-            <div ref={endRef} />
-          </div>
-
-          <div className="border-t border-line px-4 py-3 sm:px-5">
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                send();
-              }}
-              className="flex items-end gap-2"
-            >
-              <textarea
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.shiftKey) {
-                    event.preventDefault();
-                    send();
-                  }
-                }}
-                rows={2}
-                maxLength={2000}
-                placeholder="Ask a question about this tender… (Enter to send, Shift+Enter for a new line)"
-                className="field-base min-h-[3rem] flex-1 resize-y"
-                disabled={sending}
+            </div>
+          ) : (
+            messages.map((message, index) => (
+              <MessageBubble
+                key={message.id}
+                message={message}
+                retry={
+                  !sending && index === messages.length - 1 && messages[index - 1]?.role === 'user'
+                    ? () => send(messages[index - 1].content)
+                    : null
+                }
+                onOpenCitation={openCitation}
+                onCopy={(text) => copyAnswer(text, message.id)}
+                copied={copiedId === message.id}
               />
-              <Button type="submit" icon={Send} loading={sending} disabled={!draft.trim()}>
-                Send
+            ))
+          )}
+
+          {sending && (
+            <div className="space-y-3">
+              {pendingQuestion && (
+                <MessageBubble
+                  message={{
+                    id: 'pending-question',
+                    role: 'user',
+                    content: pendingQuestion,
+                    citations: [],
+                  }}
+                  onOpenCitation={openCitation}
+                  onCopy={() => undefined}
+                  copied={false}
+                />
+              )}
+              <div className="flex gap-3">
+                <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary-soft text-primary">
+                  <Bot size={15} />
+                </span>
+                <div className="min-w-0 flex-1 py-2">
+                  {streamText ? (
+                    <AnswerText text={streamText} />
+                  ) : (
+                    <p className="flex items-center gap-2 text-sm text-fg-muted">
+                      <span className="flex gap-1">
+                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]" />
+                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]" />
+                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary" />
+                      </span>
+                      {streamStatus || 'Thinking…'}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {error && !sending && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger/25 bg-danger-soft px-3 py-2 text-sm text-danger">
+              <span className="flex items-center gap-2">
+                <TriangleAlert size={15} />{' '}
+                {draft ? 'Could not send your question.' : 'Could not load this chat.'}
+              </span>
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={RefreshCw}
+                onClick={() => (draft ? send() : loadMessages(conversationId))}
+              >
+                Retry
               </Button>
-            </form>
-            <p className="mt-2 text-[11px] text-fg-subtle">
-              Answers are limited to the retrieved document text. Dates, prices and clauses are never
-              inferred — verify citations before relying on them in a bid.
-            </p>
-          </div>
-        </Card>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="relative mx-auto w-full max-w-3xl shrink-0 px-3 pb-3 pt-2 sm:px-6 sm:pb-5">
+        {showJump && (
+          <button
+            aria-label="Jump to latest"
+            onClick={jump}
+            className="absolute -top-11 left-1/2 -translate-x-1/2 rounded-full border border-line bg-surface p-2 shadow-md"
+          >
+            <ArrowDown size={17} />
+          </button>
+        )}
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            send();
+          }}
+          className="flex items-end gap-2 rounded-[26px] border border-line-strong bg-surface p-2 shadow-sm focus-within:border-primary"
+        >
+          <textarea
+            ref={editor}
+            value={draft}
+            aria-label="Message BidQuiver"
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                if (!messagesLoading) send();
+              }
+            }}
+            rows={1}
+            maxLength={2000}
+            readOnly={sending}
+            placeholder="Ask BidQuiver…"
+            className="max-h-[25dvh] min-h-10 min-w-0 flex-1 resize-none border-0 bg-transparent px-3 py-2 text-base leading-6 text-fg outline-none placeholder:text-fg-subtle focus:ring-0"
+          />
+          {sending ? (
+            <button
+              type="button"
+              aria-label="Stop response"
+              className="grid h-10 w-10 place-items-center rounded-full bg-fg text-bg"
+              onClick={() => abortRef.current?.abort()}
+            >
+              <Square size={14} fill="currentColor" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              aria-label="Send message"
+              disabled={!draft.trim() || messagesLoading}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-solid text-on-primary disabled:bg-surface-muted disabled:text-fg-subtle"
+            >
+              <ArrowUp size={20} />
+            </button>
+          )}
+        </form>
+        <p className="mt-2 text-center text-[11px] text-fg-subtle">
+          Check important details against the original documents.
+        </p>
       </div>
     </div>
   );
