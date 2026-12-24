@@ -13,7 +13,12 @@
   ],
   "headers": [
     {
-      "source": "/:path*",
+      "source": "/",
+      "has": [{ "type": "host", "value": "tender-copilot-woad.vercel.app" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
+    },
+    {
+      "source": "/:path+",
       "has": [{ "type": "host", "value": "tender-copilot-woad.vercel.app" }],
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, follow" }]
     },
