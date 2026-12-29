@@ -52,14 +52,17 @@ export default function PricingPage() {
   const navigate = useNavigate();
   const { push } = useToast();
   const [searchParams] = useSearchParams();
-  const [billingCycle, setBillingCycle] = useState(
-    searchParams.get('cycle') === 'yearly' ? 'yearly' : 'monthly'
-  );
+  const [cycleChoice, setBillingCycle] = useState(searchParams.get('cycle') || 'monthly');
+  const [result, setResult] = useState('');
   const [busyPlan, setBusyPlan] = useState('');
   const { data: config, loading, error } = useApi('/billing/config');
   const subscription = useApi('/billing/subscription', { enabled: authenticated });
   const current = subscription.data?.subscription;
-  const configured = config?.configured;
+  const yearly = PLANS.some((p) => config?.prices?.[p.key]?.yearly);
+  const billingCycle = yearly && cycleChoice === 'yearly' ? 'yearly' : 'monthly';
+  const configured = config?.configured && (billingCycle === 'yearly' || config.recurring);
+  const open = current?.recurring && !current.closed;
+  const manage = current?.status === 'active' || (open && current.status !== 'created');
 
   const pricingFaqs = FAQ_CATEGORIES.filter((cat) =>
     ['getting-started', 'security-and-access'].includes(cat.key)
@@ -85,55 +88,49 @@ export default function PricingPage() {
     try {
       const loaded = await loadRazorpayScript();
       if (!loaded) throw new Error('Could not load the payment checkout.');
-      const { data } = await api.post('/billing/create-order', { plan: plan.key, billingCycle });
+      const monthly = billingCycle === 'monthly';
+      const { data } = await api.post(monthly ? '/billing/subscriptions' : '/billing/create-order', {
+        plan: plan.key,
+        billingCycle,
+      });
+      let failed = false;
       const razorpay = new window.Razorpay({
         key: data.keyId,
-        amount: data.amount,
-        currency: data.currency,
-        name: 'BidQuiver',
-        description: `${plan.name} plan (${billingCycle})`,
-        order_id: data.orderId,
+        name: 'BidQuiver · Test mode',
+        description: plan.name + (monthly ? ' · Monthly, up to 12 payments' : ' · One year'),
+        ...(monthly
+          ? { subscription_id: data.subscriptionId }
+          : { order_id: data.orderId, amount: data.amount, currency: data.currency }),
         handler: async (response) => {
           try {
-            await api.post('/billing/verify', {
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-            });
-            track(data.keyId.startsWith('rzp_live_') ? 'payment_verified' : 'test_payment_verified');
-            subscription.refetch();
-            push({
-              tone: 'success',
-              title: 'Subscription activated',
-              description: `${plan.name} plan is now active.`,
-            });
-          } catch (err) {
-            push({
-              tone: 'error',
-              title: 'Payment verification failed',
-              description: 'Contact support if you were charged.',
-            });
+            const verified = await api.post(
+              monthly ? '/billing/subscriptions/verify' : '/billing/verify',
+              response
+            );
+            const active = !monthly || verified.data.status === 'active';
+            if (active) track('test_payment_verified');
+            setResult(active ? 'success' : 'pending');
+          } catch {
+            setResult('unverified');
           } finally {
+            subscription.refetch();
             setBusyPlan('');
           }
         },
         modal: {
           ondismiss: () => {
             setBusyPlan('');
-            api
-              .post('/billing/cancel', { orderId: data.orderId })
-              .catch(() => push({ tone: 'error', title: 'Could not confirm cancellation' }));
+            if (failed) setResult('failed');
+            if (!monthly)
+              api.post('/billing/cancel', { orderId: data.orderId }).catch(() => setResult('unverified'));
+            subscription.refetch();
           },
         },
-        theme: { color: '#38BDF8' },
+        theme: { color: '#0369A1' },
       });
-      razorpay.on('payment.failed', () =>
-        push({
-          tone: 'error',
-          title: 'Payment failed',
-          description: 'Try another payment method or close checkout.',
-        })
-      );
+      razorpay.on('payment.failed', () => {
+        failed = true;
+      });
       razorpay.open();
       track('begin_checkout');
     } catch (err) {
@@ -146,6 +143,37 @@ export default function PricingPage() {
     }
   };
 
+  if (result)
+    return (
+      <section className="marketing-section py-24 text-center" role="status">
+        <Badge tone="accent">Razorpay · Test mode</Badge>
+        <h1 className="mt-6 font-display text-3xl font-semibold">
+          {
+            {
+              success: 'Subscription active',
+              pending: 'Activation pending',
+              failed: 'Payment failed',
+              unverified: 'Payment could not be verified',
+            }[result]
+          }
+        </h1>
+        <p className="mx-auto mt-4 max-w-lg text-fg-muted">
+          {result === 'success'
+            ? 'Your plan and receipt are available in Billing.'
+            : result === 'failed'
+              ? 'Try again with a different test method.'
+              : 'Check Billing before retrying to avoid a duplicate payment.'}
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button as={Link} to="/settings?section=billing">
+            View billing
+          </Button>
+          <Button variant="secondary" onClick={() => setResult('')}>
+            Back to plans
+          </Button>
+        </div>
+      </section>
+    );
   return (
     <>
       <PageHero
@@ -160,43 +188,52 @@ export default function PricingPage() {
             {error ||
               subscription.error ||
               (current?.status === 'active'
-                ? 'Current plan · ' +
+                ? 'Current plan Â· ' +
                   current.plan +
                   ' until ' +
                   new Date(current.currentPeriodEnd).toLocaleDateString()
                 : configured
-                  ? 'Test checkout only. No live charges.'
+                  ? 'Test mode only. Monthly plans renew for up to 12 payments. No real charges.'
                   : PRICING_NOTICE)}
           </p>
         </div>
       </PageHero>
 
       <section className="marketing-section py-14 sm:py-20">
-        <div className="mb-8 flex justify-center">
-          <div
-            className="inline-flex rounded-full border border-line bg-surface p-1"
-            role="tablist"
-            aria-label="Billing cycle"
-          >
-            {['monthly', 'yearly'].map((cycle) => (
-              <button
-                key={cycle}
-                type="button"
-                role="tab"
-                aria-selected={billingCycle === cycle}
-                onClick={() => setBillingCycle(cycle)}
-                className={cn(
-                  'rounded-full px-5 py-2 text-label font-medium transition-colors',
-                  billingCycle === cycle
-                    ? 'bg-primary-solid text-on-primary'
-                    : 'text-fg-muted hover:text-primary'
-                )}
-              >
-                {cycle === 'monthly' ? 'Monthly' : 'Yearly'}
-              </button>
-            ))}
+        {authenticated && (
+          <div className="mb-6 text-center">
+            <Link className="font-semibold text-accent underline" to="/settings?section=billing">
+              Manage subscription and receipts
+            </Link>
           </div>
-        </div>
+        )}
+        {yearly && (
+          <div className="mb-8 flex justify-center">
+            <div
+              className="inline-flex rounded-full border border-line bg-surface p-1"
+              role="tablist"
+              aria-label="Billing cycle"
+            >
+              {['monthly', 'yearly'].map((cycle) => (
+                <button
+                  key={cycle}
+                  type="button"
+                  role="tab"
+                  aria-selected={billingCycle === cycle}
+                  onClick={() => setBillingCycle(cycle)}
+                  className={cn(
+                    'rounded-full px-5 py-2 text-label font-medium transition-colors',
+                    billingCycle === cycle
+                      ? 'bg-primary-solid text-on-primary'
+                      : 'text-fg-muted hover:text-primary'
+                  )}
+                >
+                  {cycle === 'monthly' ? 'Monthly' : 'Yearly'}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="grid gap-5 lg:grid-cols-3">
           {PLANS.map((plan, index) => (
             <ScrollReveal
@@ -222,7 +259,7 @@ export default function PricingPage() {
                 <p className="mt-1 text-caption text-fg-subtle">
                   {config?.prices?.[plan.key]?.[billingCycle]
                     ? 'Billed ' + billingCycle
-                    : 'Contact your administrator'}
+                    : 'Per month · Test mode'}
                 </p>
               </div>
               <ul className="mt-6 flex-1 space-y-2.5">
@@ -253,15 +290,18 @@ export default function PricingPage() {
                       !config?.prices?.[plan.key]?.[billingCycle] ||
                       subscription.loading ||
                       !!subscription.error ||
-                      current?.status === 'active'))
+                      manage ||
+                      (open && (current.plan !== plan.key || billingCycle !== 'monthly'))))
                 }
               >
                 {!authenticated
                   ? 'Create account'
-                  : current?.status === 'active'
-                    ? 'Active subscription'
+                  : manage || (open && (current.plan !== plan.key || billingCycle !== 'monthly'))
+                    ? 'Manage in Billing'
                     : configured && config.prices?.[plan.key]?.[billingCycle]
-                      ? 'Test checkout'
+                      ? open
+                        ? 'Resume checkout'
+                        : 'Subscribe now · Test'
                       : 'Checkout unavailable'}
               </Button>
             </ScrollReveal>
@@ -339,8 +379,8 @@ export default function PricingPage() {
           <ScrollReveal delay={80} className="rounded-xl border border-line bg-surface p-7 shadow-xs">
             <h2 className="font-heading text-h3 text-fg">How billing works</h2>
             <p className="mt-3 text-caption leading-relaxed text-fg-muted">
-              Select a monthly or yearly term to see available rates. Check your plan and recent transactions
-              in Settings under Billing.
+              Monthly plans run for up to 12 payments, including the first. Cancel anytime. Review
+              transactions in Settings under Billing.
             </p>
             <Button
               as={Link}

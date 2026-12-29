@@ -7,7 +7,9 @@ export const cycles = ['monthly', 'yearly'];
 export function catalog(config = billing) {
   let input;
   try {
-    input = JSON.parse(config.planPrices);
+    input = config.planPrices ? JSON.parse(config.planPrices) : {
+      starter: { monthly: 49900 }, professional: { monthly: 99900 }, enterprise: { monthly: 199900 },
+    };
   } catch {
     input = {};
   }
@@ -19,7 +21,7 @@ export function catalog(config = billing) {
     }
   }
   const configured = Boolean(
-    !env.isProduction &&
+    (!env.isProduction || process.env.BILLING_ALLOW_TEST_CHECKOUT === 'true') &&
     config.currency === 'INR' &&
     /^rzp_test_[a-zA-Z0-9]+$/.test(config.razorpayKeyId) &&
     config.razorpayKeySecret &&
