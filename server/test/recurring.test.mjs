@@ -127,7 +127,14 @@ test('Monthly subscription checkout and signed lifecycle against a local replica
   payment.amount = 1;
   assert.equal((await verify(sig)).status, 409);
   payment.amount = 49900;
+  payment.status = 'authorized';
+  const accountStatus = async () => (await (await call('billing/subscription')).json()).subscription.status;
+  assert.equal((await (await verify(sig)).json()).status, 'pending');
+  assert.equal(await accountStatus(), 'pending');
+  assert.equal((await call('billing/payments/' + (await Payment.findOne()).id + '/receipt')).status, 404);
+  payment.status = 'captured';
   assert.equal((await verify(sig)).status, 200);
+  assert.equal(await accountStatus(), 'active');
   const p = await Payment.findOne();
   assert.equal((await call('billing/payments/' + p.id + '/receipt')).status, 200);
   token = await register();
@@ -156,6 +163,7 @@ test('Monthly subscription checkout and signed lifecycle against a local replica
   payment.status = 'refunded';
   payment.amount_refunded = 49900;
   await notify('refund.processed', payment);
+  assert.equal(await accountStatus(), 'pending');
   assert.equal((await Payment.findOne({ razorpayPaymentId: 'pay_3' })).status, 'refunded');
   assert.equal((await call('billing/subscriptions/cancel', {})).status, 200);
   assert.equal((await Subscription.findOne()).status, 'cancelled');
