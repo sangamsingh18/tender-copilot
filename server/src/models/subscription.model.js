@@ -7,7 +7,7 @@ const subscriptionSchema = new mongoose.Schema(
     nextChargeAt: Date,
     plan: { type: String, required: true, trim: true },
     billingCycle: { type: String, enum: ['monthly', 'yearly'], required: true },
-    status: { type: String, enum: ['created','authenticated','active','pending','halted','paused','cancelled','completed','expired'], default: 'active', index: true },
+    status: { type: String, enum: ['created','authenticated','active','pending','halted','paused','cancelled','completed','expired'], default: 'created', index: true },
     currentPeriodStart: { type: Date, default: Date.now },
     currentPeriodEnd: { type: Date, default: null },
     lastPaymentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Payment', default: null },
@@ -17,16 +17,15 @@ const subscriptionSchema = new mongoose.Schema(
 );
 
 subscriptionSchema.methods.toPublicJSON = function toPublicJSON() {
+  const awaitingCapture = this.razorpaySubscriptionId && this.status === 'active' && !this.lastPaymentId;
   return {
     id: this._id.toString(),
-    razorpaySubscriptionId: String,
-    nextChargeAt: Date,
     closed: ['cancelled','expired','completed'].includes(this.status),
     recurring: Boolean(this.razorpaySubscriptionId),
-    nextChargeAt: this.nextChargeAt,
+    nextChargeAt: this.status === 'active' && !awaitingCapture ? this.nextChargeAt : null,
     plan: this.plan,
     billingCycle: this.billingCycle,
-    status: this.status === 'active' && this.currentPeriodEnd && this.currentPeriodEnd <= new Date() ? 'expired' : this.status,
+    status: awaitingCapture ? 'pending' : this.status === 'active' && this.currentPeriodEnd && this.currentPeriodEnd <= new Date() ? 'expired' : this.status,
     currentPeriodStart: this.currentPeriodStart,
     currentPeriodEnd: this.currentPeriodEnd,
     updatedAt: this.updatedAt,

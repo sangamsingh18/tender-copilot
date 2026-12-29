@@ -687,7 +687,7 @@ export default function SettingsPage() {
                   <p className="text-label font-semibold text-fg">Current workspace plan</p>
                   <p className="mt-1 text-caption leading-relaxed text-fg-muted">
                     {subscription.loading ? 'Loading…' : subscription.error || (subscription.data?.subscription ?
-                      [term.plan, term.status, term.nextChargeAt ? 'Next charge '+new Date(term.nextChargeAt).toLocaleDateString() : term.currentPeriodEnd && 'Period ends '+new Date(term.currentPeriodEnd).toLocaleDateString()].filter(Boolean).join(' · ') : 'No subscription yet.')}
+                      [term.plan, ['created', 'authenticated', 'pending'].includes(term.status) ? 'Payment pending' : term.status, term.nextChargeAt ? 'Next charge '+new Date(term.nextChargeAt).toLocaleDateString() : term.currentPeriodEnd && 'Period ends '+new Date(term.currentPeriodEnd).toLocaleDateString()].filter(Boolean).join(' · ') : 'No subscription yet.')}
                   </p>
                 </div>
                 {canCancel && <div className="space-y-3">

@@ -172,7 +172,7 @@ export async function sync(m, paymentId, fromCheckout = false) {
   if (fromCheckout && (terminal.includes(state) || ['halted', 'paused'].includes(state)))
     throw httpError(409, 'Subscription is not active.');
   if (state === 'active') requireMatch(sub.current_end > sub.current_start && sub.current_start > 0);
-  await mongoose.connection.transaction(async (session) => {
+  return mongoose.connection.transaction(async (session) => {
     const wasOpen = !!m.openOwner;
     const lock = await Mandate.updateOne(
       { _id: m._id, revision: m.revision },
@@ -223,21 +223,25 @@ export async function sync(m, paymentId, fromCheckout = false) {
         await payment.save({ session });
       }
     }
-    if (!wasOpen) return; // Historical refunds must not replace a newer plan.
+    if (!wasOpen) return state; // Historical refunds must not replace a newer plan.
     const current = await Subscription.findOne({ owner: m.owner }).session(session);
     const same = current?.razorpaySubscriptionId === m.remoteId;
     const latest =
       payment?.status === 'captured' && (!sub.current_start || pay.created_at >= sub.current_start - 300);
+    // A provider mandate can be active before the first charge is captured.
+    const samePeriod = same && current.currentPeriodStart?.getTime() === sub.current_start * 1000;
+    const refundedCurrent = payment?.status === 'refunded' && current?.lastPaymentId?.equals(payment._id);
+    const retainCapture = samePeriod && current.lastPaymentId && !refundedCurrent;
     const changes = {
       plan: m.plan,
       billingCycle: 'monthly',
-      status: state,
+      status: state === 'active' && !latest && !retainCapture ? 'pending' : state,
       razorpaySubscriptionId: m.remoteId,
       currentPeriodStart: asDate(sub.current_start),
       currentPeriodEnd: asDate(sub.current_end),
       nextChargeAt: terminal.includes(state) ? null : asDate(sub.charge_at),
     };
-    if (latest || !same) {
+    if (latest || !retainCapture) {
       changes.lastPaymentId = latest ? payment._id : null;
       changes.razorpayPaymentId = latest ? payment.razorpayPaymentId : '';
     }
@@ -246,6 +250,6 @@ export async function sync(m, paymentId, fromCheckout = false) {
       { $set: changes },
       { session, upsert: true, runValidators: true }
     );
+    return changes.status;
   });
-  return state;
 }
