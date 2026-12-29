@@ -13,7 +13,7 @@ Set the following on the API host. See `server/.env.example` and `payment.config
 
 | Setting | Value |
 | --- | --- |
-| `BILLING_ALLOW_TEST_CHECKOUT` | Set to true to explicitly allow sandbox checkout on a production build. Never grant workspace privileges based on test payments. |
+| `BILLING_ALLOW_TEST_CHECKOUT` | Allows processing existing sandbox records and webhooks only on production. New sandbox checkouts require a non-production server. Never grant workspace privileges based on test payments. |
 | `AUTH_DEV_MODE` | `false` |
 | `AUTH_SESSION_SECRET` | A unique private secret |
 | `MONGODB_URI` | An isolated MongoDB replica set with transactions and index creation |

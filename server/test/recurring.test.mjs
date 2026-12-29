@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
+import { env } from '../src/config/env.js';
+import { Mandate } from '../src/services/payment/recurring.js';
 import app from '../src/app.js';
 import { dbState } from '../src/config/db.js';
 import { billing } from '../src/services/payment/payment.config.js';
@@ -53,6 +55,21 @@ test('Monthly subscription checkout and signed lifecycle against a local replica
   token = await register();
   const first = token;
   assert.ok(token);
+  const oldFlag = process.env.BILLING_ALLOW_TEST_CHECKOUT;
+  try {
+    env.isProduction = true;
+    process.env.BILLING_ALLOW_TEST_CHECKOUT = 'true';
+    const config = await (await call('billing/config')).json();
+    assert.equal(config.configured, false);
+    assert.equal(config.keyId, '');
+    for (const route of ['subscriptions', 'create-order'])
+      assert.equal((await call('billing/' + route, { plan: 'starter', billingCycle: 'monthly' })).status, 403);
+  } finally {
+    env.isProduction = false;
+    if (oldFlag === undefined) delete process.env.BILLING_ALLOW_TEST_CHECKOUT;
+    else process.env.BILLING_ALLOW_TEST_CHECKOUT = oldFlag;
+  }
+  let simulateWebhook = false;
   let sub,
     payment,
     created = 0;
@@ -67,6 +84,10 @@ test('Monthly subscription checkout and signed lifecycle against a local replica
         return { data: sub };
       }
       if (req.url.endsWith('/cancel')) sub.status = 'cancelled';
+      if (simulateWebhook && req.url.includes('/payments/')) {
+        simulateWebhook = false;
+        await Mandate.updateOne({ remoteId: sub.id }, { $inc: { revision: 1 } });
+      }
       if (req.url.includes('/payments/')) return { data: payment };
       return { data: sub };
     };
@@ -133,7 +154,10 @@ test('Monthly subscription checkout and signed lifecycle against a local replica
   assert.equal(await accountStatus(), 'pending');
   assert.equal((await call('billing/payments/' + (await Payment.findOne()).id + '/receipt')).status, 404);
   payment.status = 'captured';
+  simulateWebhook = true;
   assert.equal((await verify(sig)).status, 200);
+  assert.equal(simulateWebhook, false);
+  assert.equal(await Payment.countDocuments(), 1);
   assert.equal(await accountStatus(), 'active');
   const p = await Payment.findOne();
   const receipt = await call('billing/payments/' + p.id + '/receipt');
