@@ -136,7 +136,11 @@ test('Monthly subscription checkout and signed lifecycle against a local replica
   assert.equal((await verify(sig)).status, 200);
   assert.equal(await accountStatus(), 'active');
   const p = await Payment.findOne();
-  assert.equal((await call('billing/payments/' + p.id + '/receipt')).status, 200);
+  const receipt = await call('billing/payments/' + p.id + '/receipt');
+  assert.equal(receipt.status, 200);
+  assert.match(receipt.headers.get('content-type'), /^application\/pdf/);
+  assert.match(receipt.headers.get('content-disposition'), /attachment.*\.pdf/);
+  assert.equal(Buffer.from(await receipt.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
   token = await register();
   assert.ok(token);
   assert.equal((await verify(sig)).status, 404);
@@ -163,6 +167,10 @@ test('Monthly subscription checkout and signed lifecycle against a local replica
   payment.status = 'refunded';
   payment.amount_refunded = 49900;
   await notify('refund.processed', payment);
+  const refundedPayment = await Payment.findOne({ razorpayPaymentId: payment.id });
+  const refunded = await call('billing/payments/' + refundedPayment.id + '/receipt');
+  assert.equal(refunded.status, 200);
+  assert.match(refunded.headers.get('content-type'), /^application\/pdf/);
   assert.equal(await accountStatus(), 'pending');
   assert.equal((await Payment.findOne({ razorpayPaymentId: 'pay_3' })).status, 'refunded');
   assert.equal((await call('billing/subscriptions/cancel', {})).status, 200);

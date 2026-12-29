@@ -1,3 +1,4 @@
+import { receiptPdf } from '../services/payment/receipt.js';
 import { start, verify, cancel, owned, sync } from '../services/payment/recurring.js';
 import { Router } from 'express';
 import { userLimit } from '../middleware/rate-limit.js';
@@ -40,21 +41,8 @@ router.get('/payments/:id/receipt', async (req, res) => {
     status: { $in: ['captured', 'refunded'] },
   });
   if (!p) throw httpError(404, 'Receipt not found.');
-  res
-    .attachment('BidQuiver-' + p.id + '.txt')
-    .type('text/plain')
-    .send(
-      [
-        'BidQuiver | TEST PAYMENT RECEIPT | No real charge',
-        'Receipt ' + p.id,
-        'Payment ' + p.razorpayPaymentId,
-        'Order ' + p.razorpayOrderId,
-        'Plan ' + p.plan + ' / ' + p.billingCycle,
-        'Date ' + (p.capturedAt || p.createdAt).toISOString(),
-        'Amount INR ' + (p.amount / 100).toFixed(2),
-        'Refunded INR ' + (p.refundedAmount / 100).toFixed(2),
-      ].join('\n')
-    );
+  const pdf = await receiptPdf(p, req.user);
+  res.attachment('BidQuiver-Receipt-' + p.id + '.pdf').type('application/pdf').send(pdf);
 });
 
 router.post('/create-order', billingLimit, async (req, res) => {

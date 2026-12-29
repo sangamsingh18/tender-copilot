@@ -127,14 +127,15 @@ export default function SettingsPage() {
     try{
       if(receiptId){
         const {data}=await api.get('/billing/payments/'+receiptId+'/receipt',{responseType:'blob'});
-        await saveBlob(data,'BidQuiver-'+receiptId+'.txt');
+        if (data.type !== 'application/pdf') throw new Error('Invalid PDF response');
+        await saveBlob(data, 'BidQuiver-Receipt-' + receiptId + '.pdf');
       }else{
         const {data}=await api.post('/billing/subscriptions/'+action);
         push({tone:'success',title:'Subscription · '+data.status});
         subscription.refetch();
         history.refetch();
       }
-    }catch(e){push({tone:'error',title:e.response?.data?.error || 'Could not update billing. Please retry.'});}
+    }catch(e){push({tone:'error',title:receiptId ? 'Could not download PDF. Please retry.' : e.response?.data?.error || 'Could not update billing. Please retry.'});}
     finally{setBillingBusy(false);}
   }
   const subscription = useApi('/billing/subscription', {enabled: requested === 'billing'});
@@ -702,7 +703,7 @@ export default function SettingsPage() {
                 {history.data?.payments?.map(p => <div className="border-b border-line pb-3 text-sm" key={p.id}>
                   <p className="capitalize">{p.plan} · {money(p.amount,p.currency)} · {p.status}</p>
                   <p className="break-all text-xs text-fg-muted">{new Date(p.createdAt).toLocaleDateString()} · {p.invoiceId || p.receipt || p.razorpayOrderId}</p>
-                  {['captured','refunded'].includes(p.status) && <button type="button" disabled={billingBusy} className="mt-2 text-accent underline" onClick={()=>billingAction('receipt',p.id)}>Download receipt</button>}
+                  {['captured','refunded'].includes(p.status) && <button type="button" disabled={billingBusy} className="mt-2 text-accent underline" onClick={()=>billingAction('receipt',p.id)}>Download PDF receipt</button>}
                 </div>)}
                 <div className="flex flex-wrap gap-2">
                   <Button as={Link} to="/pricing" variant="secondary">
