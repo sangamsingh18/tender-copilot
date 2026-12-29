@@ -122,7 +122,7 @@ export default function SettingsPage() {
   const requested = searchParams.get('section');
   const [billingBusy,setBillingBusy]=useState(false);
   async function billingAction(action,receiptId) {
-    if(action==='cancel' && !window.confirm('Cancel this test subscription immediately? This stops renewals. You can then select another plan.')) return;
+    if(action==='cancel' && !window.confirm('Cancel this subscription immediately? This stops renewals. You can then select another plan.')) return;
     setBillingBusy(true);
     try{
       if(receiptId){
@@ -692,7 +692,7 @@ export default function SettingsPage() {
                   </p>
                 </div>
                 {canCancel && <div className="space-y-3">
-                  <p className="text-fg-muted">Test mode · To upgrade or downgrade, cancel your current subscription first. Select a new plan to start a fresh term.</p>
+                  <p className="text-fg-muted">{subscription.data?.mode === 'test' && 'Test mode · '}To upgrade or downgrade, cancel your current subscription first. Select a new plan to start a fresh term.</p>
                   <div className="flex flex-wrap gap-2">
                     <Button disabled={billingBusy} variant="secondary" onClick={()=>billingAction('refresh')}>Refresh status</Button>
                     <Button disabled={billingBusy} variant="ghost" onClick={()=>billingAction('cancel')}>Cancel subscription</Button>

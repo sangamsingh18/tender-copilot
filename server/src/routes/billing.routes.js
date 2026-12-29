@@ -21,6 +21,10 @@ router.use(requireAuth);
 router.post('/subscriptions', billingLimit, async (req, res) => {
   if (req.body?.billingCycle != null && req.body.billingCycle !== 'monthly')
     throw httpError(400, 'Monthly only.');
+  if (billing.mode === 'live' && (req.body?.mode !== 'live' ||
+      req.body.billingCycle !== 'monthly' || req.body.amount !== catalog().prices[req.body.plan]?.monthly ||
+      req.body.maxCharges !== 12 || !Number.isSafeInteger(req.body.amount)))
+    throw httpError(409, 'Review the current monthly price and confirm live checkout.');
   const subscriptionId = await start(req.user._id, req.body?.plan);
   res.status(201).json({ subscriptionId, keyId: billing.razorpayKeyId });
 });
@@ -46,6 +50,7 @@ router.get('/payments/:id/receipt', async (req, res) => {
 });
 
 router.post('/create-order', billingLimit, async (req, res) => {
+  if (billing.mode === 'live') throw httpError(409, 'Monthly subscriptions only.');
   const order = await orderFor(req.user._id, req.body || {});
   res.status(201).json({
     keyId: billing.razorpayKeyId,
@@ -101,7 +106,7 @@ router.get(
   asyncHandler(async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store');
     const subscription = await Subscription.findOne({ owner: req.user._id });
-    res.json({ subscription: subscription ? subscription.toPublicJSON() : null });
+    res.json({ mode: billing.mode, subscription: subscription ? subscription.toPublicJSON() : null });
   })
 );
 

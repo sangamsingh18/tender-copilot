@@ -1,3 +1,4 @@
+import { live } from './payment.config.js';
 import PDFDocument from 'pdfkit';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +15,7 @@ export function receiptPdf(payment, user) {
   const doc = new PDFDocument({
     size: 'A4',
     margin: 0,
-    info: { Title: 'BidQuiver test payment receipt', Author: 'BidQuiver' },
+    info: { Title: live ? 'BidQuiver payment receipt' : 'BidQuiver test payment receipt', Author: 'BidQuiver' },
   });
   const buffers = [];
   const result = new Promise((resolve, reject) => {
@@ -52,7 +53,7 @@ export function receiptPdf(payment, user) {
   };
   const rule = (y) => doc.moveTo(42, y).lineTo(553, y).strokeColor('#D5E3E7').stroke();
   doc.image(logo, 37, 28, { width: 141 });
-  text('TEST MODE', 395, 41, 11, teal, true, 158, 'right');
+  text(live ? 'PAYMENT RECEIPT' : 'TEST MODE', 395, 41, 11, teal, true, 158, 'right');
   rule(83);
   text('Payment receipt', 42, 107, 26, navy, true);
   text('Receipt ID  ' + payment.id, 42, 144, 10, muted);
@@ -109,12 +110,12 @@ export function receiptPdf(payment, user) {
   row('Payment amount', money(payment.amount));
   row('Refunded', money(payment.refundedAmount || 0));
   doc.roundedRect(42, y, 511, 49, 7).fill('#E3F6F2');
-  text('Net test payment', 56, y + 17, 13, teal, true);
+  text(live ? 'Net payment' : 'Net test payment', 56, y + 17, 13, teal, true);
   text(money(payment.amount - (payment.refundedAmount || 0)), 265, y + 15, 16, teal, true, 273, 'right');
   y = Math.max(y + 75, 738);
   rule(y);
   text(
-    'Test receipt only. No real money was charged. This is not a tax invoice.',
+    live ? 'Payment receipt only. This is not a tax invoice.' : 'Test receipt only. No real money was charged. This is not a tax invoice.',
     42,
     y + 15,
     10,

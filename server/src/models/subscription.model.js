@@ -1,3 +1,4 @@
+import { billingCollection } from '../services/payment/payment.config.js';
 import mongoose from 'mongoose';
 
 const subscriptionSchema = new mongoose.Schema(
@@ -32,5 +33,5 @@ subscriptionSchema.methods.toPublicJSON = function toPublicJSON() {
   };
 };
 
-export const Subscription = mongoose.model('Subscription', subscriptionSchema);
+export const Subscription = mongoose.model('Subscription', subscriptionSchema, billingCollection('subscriptions'));
 export default Subscription;

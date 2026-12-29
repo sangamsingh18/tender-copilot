@@ -8,7 +8,7 @@ import ScrollReveal from '../../components/marketing/ScrollReveal.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { FAQ_CATEGORIES } from '../../data/faq.js';
-import { CAPABILITY_MATRIX, PLANS, PRICING_NOTICE, priceFor } from '../../data/pricing.js';
+import { CAPABILITY_MATRIX, PLANS, pricingNotice, priceFor } from '../../data/pricing.js';
 import { cn } from '../../utils/cn.js';
 import { useApi } from '../../hooks/useApi.js';
 import { useState } from 'react';
@@ -58,6 +58,7 @@ export default function PricingPage() {
   const { data: config, loading, error } = useApi('/billing/config');
   const subscription = useApi('/billing/subscription', { enabled: authenticated });
   const current = subscription.data?.subscription;
+  const live = config?.mode === 'live';
   const yearly = PLANS.some((p) => config?.prices?.[p.key]?.yearly);
   const billingCycle = yearly && cycleChoice === 'yearly' ? 'yearly' : 'monthly';
   const configured = config?.configured && (billingCycle === 'yearly' || config.recurring);
@@ -84,19 +85,24 @@ export default function PricingPage() {
       });
       return;
     }
+    const amount = config.prices[plan.key]?.monthly;
+    if (live && !window.confirm('Authorize ' + priceFor(config, plan, 'monthly') +
+      ' per month for ' + plan.name + ' for up to 12 automatic payments? Cancel in Billing to stop renewals. Workspace permissions remain unchanged.')) return;
     setBusyPlan(plan.key);
     try {
       const loaded = await loadRazorpayScript();
       if (!loaded) throw new Error('Could not load the payment checkout.');
       const monthly = billingCycle === 'monthly';
       const { data } = await api.post(monthly ? '/billing/subscriptions' : '/billing/create-order', {
+        ...(live ? { mode: 'live', amount, maxCharges: 12 } : {}),
         plan: plan.key,
         billingCycle,
       });
+      if (data.keyId !== config.keyId) throw new Error('Checkout settings changed. Reload and try again.');
       let failed = false;
       const razorpay = new window.Razorpay({
         key: data.keyId,
-        name: 'BidQuiver · Test mode',
+        name: live ? 'BidQuiver' : 'BidQuiver · Test mode',
         description: plan.name + (monthly ? ' · Monthly, up to 12 payments' : ' · One year'),
         ...(monthly
           ? { subscription_id: data.subscriptionId }
@@ -108,7 +114,7 @@ export default function PricingPage() {
               response
             );
             const active = !monthly || verified.data.status === 'active';
-            if (active) track('test_payment_verified');
+            if (active) track(live ? 'payment_verified' : 'test_payment_verified');
             setResult(active ? 'success' : 'pending');
           } catch {
             setResult('unverified');
@@ -146,7 +152,7 @@ export default function PricingPage() {
   if (result)
     return (
       <section className="marketing-section py-24 text-center" role="status">
-        <Badge tone="accent">Razorpay · Test mode</Badge>
+        <Badge tone="accent">Razorpay · {live ? 'Live payments' : config ? 'Test mode' : 'Monthly plans'}</Badge>
         <h1 className="mt-6 font-display text-3xl font-semibold">
           {
             {
@@ -161,7 +167,7 @@ export default function PricingPage() {
           {result === 'success'
             ? 'Your plan and receipt are available in Billing.'
             : result === 'failed'
-              ? 'Try again with a different test method.'
+              ? 'Try again with a different payment method.'
               : 'Check Billing before retrying to avoid a duplicate payment.'}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -193,8 +199,8 @@ export default function PricingPage() {
                   ' until ' +
                   new Date(current.currentPeriodEnd).toLocaleDateString()
                 : configured
-                  ? 'Test mode only. Use test details only. Up to 12 monthly payments. No real charges.'
-                  : PRICING_NOTICE)}
+                  ? live ? pricingNotice(config) : 'Test mode only. Use test details only. Up to 12 monthly payments. No real charges.'
+                  : pricingNotice(config))}
           </p>
         </div>
       </PageHero>
@@ -259,7 +265,7 @@ export default function PricingPage() {
                 <p className="mt-1 text-caption text-fg-subtle">
                   {config?.prices?.[plan.key]?.[billingCycle]
                     ? 'Billed ' + billingCycle
-                    : 'Per month · Test mode'}
+                    : 'Per month'}
                 </p>
               </div>
               <ul className="mt-6 flex-1 space-y-2.5">
@@ -301,7 +307,7 @@ export default function PricingPage() {
                     : configured && config.prices?.[plan.key]?.[billingCycle]
                       ? open
                         ? 'Resume checkout'
-                        : 'Subscribe now · Test'
+                        : live ? 'Subscribe monthly' : 'Subscribe now · Test'
                       : 'Checkout unavailable'}
               </Button>
             </ScrollReveal>

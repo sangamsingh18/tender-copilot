@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { billingCollection } from './payment.config.js';
 import mongoose from 'mongoose';
 import { billing, catalog } from './payment.config.js';
 import { Payment } from '../../models/payment.model.js';
@@ -12,7 +13,8 @@ export const BillingEvent = mongoose.model(
     _id: String,
     event: String,
     processedAt: Date,
-  })
+  }),
+  billingCollection('billingevents')
 );
 
 export async function webhook(req, res) {

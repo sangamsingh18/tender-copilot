@@ -1,4 +1,6 @@
-export const PRICING_NOTICE = 'Monthly plans · Test mode only. No real charges. Workspace permissions remain unchanged.';
+export const pricingNotice = config => config?.mode === 'live'
+  ? 'Automatic monthly payments for up to 12 months. Cancel in Billing. Workspace permissions remain unchanged.'
+  : !config ? 'Monthly plans' : 'Monthly plans · Test mode only. No real charges. Workspace permissions remain unchanged.';
 
 export function money(amount, currency = 'INR') {
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency,minimumFractionDigits:0 }).format(amount / 100);
