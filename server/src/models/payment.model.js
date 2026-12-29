@@ -1,3 +1,4 @@
+import { billingCollection } from '../services/payment/payment.config.js';
 import mongoose from 'mongoose';
 
 const paymentSchema = new mongoose.Schema(
@@ -48,5 +49,5 @@ paymentSchema.methods.toPublicJSON = function toPublicJSON() {
   };
 };
 
-export const Payment = mongoose.model('Payment', paymentSchema);
+export const Payment = mongoose.model('Payment', paymentSchema, billingCollection('payments'));
 export default Payment;

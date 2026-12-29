@@ -1,6 +1,11 @@
-# Razorpay test integration
+# Razorpay billing
 
-This release rejects live keys and checkout with development identity tokens enabled. Use an isolated staging database and real local-password sessions. Keep the API on HTTPS and use a private randomly generated session secret. The browser receives the publishable test ID only when checkout is enabled.
+Test mode is the default. Keep live billing disabled until Razorpay approves the website and the owner confirms the service delivered by each plan. Subscription payments do not change workspace privileges.
+
+For production only, set BILLING_MODE=live, BILLING_LIVE_ENABLED=true and BILLING_ALLOW_TEST_CHECKOUT=false together with live API credentials and an independent live webhook secret. Configure the live webhook at /api/billing/webhook with the events listed below. Disable the test endpoint on this host at cutover after resolving open test mandates. Use the default INR catalog with no yearly plans. Live records use separate live_ collections. Switching modes hides the other history and does not stop renewals. Keep live webhook processing and cancellation available for existing mandates.
+
+## Sandbox
+ Use an isolated staging database and real local-password sessions. Keep the API on HTTPS and use a private randomly generated session secret. The browser receives the publishable test ID only when checkout is enabled.
 
 ## Configuration
 
@@ -30,12 +35,12 @@ Authenticated routes under /api/billing include POST /subscriptions, /subscripti
 
 For Test Mode enable all available subscription events, including authenticated, activated, charged, pending, halted, paused, resumed, cancelled, completed and expired. Include payment.authorized, payment.captured, payment.failed, order.paid and refund events. Subscribe to payment.pending if available. Webhooks require the unmodified request body. Retry transient 409/5xx responses. A refund updates the transaction separately from mandate cancellation.
 
-## Verification before any live implementation
+## Verification before live activation
 
 1. Configure test auto-capture and a test webhook at `/api/billing/webhook` for `payment.captured`, `payment.failed`, `order.paid`, `refund.processed` and `refund.failed`. Keep the original JSON bytes intact. Follow [Razorpay webhook validation](https://razorpay.com/docs/webhooks/validate-test/) and [Standard Checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/).
 2. Test both cycles in a browser. Check dismissal, rejection, delayed capture, closed browser, concurrent verification and replay. Confirm one term per captured order in Settings and the admin report. A signed event triggers an independent provider lookup. The API checks ownership on checkout, provider identity, order, amount and currency before transactionally updating the payment, subscription and audit log.
 3. Test a full refund from a different administrator account. The request reserves a single refund attempt. Wait for provider confirmation. Reconcile ambiguous requests and extra captures against the provider dashboard before taking further action. Never automatically repeat an uncertain refund.
-4. Persist test results, confirm the approved commercial terms, establish invoice and refund procedures, and review live-key isolation before implementing a live switch. No environment value alone enables live collection.
+4. Persist test results, confirm the approved commercial terms, establish invoice and refund procedures, and review live-key isolation before activating live billing. No environment value alone enables live collection.
 
 ## Local regression suite
 

@@ -1,3 +1,4 @@
+import { billingCollection } from './payment.config.js';
 import mongoose from 'mongoose';
 import { Payment } from '../../models/payment.model.js';
 import { Subscription } from '../../models/subscription.model.js';
@@ -23,7 +24,7 @@ const mandateSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-export const Mandate = mongoose.model('BillingMandate', mandateSchema);
+export const Mandate = mongoose.model('BillingMandate', mandateSchema, billingCollection('billingmandates'));
 
 function requireMatch(ok) {
   if (!ok) throw httpError(409, 'Billing reference or amount mismatch.');

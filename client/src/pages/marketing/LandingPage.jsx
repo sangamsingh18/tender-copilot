@@ -27,7 +27,7 @@ import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { FAQ_CATEGORIES } from '../../data/faq.js';
 import { useApi } from '../../hooks/useApi.js';
-import { PLANS, PRICING_NOTICE, priceFor } from '../../data/pricing.js';
+import { PLANS, pricingNotice, priceFor } from '../../data/pricing.js';
 import { SOLUTIONS } from '../../data/solutions.js';
 import { WORKFLOW } from '../../data/workflow.js';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -716,7 +716,7 @@ function PricingPreviewSection() {
               <p className="mt-1.5 text-caption text-fg-muted">{plan.tagline}</p>
               <div className="mt-6 border-t border-line pt-5">
                 <p className="font-heading text-2xl font-semibold tracking-[-0.02em] text-fg">{priceFor(config, plan, billingCycle)}</p>
-                <p className="mt-0.5 text-caption text-fg-subtle">{config?.prices?.[plan.key]?.[billingCycle] ? 'Billed ' + billingCycle : 'Per month · Test mode'}</p>
+                <p className="mt-0.5 text-caption text-fg-subtle">{config?.prices?.[plan.key]?.[billingCycle] ? 'Billed ' + billingCycle : 'Per month'}</p>
               </div>
               <ul className="mt-6 flex-1 space-y-2.5">
                 {plan.features.slice(0, 6).map((feature) => (
@@ -743,7 +743,7 @@ function PricingPreviewSection() {
         </div>
 
         <p className="mx-auto mt-7 max-w-2xl text-center text-caption text-fg-subtle">
-          {PRICING_NOTICE}{' '}
+          {pricingNotice(config)}{' '}
           <Link to="/pricing" className="font-semibold text-accent underline">
             View full capability matrix
           </Link>

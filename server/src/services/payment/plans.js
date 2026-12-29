@@ -1,3 +1,4 @@
+import { billingCollection } from './payment.config.js';
 import mongoose from 'mongoose';
 import { catalog, plans, billing } from './payment.config.js';
 import { provider } from './payment.provider.js';
@@ -11,7 +12,8 @@ export const BillingPlan = mongoose.model(
     amount: Number,
     providerId: String,
     reservedAt: Date,
-  })
+  }),
+  billingCollection('billingplans')
 );
 
 export async function resolvePlan(plan) {

@@ -113,6 +113,8 @@ export const env = {
     tokenTtlDays: Math.max(1, Number(process.env.AUTH_TOKEN_TTL_DAYS) || 7),
   },
   billing: {
+    mode: process.env.BILLING_MODE || 'test',
+    liveEnabled: process.env.BILLING_LIVE_ENABLED === 'true',
     // Razorpay credentials. Leave empty to disable payments in this deployment.
     webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
     refundsEnabled: process.env.BILLING_REFUNDS_ENABLED === 'true',
