@@ -13,3 +13,7 @@ client/dist-android/
 *.jks
 *.keystore
 keystore.properties
+
+*.env
+.env.*
+!.env.example

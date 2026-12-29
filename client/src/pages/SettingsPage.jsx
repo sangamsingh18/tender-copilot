@@ -34,6 +34,7 @@ import { ErrorAlert, LoadingState, PageHeader } from '../components/ui/States.js
 import Tabs from '../components/ui/Tabs.jsx';
 import { useToast } from '../components/ui/Toast.jsx';
 import { useAuth } from '../hooks/useAuth.js';
+import { saveBlob } from '../mobile/download.js';
 import api from '../services/api.js';
 import { saveSession } from '../services/auth-session.js';
 import { useTheme } from '../theme/ThemeProvider.jsx';
@@ -119,8 +120,27 @@ export default function SettingsPage() {
   const { push } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get('section');
+  const [billingBusy,setBillingBusy]=useState(false);
+  async function billingAction(action,receiptId) {
+    if(action==='cancel' && !window.confirm('Cancel this test subscription immediately? This stops renewals. You can then select another plan.')) return;
+    setBillingBusy(true);
+    try{
+      if(receiptId){
+        const {data}=await api.get('/billing/payments/'+receiptId+'/receipt',{responseType:'blob'});
+        await saveBlob(data,'BidQuiver-'+receiptId+'.txt');
+      }else{
+        const {data}=await api.post('/billing/subscriptions/'+action);
+        push({tone:'success',title:'Subscription · '+data.status});
+        subscription.refetch();
+        history.refetch();
+      }
+    }catch(e){push({tone:'error',title:e.response?.data?.error || 'Could not update billing. Please retry.'});}
+    finally{setBillingBusy(false);}
+  }
   const subscription = useApi('/billing/subscription', {enabled: requested === 'billing'});
   const history = useApi('/billing/payments', {enabled: requested === 'billing'});
+  const term=subscription.data?.subscription;
+  const canCancel=term?.recurring && !['cancelled','completed'].includes(term.status) && !term.closed;
   const section = SECTIONS.some((item) => item.key === requested) ? requested : 'appearance';
 
   const [prefs, setPrefs] = useState(() => profile?.preferences || {});
@@ -667,14 +687,22 @@ export default function SettingsPage() {
                   <p className="text-label font-semibold text-fg">Current workspace plan</p>
                   <p className="mt-1 text-caption leading-relaxed text-fg-muted">
                     {subscription.loading ? 'Loading…' : subscription.error || (subscription.data?.subscription ?
-                      [subscription.data.subscription.plan, subscription.data.subscription.status, new Date(subscription.data.subscription.currentPeriodEnd).toLocaleDateString()].join(' · ') : 'No subscription yet.')}
+                      [term.plan, term.status, term.nextChargeAt ? 'Next charge '+new Date(term.nextChargeAt).toLocaleDateString() : term.currentPeriodEnd && 'Period ends '+new Date(term.currentPeriodEnd).toLocaleDateString()].filter(Boolean).join(' · ') : 'No subscription yet.')}
                   </p>
                 </div>
+                {canCancel && <div className="space-y-3">
+                  <p className="text-fg-muted">Test mode · To upgrade or downgrade, cancel your current subscription first. Select a new plan to start a fresh term.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button disabled={billingBusy} variant="secondary" onClick={()=>billingAction('refresh')}>Refresh status</Button>
+                    <Button disabled={billingBusy} variant="ghost" onClick={()=>billingAction('cancel')}>Cancel subscription</Button>
+                  </div>
+                </div>}
                 <h3 className="font-semibold">Recent transactions</h3>
                 {history.loading ? 'Loading…' : history.error || (!history.data?.payments?.length && 'No transactions yet.')}
                 {history.data?.payments?.map(p => <div className="border-b border-line pb-3 text-sm" key={p.id}>
                   <p className="capitalize">{p.plan} · {money(p.amount,p.currency)} · {p.status}</p>
                   <p className="break-all text-xs text-fg-muted">{new Date(p.createdAt).toLocaleDateString()} · {p.invoiceId || p.receipt || p.razorpayOrderId}</p>
+                  {['captured','refunded'].includes(p.status) && <button type="button" disabled={billingBusy} className="mt-2 text-accent underline" onClick={()=>billingAction('receipt',p.id)}>Download receipt</button>}
                 </div>)}
                 <div className="flex flex-wrap gap-2">
                   <Button as={Link} to="/pricing" variant="secondary">

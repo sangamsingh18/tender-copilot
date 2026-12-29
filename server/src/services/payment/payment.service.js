@@ -29,6 +29,8 @@ export async function orderFor(owner, { plan, billingCycle }) {
   const { prices, currency, configured } = catalog();
   const amount = prices[plan]?.[billingCycle];
   if (!configured || !amount) throw httpError(409, 'Checkout unavailable for this plan.');
+  if (await mongoose.model('BillingMandate').exists({ openOwner: owner }))
+    throw httpError(409, 'Use monthly subscriptions or manage your open checkout.');
   if (await Subscription.exists({ owner, status: 'active', currentPeriodEnd: { $gt: new Date() } })) {
     throw httpError(409, 'Renew after the current term ends.');
   }
@@ -48,6 +50,7 @@ export async function orderFor(owner, { plan, billingCycle }) {
     );
     order = null;
   }
+  if (order && order.status !== 'created') throw httpError(409, 'Payment awaiting confirmation.');
   if (order) return order;
   const receipt = 'bq_' + crypto.randomUUID();
   const remote = await provider((sdk) =>
@@ -56,7 +59,7 @@ export async function orderFor(owner, { plan, billingCycle }) {
   if (!remote.id || Number(remote.amount) !== amount || remote.currency !== currency)
     throw httpError(502, 'Invalid provider order');
   try {
-    return await Payment.create({
+    const saved = await Payment.create({
       owner,
       plan,
       billingCycle,
@@ -66,6 +69,14 @@ export async function orderFor(owner, { plan, billingCycle }) {
       razorpayOrderId: remote.id,
       metadata: { receipt, keyId: billing.razorpayKeyId },
     });
+    if (await mongoose.model('BillingMandate').exists({ openOwner: owner })) {
+      await Payment.updateOne(
+        { _id: saved._id, status: 'created' },
+        { $unset: { pendingKey: 1 }, status: 'cancelled' }
+      );
+      throw httpError(409, 'Subscription checkout already in progress.');
+    }
+    return saved;
   } catch (error) {
     if (error.code === 11000) throw httpError(409, 'Another checkout is open. Retry to resume.');
     throw error;
@@ -89,11 +100,19 @@ export async function reconcile(remote, owner) {
       payment: payment.toPublicJSON(),
       subscription: subscription?.toPublicJSON() ?? null,
     });
+    if (payment.razorpaySubscriptionId) throw httpError(409, 'Use subscription verification.');
     if (payment.status === 'refunded' || (payment.status === 'captured' && remote.status === 'failed'))
       return result();
     if (payment.razorpayPaymentId && payment.razorpayPaymentId !== remote.id)
       throw httpError(409, 'Payment identity mismatch.');
     let active = subscription;
+    if (['pending', 'created', 'authorized'].includes(remote.status)) {
+      if (['created', 'pending', 'authorized'].includes(payment.status)) {
+        payment.status = remote.status;
+        await payment.save({ session });
+      }
+      return result();
+    }
     if (remote.status === 'failed') {
       if (payment.status === 'failed') return result();
       payment.status = 'failed';
@@ -125,10 +144,15 @@ export async function reconcile(remote, owner) {
         payment.capturedAt = new Date();
         active = subscription || new Subscription({ owner: payment.owner });
         // A late capture for a second checkout needs review, never overwrite an active term.
-        if (subscription?.status === 'active' && subscription.currentPeriodEnd > payment.capturedAt) {
+        if (
+          (await mongoose.model('BillingMandate').exists({ openOwner: payment.owner }).session(session)) ||
+          (subscription?.status === 'active' && subscription.currentPeriodEnd > payment.capturedAt)
+        ) {
           payment.failureReason = 'Additional capture requires refund review';
         } else {
           Object.assign(active, {
+            razorpaySubscriptionId: undefined,
+            nextChargeAt: null,
             plan: payment.plan,
             billingCycle: payment.billingCycle,
             status: 'active',

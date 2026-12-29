@@ -15,7 +15,7 @@ export const PUBLIC_ROUTES_SEO = [
   ['/how-it-works', 'How it works', 'How to Prepare a Tender Response in BidQuiver',
     'Follow a tender from upload through requirement extraction, compliance review, proposal drafting, approval and export.'],
   ['/pricing', 'Pricing', 'Bid Management Software Plans & Pricing | BidQuiver',
-    'Compare Starter, Professional and Enterprise plans for tender review and bid preparation. Check available monthly and annual pricing before checkout.'],
+    'Compare Starter, Professional and Enterprise plans for tender review and bid preparation. Review monthly prices and compare features before checkout.'],
   ['/faq', 'FAQ', 'Tender Software FAQ | Files, AI & Access | BidQuiver',
     'Get answers about supported tender files, scanned pages, AI citations, bid approvals, financial calculations and account access.'],
   ...guides.map(g => [g.path, g.label, g.label + ' | BidQuiver', g.summary]),

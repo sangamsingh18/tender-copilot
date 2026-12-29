@@ -1,3 +1,4 @@
+import { start, verify, cancel, owned, sync } from '../services/payment/recurring.js';
 import { Router } from 'express';
 import { userLimit } from '../middleware/rate-limit.js';
 import { requireAuth } from '../middleware/auth.js';
@@ -14,24 +15,63 @@ router.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
-router.get('/config', (req, res) => res.json(catalog()));
+router.get('/config', (req, res) => res.json({ ...catalog(), recurring: catalog().configured }));
 router.use(requireAuth);
+router.post('/subscriptions', billingLimit, async (req, res) => {
+  if (req.body?.billingCycle != null && req.body.billingCycle !== 'monthly')
+    throw httpError(400, 'Monthly only.');
+  const subscriptionId = await start(req.user._id, req.body?.plan);
+  res.status(201).json({ subscriptionId, keyId: billing.razorpayKeyId });
+});
+router.post('/subscriptions/verify', billingLimit, async (req, res) => {
+  res.json({ status: await verify(req.user._id, req.body || {}) });
+});
+router.post('/subscriptions/cancel', billingLimit, async (req, res) => {
+  res.json({ status: await cancel(req.user._id) });
+});
+router.post('/subscriptions/refresh', billingLimit, async (req, res) => {
+  res.json({ status: await sync(await owned(req.user._id)) });
+});
+router.get('/payments/:id/receipt', async (req, res) => {
+  if (!/^[a-f0-9]{24}$/.test(req.params.id)) throw httpError(400, 'Invalid receipt.');
+  const p = await Payment.findOne({
+    _id: req.params.id,
+    owner: req.user._id,
+    status: { $in: ['captured', 'refunded'] },
+  });
+  if (!p) throw httpError(404, 'Receipt not found.');
+  res
+    .attachment('BidQuiver-' + p.id + '.txt')
+    .type('text/plain')
+    .send(
+      [
+        'BidQuiver | TEST PAYMENT RECEIPT | No real charge',
+        'Receipt ' + p.id,
+        'Payment ' + p.razorpayPaymentId,
+        'Order ' + p.razorpayOrderId,
+        'Plan ' + p.plan + ' / ' + p.billingCycle,
+        'Date ' + (p.capturedAt || p.createdAt).toISOString(),
+        'Amount INR ' + (p.amount / 100).toFixed(2),
+        'Refunded INR ' + (p.refundedAmount / 100).toFixed(2),
+      ].join('\n')
+    );
+});
 
 router.post('/create-order', billingLimit, async (req, res) => {
   const order = await orderFor(req.user._id, req.body || {});
-  res
-    .status(201)
-    .json({
-      keyId: billing.razorpayKeyId,
-      orderId: order.razorpayOrderId,
-      amount: order.amount,
-      currency: order.currency,
-      plan: order.plan,
-      billingCycle: order.billingCycle,
-      paymentId: order.id,
-    });
+  res.status(201).json({
+    keyId: billing.razorpayKeyId,
+    orderId: order.razorpayOrderId,
+    amount: order.amount,
+    currency: order.currency,
+    plan: order.plan,
+    billingCycle: order.billingCycle,
+    paymentId: order.id,
+  });
 });
 router.post('/cancel', async (req, res) => {
+  if (typeof req.body?.orderId !== 'string' || !/^order_[a-zA-Z0-9]+$/.test(req.body.orderId))
+    throw httpError(400, 'Invalid order.');
   await Payment.updateOne(
     { owner: req.user._id, razorpayOrderId: String(req.body?.orderId), status: 'created' },
     { status: 'cancelled', $unset: { pendingKey: 1 } }
@@ -42,6 +82,7 @@ router.post('/verify', billingLimit, async (req, res) => {
   const { razorpay_order_id: order, razorpay_payment_id: id, razorpay_signature: signature } = req.body || {};
   if (
     typeof order !== 'string' ||
+    !/^order_[a-zA-Z0-9]+$/.test(order) ||
     typeof id !== 'string' ||
     !signed(order + '|' + id, signature, billing.razorpayKeySecret)
   )

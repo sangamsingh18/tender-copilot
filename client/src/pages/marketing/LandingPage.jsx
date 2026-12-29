@@ -656,7 +656,7 @@ function PricingPreviewSection() {
             description="Compare tools for document review, proposal writing and team oversight."
           />
         </ScrollReveal>
-        <ScrollReveal delay={60} className="mt-8 flex justify-center">
+        {PLANS.some(p=>config?.prices?.[p.key]?.yearly) && <ScrollReveal delay={60} className="mt-8 flex justify-center">
           <div className="inline-flex rounded-full border border-line bg-surface p-1" role="tablist" aria-label="Billing cycle">
             {['monthly', 'yearly'].map((cycle) => (
               <button
@@ -674,7 +674,7 @@ function PricingPreviewSection() {
               </button>
             ))}
           </div>
-        </ScrollReveal>
+        </ScrollReveal>}
 
         <div className="mt-12 grid gap-5 lg:grid-cols-3">
           {PLANS.map((plan, index) => (
@@ -716,7 +716,7 @@ function PricingPreviewSection() {
               <p className="mt-1.5 text-caption text-fg-muted">{plan.tagline}</p>
               <div className="mt-6 border-t border-line pt-5">
                 <p className="font-heading text-2xl font-semibold tracking-[-0.02em] text-fg">{priceFor(config, plan, billingCycle)}</p>
-                <p className="mt-0.5 text-caption text-fg-subtle">{config?.prices?.[plan.key]?.[billingCycle] ? 'Billed ' + billingCycle : 'Contact your administrator'}</p>
+                <p className="mt-0.5 text-caption text-fg-subtle">{config?.prices?.[plan.key]?.[billingCycle] ? 'Billed ' + billingCycle : 'Per month · Test mode'}</p>
               </div>
               <ul className="mt-6 flex-1 space-y-2.5">
                 {plan.features.slice(0, 6).map((feature) => (

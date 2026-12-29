@@ -1,6 +1,6 @@
 # Razorpay test integration
 
-This release rejects live keys, production checkout and checkout with development identity tokens enabled. Use an isolated staging database and real local-password sessions. Keep the API on HTTPS and use a private randomly generated session secret. The browser receives the publishable test ID only when checkout is enabled.
+This release rejects live keys and checkout with development identity tokens enabled. Use an isolated staging database and real local-password sessions. Keep the API on HTTPS and use a private randomly generated session secret. The browser receives the publishable test ID only when checkout is enabled.
 
 ## Configuration
 
@@ -8,7 +8,7 @@ Set the following on the API host. See `server/.env.example` and `payment.config
 
 | Setting | Value |
 | --- | --- |
-| `NODE_ENV` | `staging` on a private sandbox only |
+| `BILLING_ALLOW_TEST_CHECKOUT` | Set to true to explicitly allow sandbox checkout on a production build. Never grant workspace privileges based on test payments. |
 | `AUTH_DEV_MODE` | `false` |
 | `AUTH_SESSION_SECRET` | A unique private secret |
 | `MONGODB_URI` | An isolated MongoDB replica set with transactions and index creation |
@@ -20,7 +20,15 @@ Set the following on the API host. See `server/.env.example` and `payment.config
 | `BILLING_PLAN_PRICES` | JSON keyed by `starter`, `professional` or `enterprise`, then `monthly` or `yearly`. Each value is a positive integer in paise for the entire term. Use `{}` until approved. |
 | `BILLING_REFUNDS_ENABLED` | Defaults to false. Enable only for approved sandbox administrators. |
 
-Plan presentation lives in `client/src/data/pricing.js`. Change rates in the server environment under deployment change control. Missing cycles stay unavailable. No inferred discounts, automatic debits, role grants, mid-term changes or proration. After expiry the account can purchase another term. Payment history retains the plan and original amount. A receipt reference is not a tax invoice.
+Plan presentation lives in `client/src/data/pricing.js`. Change rates in the server environment under deployment change control. Missing cycles stay unavailable. Monthly test mandates cover up to 12 payments. Cancellation is immediate. Switch tiers by cancelling and selecting another plan. No proration or role grants. After expiry the account can purchase another term. Payment history retains the plan and original amount. A receipt reference is not a tax invoice.
+
+## Monthly flow
+
+Use a replica set with transactions. Existing collections need no destructive migration. Mongoose creates BillingPlan, BillingMandate and BillingEvent collections. The unique sparse openOwner index reserves one open subscription per account. Retain old mandates for refund correlation. A timed-out creation is recovered by provider notes on retry. Never remove the reservation manually without checking Razorpay.
+
+Authenticated routes under /api/billing include POST /subscriptions, /subscriptions/verify, /subscriptions/refresh and /subscriptions/cancel. GET /subscription returns the account summary. GET /payments and /payments/:id/receipt are owner-scoped. Monthly checkout uses the subscription ID. Legacy orders remain separate. The Plans API resolves matching monthly INR items on first use. Defaults are 49900, 99900 and 199900 paise when BILLING_PLAN_PRICES is unset. An explicit empty object disables checkout.
+
+For Test Mode enable all available subscription events, including authenticated, activated, charged, pending, halted, paused, resumed, cancelled, completed and expired. Include payment.authorized, payment.captured, payment.failed, order.paid and refund events. Subscribe to payment.pending if available. Webhooks require the unmodified request body. Retry transient 409/5xx responses. A refund updates the transaction separately from mandate cancellation.
 
 ## Verification before any live implementation
 
@@ -31,4 +39,4 @@ Plan presentation lives in `client/src/data/pricing.js`. Change rates in the ser
 
 ## Local regression suite
 
-Run `node --test test/production.test.mjs` from `server` with `BQ_TEST_MONGO` pointing at a local replica set on 127.0.0.1. The suite creates and drops only its randomly named test database. It uses the real SDK with a local HTTP adapter. It never submits payments to Razorpay.
+Run `node --test test/production.test.mjs test/recurring.test.mjs` from `server` with `BQ_TEST_MONGO` pointing at a local replica set on 127.0.0.1. The suite creates and drops only its randomly named test database. It uses the real SDK with a local HTTP adapter. It never submits payments to Razorpay.
