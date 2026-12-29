@@ -82,6 +82,19 @@ test('Monthly subscription checkout and signed lifecycle against a local replica
     });
     assert.equal(res.status, 204, event);
   };
+  const unrelated = {
+    event: 'payment.captured',
+    payload: { payment: { entity: { id: 'pay_other', order_id: 'order_other' } } },
+  };
+  assert.equal(
+    (
+      await call('billing/webhook', unrelated, {
+        'x-razorpay-signature': mac(JSON.stringify(unrelated), 'hook'),
+      })
+    ).status,
+    204
+  );
+  assert.equal(await BillingEvent.countDocuments(), 0);
   const create = (plan) => call('billing/subscriptions', { plan, amount: 1 });
   assert.equal((await create('other')).status, 409);
   assert.equal((await create('starter')).status, 201);

@@ -97,6 +97,7 @@ export default function PricingPage() {
       const razorpay = new window.Razorpay({
         key: data.keyId,
         name: 'BidQuiver · Test mode',
+        prefill: { email: 'tester@example.com', contact: '9999999999' },
         description: plan.name + (monthly ? ' · Monthly, up to 12 payments' : ' · One year'),
         ...(monthly
           ? { subscription_id: data.subscriptionId }
@@ -188,12 +189,12 @@ export default function PricingPage() {
             {error ||
               subscription.error ||
               (current?.status === 'active'
-                ? 'Current plan Â· ' +
+                ? 'Current plan · ' +
                   current.plan +
                   ' until ' +
                   new Date(current.currentPeriodEnd).toLocaleDateString()
                 : configured
-                  ? 'Test mode only. Monthly plans renew for up to 12 payments. No real charges.'
+                  ? 'Test mode only. Use test details only. Up to 12 monthly payments. No real charges.'
                   : PRICING_NOTICE)}
           </p>
         </div>

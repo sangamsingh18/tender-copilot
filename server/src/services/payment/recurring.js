@@ -91,6 +91,13 @@ export async function start(owner, plan) {
     if (e.code === 11000) throw httpError(409, 'Checkout already in progress.');
     throw e;
   }
+  if (
+    (await Payment.exists({ pendingKey: String(owner) })) ||
+    (await Subscription.exists({ owner, status: 'active', currentPeriodEnd: { $gt: new Date() } }))
+  ) {
+    await Mandate.updateOne({ _id: m._id }, { $unset: { openOwner: 1 }, state: 'cancelled' });
+    throw httpError(409, 'Another purchase is open.');
+  }
   // A timed-out create can still succeed remotely. Recover by unique notes, never blindly reissue.
   const remote = await provider((sdk) =>
     sdk.subscriptions.create({

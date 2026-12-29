@@ -41,25 +41,39 @@ export async function webhook(req, res) {
   if (!subId && !id) return res.sendStatus(400);
   if (id && (typeof id !== 'string' || !/^pay_[a-zA-Z0-9]+$/.test(id))) return res.sendStatus(400);
   if (!subId && id) {
-    const row = await Payment.findOne({ razorpayPaymentId: id });
+    const order = payment?.entity?.order_id;
+    const row = await Payment.findOne({
+      $or: [{ razorpayPaymentId: id }, ...(typeof order === 'string' ? [{ razorpayOrderId: order }] : [])],
+    });
     subId = row?.razorpaySubscriptionId;
     if (!row) {
-      const pay = await provider((sdk) => sdk.payments.fetch(id));
-      if (pay.invoice_id) {
-        const invoice = await provider((sdk) => sdk.invoices.fetch(pay.invoice_id));
-        subId = invoice.subscription_id;
-      }
+      // A merchant may share a sandbox across apps. Ignore unrelated orders and refunds.
+      const invoiceId = payment?.entity?.invoice_id;
+      if (typeof invoiceId !== 'string' || !/^inv_[a-zA-Z0-9]+$/.test(invoiceId)) return res.sendStatus(204);
+      const invoice = await provider((sdk) => sdk.invoices.fetch(invoiceId));
+      subId = invoice.subscription_id;
+      if (!subId) return res.sendStatus(204);
     }
   }
   if (subId) {
     const m = await Mandate.findOne({ remoteId: subId, keyId: billing.razorpayKeyId });
     if (m) await sync(m, id);
-    else if (subscription?.entity?.notes?.bidquiver_ref) return res.sendStatus(503);
+    else {
+      const ref = subscription?.entity?.notes?.bidquiver_ref;
+      if (
+        typeof ref === 'string' &&
+        /^[a-f0-9]{24}$/.test(ref) &&
+        (await Mandate.exists({ _id: ref, remoteId: null }))
+      )
+        return res.sendStatus(503);
+      return res.sendStatus(204);
+    }
   } else if (id) {
     try {
       await verifyPayment(id);
     } catch (e) {
       if (e.status !== 404) throw e;
+      return res.sendStatus(204);
     }
   }
   if (name === 'refund.failed' && refund?.entity?.id) {

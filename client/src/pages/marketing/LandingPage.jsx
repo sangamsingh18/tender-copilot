@@ -118,7 +118,7 @@ const FEATURE_ROWS = [
     key: 'compliance',
     eyebrow: 'Requirement extraction and compliance',
     title: 'Know whether you can win before you start writing.',
-    body: 'Obligations are extracted, categorised and scored against your company knowledge base in a weighted compliance matrix. Every requirement receives a verdict â€” compliant, partial or non-compliant â€” with the evidence or the gap behind it.',
+    body: 'Obligations are extracted, categorised and scored against your company knowledge base in a weighted compliance matrix. Every requirement receives a verdict — compliant, partial or non-compliant — with the evidence or the gap behind it.',
     bullets: [
       'Categorised requirements with page provenance',
       'Weighted scoring with eligibility verdict',
@@ -478,7 +478,7 @@ function WorkflowSection() {
           align="center"
           eyebrow="How it works"
           title="From tender upload to approved export"
-          description="Upload the buyerâ€™s documents, review extracted requirements and resolve gaps. A reviewer approves the version your team exports."
+          description="Upload the buyer’s documents, review extracted requirements and resolve gaps. A reviewer approves the version your team exports."
         />
       </ScrollReveal>
 
@@ -596,7 +596,7 @@ function SecuritySection() {
           />
           <p className="mt-6 flex items-start gap-2.5 rounded-xl border border-line bg-surface px-4 py-3.5 text-caption leading-relaxed text-fg-muted">
             <Layers size={16} strokeWidth={1.7} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-            Role checks, ownership boundaries and approval locks are enforced by the API â€” not only
+            Role checks, ownership boundaries and approval locks are enforced by the API — not only
             by hiding interface controls.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
@@ -716,7 +716,7 @@ function PricingPreviewSection() {
               <p className="mt-1.5 text-caption text-fg-muted">{plan.tagline}</p>
               <div className="mt-6 border-t border-line pt-5">
                 <p className="font-heading text-2xl font-semibold tracking-[-0.02em] text-fg">{priceFor(config, plan, billingCycle)}</p>
-                <p className="mt-0.5 text-caption text-fg-subtle">{config?.prices?.[plan.key]?.[billingCycle] ? 'Billed ' + billingCycle : 'Per month Â· Test mode'}</p>
+                <p className="mt-0.5 text-caption text-fg-subtle">{config?.prices?.[plan.key]?.[billingCycle] ? 'Billed ' + billingCycle : 'Per month · Test mode'}</p>
               </div>
               <ul className="mt-6 flex-1 space-y-2.5">
                 {plan.features.slice(0, 6).map((feature) => (
