@@ -5,6 +5,8 @@ import {
   Briefcase,
   Building2,
   Camera,
+  CreditCard,
+  Receipt,
   Check,
   KeyRound,
   Loader2,
@@ -374,9 +376,15 @@ export default function ProfilePage() {
         title="Profile"
         description="Manage your photo, personal information and public workspace identity."
         action={
-          <Button as={Link} to="/settings?section=security" variant="secondary" icon={ShieldCheck}>
-            Account security
-          </Button>
+          <>
+            <Button as={Link} to="/pricing" icon={CreditCard}>Pricing</Button>
+            <Button as={Link} to="/settings?section=billing" variant="secondary" icon={Receipt}>
+              Billing &amp; receipts
+            </Button>
+            <Button as={Link} to="/settings?section=security" variant="secondary" icon={ShieldCheck}>
+              Account security
+            </Button>
+          </>
         }
       />
 
