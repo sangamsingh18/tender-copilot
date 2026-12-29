@@ -65,6 +65,8 @@ export default function PricingPage() {
   const open = current?.recurring && !current.closed;
   const manage = current?.status === 'active' || (open && current.status !== 'created');
 
+  const managePlan = (plan) => manage || (open && (current.plan !== plan.key || billingCycle !== 'monthly'));
+
   const pricingFaqs = FAQ_CATEGORIES.filter((cat) =>
     ['getting-started', 'security-and-access'].includes(cat.key)
   )
@@ -75,6 +77,10 @@ export default function PricingPage() {
     track('subscription_click');
     if (!authenticated) {
       navigate('/register', { state: { pricing: '/pricing?cycle=' + billingCycle + '#' + plan.key } });
+      return;
+    }
+    if (managePlan(plan)) {
+      navigate('/settings?section=billing');
       return;
     }
     if (!configured) {
@@ -100,14 +106,17 @@ export default function PricingPage() {
       });
       if (data.keyId !== config.keyId) throw new Error('Checkout settings changed. Reload and try again.');
       let failed = false;
+      let verifying = false;
       const razorpay = new window.Razorpay({
         key: data.keyId,
-        name: live ? 'BidQuiver' : 'BidQuiver · Test mode',
-        description: plan.name + (monthly ? ' · Monthly, up to 12 payments' : ' · One year'),
+        name: live ? 'BidQuiver' : 'BidQuiver Â· Test mode',
+        description: plan.name + (monthly ? ' Â· Monthly, up to 12 payments' : ' Â· One year'),
         ...(monthly
           ? { subscription_id: data.subscriptionId }
           : { order_id: data.orderId, amount: data.amount, currency: data.currency }),
         handler: async (response) => {
+          verifying = true;
+          setResult('verifying');
           try {
             const verified = await api.post(
               monthly ? '/billing/subscriptions/verify' : '/billing/verify',
@@ -116,8 +125,9 @@ export default function PricingPage() {
             const active = !monthly || verified.data.status === 'active';
             if (active) track(live ? 'payment_verified' : 'test_payment_verified');
             setResult(active ? 'success' : 'pending');
-          } catch {
-            setResult('unverified');
+          } catch (error) {
+            const status = error.response?.status;
+            setResult(!status || status >= 500 || status === 429 ? 'pending' : 'unverified');
           } finally {
             subscription.refetch();
             setBusyPlan('');
@@ -125,6 +135,7 @@ export default function PricingPage() {
         },
         modal: {
           ondismiss: () => {
+            if (verifying) return;
             setBusyPlan('');
             if (failed) setResult('failed');
             if (!monthly)
@@ -152,11 +163,12 @@ export default function PricingPage() {
   if (result)
     return (
       <section className="marketing-section py-24 text-center" role="status">
-        <Badge tone="accent">Razorpay · {live ? 'Live payments' : config ? 'Test mode' : 'Monthly plans'}</Badge>
+        <Badge tone="accent">Razorpay Â· {live ? 'Live payments' : config ? 'Test mode' : 'Monthly plans'}</Badge>
         <h1 className="mt-6 font-display text-3xl font-semibold">
           {
             {
-              success: 'Subscription active',
+              verifying: 'Checking payment with Razorpayâ€¦',
+              success: live ? 'Subscription active' : 'Simulation complete Â· No money collected',
               pending: 'Activation pending',
               failed: 'Payment failed',
               unverified: 'Payment could not be verified',
@@ -165,8 +177,8 @@ export default function PricingPage() {
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-fg-muted">
           {result === 'success'
-            ? 'Your plan and receipt are available in Billing.'
-            : result === 'failed'
+            ? live ? 'Your plan and receipt are available in Billing.' : 'This was a test transaction only.'
+            : result === 'verifying' ? 'Please wait. Do not pay again.' : result === 'failed'
               ? 'Try again with a different payment method.'
               : 'Check Billing before retrying to avoid a duplicate payment.'}
         </p>
@@ -186,15 +198,15 @@ export default function PricingPage() {
         align="center"
         eyebrow="Pricing"
         title="Compare bid management plans"
-        description="Compare tools for reviewing requirements, writing bids and overseeing approvals. Your administrator controls access. Live checkout is currently unavailable."
+        description="Compare tools for reviewing requirements, writing bids and overseeing approvals. Your administrator controls access."
       >
         <div className="mx-auto mt-8 flex max-w-3xl items-start gap-2.5 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3 text-left text-caption leading-relaxed text-warning">
           <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           <p>
             {error ||
               subscription.error ||
-              (current?.status === 'active'
-                ? 'Current plan · ' +
+              (!configured ? pricingNotice(config) : current?.status === 'active'
+                ? 'Current plan Â· ' +
                   current.plan +
                   ' until ' +
                   new Date(current.currentPeriodEnd).toLocaleDateString()
@@ -292,22 +304,18 @@ export default function PricingPage() {
                   !!busyPlan ||
                   loading ||
                   (authenticated &&
-                    (!configured ||
-                      !config?.prices?.[plan.key]?.[billingCycle] ||
-                      subscription.loading ||
-                      !!subscription.error ||
-                      manage ||
-                      (open && (current.plan !== plan.key || billingCycle !== 'monthly'))))
+                    (subscription.loading || !!subscription.error ||
+                      (!managePlan(plan) && (!configured || !config?.prices?.[plan.key]?.[billingCycle]))))
                 }
               >
                 {!authenticated
                   ? 'Create account'
-                  : manage || (open && (current.plan !== plan.key || billingCycle !== 'monthly'))
+                  : managePlan(plan)
                     ? 'Manage in Billing'
                     : configured && config.prices?.[plan.key]?.[billingCycle]
                       ? open
                         ? 'Resume checkout'
-                        : live ? 'Subscribe monthly' : 'Subscribe now · Test'
+                        : live ? 'Subscribe monthly' : 'Subscribe now Â· Test'
                       : 'Checkout unavailable'}
               </Button>
             </ScrollReveal>

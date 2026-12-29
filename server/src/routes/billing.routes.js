@@ -1,3 +1,4 @@
+import { env } from '../config/env.js';
 import { receiptPdf } from '../services/payment/receipt.js';
 import { start, verify, cancel, owned, sync } from '../services/payment/recurring.js';
 import { Router } from 'express';
@@ -16,8 +17,20 @@ router.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
-router.get('/config', (req, res) => res.json({ ...catalog(), recurring: catalog().configured }));
+// Retain webhook processing, cancellation and history for old sandbox mandates.
+function checkoutEnabled() {
+  return catalog().configured && (!env.isProduction || billing.mode === 'live');
+}
+router.get('/config', (req, res) => {
+  const { mode, prices, currency, keyId } = catalog();
+  const configured = checkoutEnabled();
+  res.json({ mode, prices, currency, configured, recurring: configured, keyId: configured ? keyId : '' });
+});
 router.use(requireAuth);
+router.post(['/subscriptions', '/create-order'], (req, res, next) => {
+  if (!checkoutEnabled()) throw httpError(403, 'Checkout is unavailable. Do not scan a payment QR code.');
+  next();
+});
 router.post('/subscriptions', billingLimit, async (req, res) => {
   if (req.body?.billingCycle != null && req.body.billingCycle !== 'monthly')
     throw httpError(400, 'Monthly only.');
@@ -97,7 +110,7 @@ router.get(
   asyncHandler(async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store');
     const payments = await Payment.find({ owner: req.user._id }).sort({ createdAt: -1 }).limit(50);
-    res.json({ payments: payments.map((p) => p.toPublicJSON()) });
+    res.json({ mode: billing.mode, payments: payments.map((p) => p.toPublicJSON()) });
   })
 );
 

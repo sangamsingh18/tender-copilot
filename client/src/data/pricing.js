@@ -1,4 +1,6 @@
-export const pricingNotice = config => config?.mode === 'live'
+export const pricingNotice = config => config && !config.configured
+  ? 'Checkout is currently unavailable. Do not scan a QR code or send money.'
+  : config?.mode === 'live'
   ? 'Automatic monthly payments for up to 12 months. Cancel in Billing. Workspace permissions remain unchanged.'
   : !config ? 'Monthly plans' : 'Monthly plans · Test mode only. No real charges. Workspace permissions remain unchanged.';
 

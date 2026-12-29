@@ -685,7 +685,7 @@ export default function SettingsPage() {
               <CardHeader title="Subscription and billing" subtitle="Review your current term and payment history." />
               <CardBody className="space-y-4 text-sm">
                 <div className="rounded-xl border border-line bg-surface-muted/60 p-4">
-                  <p className="text-label font-semibold text-fg">Current workspace plan</p>
+                  <p className="text-label font-semibold text-fg">{subscription.data?.mode === 'test' ? 'Test subscription · No real charges' : 'Current workspace plan'}</p>
                   <p className="mt-1 text-caption leading-relaxed text-fg-muted">
                     {subscription.loading ? 'Loading…' : subscription.error || (subscription.data?.subscription ?
                       [term.plan, ['created', 'authenticated', 'pending'].includes(term.status) ? 'Payment pending' : term.status, term.nextChargeAt ? 'Next charge '+new Date(term.nextChargeAt).toLocaleDateString() : term.currentPeriodEnd && 'Period ends '+new Date(term.currentPeriodEnd).toLocaleDateString()].filter(Boolean).join(' · ') : 'No subscription yet.')}
@@ -698,10 +698,10 @@ export default function SettingsPage() {
                     <Button disabled={billingBusy} variant="ghost" onClick={()=>billingAction('cancel')}>Cancel subscription</Button>
                   </div>
                 </div>}
-                <h3 className="font-semibold">Recent transactions</h3>
+                <h3 className="font-semibold">{history.data?.mode === 'test' ? 'Simulated transactions · No money collected' : 'Recent transactions'}</h3>
                 {history.loading ? 'Loading…' : history.error || (!history.data?.payments?.length && 'No transactions yet.')}
                 {history.data?.payments?.map(p => <div className="border-b border-line pb-3 text-sm" key={p.id}>
-                  <p className="capitalize">{p.plan} · {money(p.amount,p.currency)} · {p.status}</p>
+                  <p className="capitalize">{p.plan} · {money(p.amount,p.currency)} · {history.data?.mode === 'test' && 'Test · '}{p.status}</p>
                   <p className="break-all text-xs text-fg-muted">{new Date(p.createdAt).toLocaleDateString()} · {p.invoiceId || p.receipt || p.razorpayOrderId}</p>
                   {['captured','refunded'].includes(p.status) && <button type="button" disabled={billingBusy} className="mt-2 text-accent underline" onClick={()=>billingAction('receipt',p.id)}>Download PDF receipt</button>}
                 </div>)}

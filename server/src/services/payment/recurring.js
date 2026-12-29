@@ -129,7 +129,16 @@ export async function verify(owner, body) {
   const m = await owned(owner);
   if (sub !== m.remoteId || !signed(id + '|' + m.remoteId, signature, billing.razorpayKeySecret))
     throw httpError(400, 'Invalid subscription signature.');
-  const state = await sync(m, id, true);
+  let state;
+  try {
+    state = await sync(m, id, true);
+  } catch (error) {
+    // A signed webhook may have committed between our provider fetch and write.
+    if (error.code !== 'MANDATE_CHANGED') throw error;
+    const fresh = await owned(owner);
+    requireMatch(fresh.remoteId === sub && fresh._id.equals(m._id));
+    state = await sync(fresh, id, true);
+  }
   if (
     state === 'active' &&
     !(await Payment.exists({ owner, razorpaySubscriptionId: sub, razorpayPaymentId: id, status: 'captured' }))
@@ -184,7 +193,11 @@ export async function sync(m, paymentId, fromCheckout = false) {
       },
       { session }
     );
-    if (!lock.modifiedCount) throw httpError(409, 'Billing changed. Refresh billing.');
+    if (!lock.modifiedCount) {
+      const conflict = httpError(409, 'Billing changed. Refresh billing.');
+      conflict.code = 'MANDATE_CHANGED';
+      throw conflict;
+    }
     let payment;
     if (pay) {
       const refunded = Number(pay.amount_refunded || 0);
